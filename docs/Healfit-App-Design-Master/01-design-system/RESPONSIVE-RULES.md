@@ -1,0 +1,14 @@
+# Responsive rules
+
+390×844 CSS reference, long visual PNGs are not measured viewports. Test 320/360/390/430 and 200% text. Use 12–16 page pad at narrow widths, 16 at390, 16–20 wider, 8–12 inner gap; no absolute fit to screenshot. Layout vertically scrolls; safe top/bottom insets; reserve measured fixed surface height + bottom offset + extra16. Wrap long Persian names, titles, chip lists, terms and price; no tiny font or clipping. At320 doctor card portrait68×76 vs88×96 at390, max100×108 at430; stack status/action below identity; profile qualification/response modules collapse into one column. Entitlement grid may be 2–3 at roomy widths and 1–2 at320 depending on minimum readable size; variable counts, no forced 3. Package price/CTA can stack when necessary while keeping one fixed bar and scroll reserve. Images preserve aspect, crop via organic mask, fallback rounded shape; skeleton reserves dimensions; do not block content on decoration. Check keyboards, orientation, PWA safe areas, reduced-motion and weak network. Screen-specific geometry preserved in handoffs.
+
+DOC-03: 2 goal-card columns only if readable; stack at320/large font, gender options wrap, budget full width, textarea grows. Form scrolls with inline submit and keyboard clearance. Status hero auto height, compact padding; status/recommendation retain existing nav reserve. Recommendation cards stack action row and wrap price/title; same portrait sizing and masks; test 1/2 cards.
+
+## Authentication v0.6.0
+06A–D focused scrollable layout, 320–430 CSS px; keyboard never covers fields/action, no pinned decorative footer; shrink photo/header decoration before controls. At320 stack edit-phone row or timer groups if needed; OTP six equal visual slots in one full-width field; 06C goal grid wraps 2–3 columns, full date selector; consent labels wrap with full-row touch target. Preserve safe areas and 200% zoom. No main bottom nav until prerequisites complete.
+
+## Group 07 and permanent PWA
+320/360/390/430 and 200% zoom; financial amounts wrap (never truncate), LTR IDs/card/IBAN group-wrap, date/time columns stack; 44px controls. A–F inline action; no fixed bar overlap; G reserve measured nav height+safe inset+16. Dynamic viewport, browser chrome and keyboard, installed standalone, safe-area and back/resume; static decorations never block. Offline/error and update handling as [PWA requirements](../05-engineering-handoff/PWA-REQUIREMENTS.md). No financial offline queue.
+
+## Group 08
+320–430 and larger existing shell, responsive 2-column balances/features to one at narrow or zoom; date cells and badges wrap; timeline gutter shrinks. 08B crop is not a width/height spec. No active timer before start; accessible ring with text, static reduced motion. Shared nav and safe area clearance; no new fixed buy bar. Browser and installed PWA, reload re-fetch status. [Group 08 handoff](../02-screens/08-subscriptions-my-care/SUB-01-02-03-04-05-SUBSCRIPTIONS-HANDOFF.md)

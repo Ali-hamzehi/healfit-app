@@ -1,0 +1,11 @@
+package-lock.json
+AGENTS.md
+CODEX-START.md
+docs/Healfit-App-Design-Master/
+docs/design/
+docs/requirements/
+docs/tasks/
+coverage/
+dist/
+playwright-report/
+test-results/

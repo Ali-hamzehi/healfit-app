@@ -1,0 +1,177 @@
+{
+  "name": "Healfit — Expressive Balance",
+  "version": "v0.5.0",
+  "status": "Proposed implementation values inherited from selected handoffs; not measured brand standards",
+  "ownerConfirmed": [
+    "Original brand assets",
+    "Red/burgundy/charcoal/warm-white aesthetic",
+    "Central Home navigation order and route-selected state",
+    "44px minimum from workbook PLT-04"
+  ],
+  "colors": {
+    "brand.crimson": "#D71935",
+    "brand.action": "#BE1230",
+    "brand.actionPressed": "#A60F29",
+    "brand.burgundy": "#680B23",
+    "brand.darkRed": "#8C122C",
+    "bg.canvas": "#FAF8F7",
+    "bg.surface": "#FFFFFF",
+    "bg.softRed": "#FCE8EB",
+    "bg.softRedPressed": "#F6D5DC",
+    "bg.charcoal": "#202024",
+    "bg.nav": "#19191C",
+    "text.primary": "#151515",
+    "text.secondary": "#59555A",
+    "text.onDark": "#FFFFFF",
+    "text.onDarkMuted": "#D1CDD0",
+    "border.light": "#E6E0E0",
+    "border.dark": "#57545B",
+    "progress.track": "#79757D",
+    "progress.elapsed": "#F04A63",
+    "focus.light": "#8C122C",
+    "focus.dark": "#FFD4DC",
+    "state.warningText": "#754600",
+    "state.warningSurface": "#FFF2DB",
+    "state.errorText": "#9E1730",
+    "state.errorSurface": "#FCE8EB",
+    "state.disabledText": "#666268",
+    "state.acceptingText": "#185B32",
+    "state.acceptingSurface": "#E4F0E4",
+    "state.fullText": "#4C474C",
+    "state.fullSurface": "#EEE9E6"
+  },
+  "optionalProposals": {
+    "border.control": "#93858A",
+    "homeInactiveSurface": "#303034",
+    "controlNote": "Validate existing shared implementation and rendered contrast; no independent screen palette"
+  },
+  "typography": {
+    "fontFamily": [
+      "Vazirmatn",
+      "Tahoma",
+      "system sans-serif"
+    ],
+    "roles_size_lineHeight_weight": {
+      "pageTitle": [
+        24,
+        36,
+        700
+      ],
+      "remainingDays": [
+        28,
+        42,
+        800
+      ],
+      "planTitle": [
+        22,
+        32,
+        700
+      ],
+      "section": [
+        18,
+        28,
+        700
+      ],
+      "name": [
+        15,
+        24,
+        600
+      ],
+      "body": [
+        14,
+        22,
+        400
+      ],
+      "cta": [
+        15,
+        24,
+        700
+      ],
+      "meta": [
+        12,
+        20,
+        400
+      ],
+      "status": [
+        12,
+        20,
+        600
+      ],
+      "hint": [
+        13,
+        22,
+        400
+      ],
+      "nav": [
+        11,
+        16,
+        500
+      ],
+      "navSelected": [
+        11,
+        16,
+        700
+      ],
+      "price": [
+        18,
+        28,
+        700
+      ],
+      "heroPrice": [
+        22,
+        32,
+        700
+      ],
+      "entitlementQuantity": [
+        24,
+        36,
+        700
+      ]
+    }
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48
+  ],
+  "radiiPx": {
+    "hero": 24,
+    "card": 24,
+    "compact": 20,
+    "button": 16,
+    "nav": 26,
+    "badge": 8,
+    "pill": 999
+  },
+  "shadows": {
+    "surfaceOptional": "0px 2px 10px rgba(21,21,21,0.04)",
+    "navOptional": "0px 4px 16px rgba(21,21,21,0.12)"
+  },
+  "geometryPx": {
+    "referenceWidth": 390,
+    "referenceHeight": 844,
+    "minWidth": 320,
+    "maxWidth": 430,
+    "pagePaddingReference": 16,
+    "touchMinimum": 44,
+    "headerWordmarkWidth": 104,
+    "headerWordmarkHeightApprox": 43,
+    "headerRowHeight": 44,
+    "navBaseHeight": 64,
+    "navHomeSize": 56,
+    "navProtrusion": 8,
+    "navEdgeInset": 8,
+    "navBottomOffset": 12
+  },
+  "notes": [
+    "Do not use as production code or blindly overwrite existing tokens.",
+    "Role variants and responsive values in screen-specific handoffs; no conflicting global palettes found in four token tables.",
+    "Optional 56–60 nav Home at wide width and 64–76 height are responsive proposals; use one shared component."
+  ]
+}

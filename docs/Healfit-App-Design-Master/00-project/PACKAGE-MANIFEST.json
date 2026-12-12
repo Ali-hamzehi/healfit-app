@@ -1,0 +1,1641 @@
+{
+  "package": "Healfit-App-Design-Master",
+  "version": "v0.13.1-audit-draft",
+  "date": "2026-12-12",
+  "type": "PROVISIONAL design audit snapshot; Group15 unavailable; NOT final release",
+  "screens": [
+    {
+      "id": "HOME-01",
+      "screen": "Home Dashboard",
+      "visual_version": "V5 Final Refinement",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "reference": "02-screens/01-home/reference.png",
+      "handoff": "02-screens/01-home/HOME-01-HANDOFF.md",
+      "original_reference_filename": "polished_healfit_persian_dashboard.png",
+      "reference_sha256": "056acfcab17f836443b3ae4e03b1965904806ea07f5ce039cf47052b51ea3ebc",
+      "image_dimensions": [
+        941,
+        1672
+      ],
+      "approval_evidence": "Owner: “The latest Home Dashboard visual direction is approved.”",
+      "original_handoff_sha256": "d93998a4305d7ae213e6eb084eeb438a6c19d68aa44dde663cea253e327f84af",
+      "original_handoff_filename": "HOME_DESIGN_HANDOFF.md"
+    },
+    {
+      "id": "DOC-01",
+      "screen": "Doctors Directory",
+      "visual_version": "V3",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "reference": "02-screens/02-doctors-directory/reference.png",
+      "handoff": "02-screens/02-doctors-directory/DOC-01-DOCTORS-DIRECTORY-HANDOFF.md",
+      "original_reference_filename": "a_vertical_mobile_app_ui_screenshot_in_persian_rt.png",
+      "reference_sha256": "5ab309eadd541ca62264d7fd2052823683fc983c8f8188f9785f041522fbd0d0",
+      "image_dimensions": [
+        984,
+        1599
+      ],
+      "approval_evidence": "Owner: “The latest Doctors Directory image is selected as the visual reference for DOC-01.”",
+      "original_handoff_sha256": "208109a2be43e5e4fe592a53bb0e45f72cc7add8045b37d2f2910f5a56e8b817",
+      "original_handoff_filename": "DOC-01-DOCTORS-DIRECTORY-HANDOFF.md"
+    },
+    {
+      "id": "DOC-02",
+      "screen": "Doctor Profile",
+      "visual_version": "Concept B — Expressive Profile",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "reference": "02-screens/03-doctor-profile/reference.png",
+      "handoff": "02-screens/03-doctor-profile/DOC-02-DOCTOR-PROFILE-HANDOFF.md",
+      "original_reference_filename": "healfit_doctor_profile_in_persian.png",
+      "reference_sha256": "7338e017d205d4ccf132dc3c61c332abb2382ca33701d73a353995b9df9e9f60",
+      "image_dimensions": [
+        841,
+        1870
+      ],
+      "approval_evidence": "Owner: “Use the latest Doctor Profile image as the selected visual reference for DOC-02.”",
+      "original_handoff_sha256": "7c54ac973d5e000d115dc8cdcaf853d880592a532eda98b4c4f9ac82b833e3af",
+      "original_handoff_filename": "DOC-02-DOCTOR-PROFILE-HANDOFF.md"
+    },
+    {
+      "id": "PKG-01",
+      "screen": "Package Details & Purchase",
+      "visual_version": "Concept B — Final Refinement",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "reference": "02-screens/04-package-details/reference.png",
+      "handoff": "02-screens/04-package-details/PKG-01-PACKAGE-DETAILS-HANDOFF.md",
+      "original_reference_filename": "healfit_30_day_nutrition_journey.png",
+      "reference_sha256": "e7cb8fc7c2f773277f6aecfe3a8155e618e9dcc42fd147185f543a07ab6ad53e",
+      "image_dimensions": [
+        853,
+        1844
+      ],
+      "approval_evidence": "Owner: “Use the latest refined Package Details image as the selected visual reference.”",
+      "original_handoff_sha256": "b1571901e80e4f54fc65f72420df02adf951efd4ca86447c12caf04c46cc9204",
+      "original_handoff_filename": "PKG-01-PACKAGE-DETAILS-HANDOFF.md"
+    },
+    {
+      "id": "DOC-03",
+      "screen": "Doctor Referral",
+      "visual_version": "05A/B/C selected initial set",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/05-doctor-referral/DOC-03-DOCTOR-REFERRAL-HANDOFF.md",
+      "approval_evidence": "Owner: Use the latest three Doctor Referral images as the selected visual references for DOC-03; Visual exploration for this feature is complete.",
+      "references": [
+        {
+          "path": "02-screens/05-doctor-referral/05A-referral-form.png",
+          "original_reference_filename": "Healfit_DOC03_05A_Referral_Form.png",
+          "view": "Referral form",
+          "sha256": "647b8362f991081613c311f7a279f9225a160b9fa307d8c2983377ffcc9bd2a2",
+          "image_dimensions": [
+            495,
+            1024
+          ]
+        },
+        {
+          "path": "02-screens/05-doctor-referral/05B-under-review.png",
+          "original_reference_filename": "Healfit_DOC03_05B_Under_Review.png",
+          "view": "Under review",
+          "sha256": "900ef7ed8ad28edba844e8c6752de4126785d417a5ec178a118e12338b247519",
+          "image_dimensions": [
+            478,
+            1024
+          ]
+        },
+        {
+          "path": "02-screens/05-doctor-referral/05C-recommendations.png",
+          "original_reference_filename": "Healfit_DOC03_05C_Recommendations.png",
+          "view": "Two recommendations",
+          "sha256": "9077c059be46d36a1735c7bd54db942e2a6d635184e1c593d1211304269d464e",
+          "image_dimensions": [
+            494,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AUTH-01 / AUTH-02 / AUTH-03",
+      "feature_ids": [
+        "AUTH-01",
+        "AUTH-02",
+        "AUTH-03"
+      ],
+      "screen": "Authentication & Onboarding",
+      "visual_version": "06A standalone + 06B latest corrected + 06C/D corrected standalone",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/06-authentication-onboarding/AUTH-01-02-03-ONBOARDING-HANDOFF.md",
+      "approval_evidence": "Owner: Use the previously selected standalone Mobile Login image and the latest three corrected standalone images as the visual references for Screen Group 06. Visual exploration is complete.",
+      "references": [
+        {
+          "path": "02-screens/06-authentication-onboarding/06A-mobile-login.png",
+          "original_reference_filename": "a_clean_high_resolution_mobile_app_login_welcome.png",
+          "view": "Mobile Login",
+          "sha256": "ce8c13edb1a8f2ffa403958c29d143f53688a150046722c307d06f69d6894c7c",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/06-authentication-onboarding/06B-otp-verification.png",
+          "original_reference_filename": "healfit_persian_otp_verification_screen.png",
+          "view": "OTP Verification — latest corrected",
+          "sha256": "7e03cc7b47b84f7b56628dac2c92fc6b927a82ad1e1fdafa9946554529afd034",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/06-authentication-onboarding/06C-profile-completion.png",
+          "original_reference_filename": "healfit_profile_completion_screen.png",
+          "view": "Initial Profile Completion",
+          "sha256": "7c041b1703d76adb49dc69220842420128ab814229f04dfcd58347d9448c121c",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/06-authentication-onboarding/06D-registration-consent.png",
+          "original_reference_filename": "healfit_registration_consent_screen.png",
+          "view": "Registration Consent",
+          "sha256": "b6c20d05850a5f3dce1bdc94fada419cf74e5d71c37028f4b9a58bc1afcd8f06",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        }
+      ]
+    },
+    {
+      "id": "PAY-01 / PAY-02 / PAY-03 / PAY-04 / PAY-05 / PAY-06 / PAY-11",
+      "feature_ids": [
+        "PAY-01",
+        "PAY-02",
+        "PAY-03",
+        "PAY-04",
+        "PAY-05",
+        "PAY-06",
+        "PAY-11"
+      ],
+      "screen": "Orders & Manual Card-to-Card Payment",
+      "visual_version": "Payment Flow V2 / selected A–G",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/07-orders-payments/PAY-01-02-03-04-05-06-11-PAYMENT-HANDOFF.md",
+      "approval_evidence": "Owner: Visual exploration for Screen Group 07 is complete. Consolidate all seven selected visual references.",
+      "references": [
+        {
+          "path": "02-screens/07-orders-payments/07A-payment-instructions.png",
+          "original_reference_filename": "a_high_resolution_mobile_app_ui_in_persian_rtl.png",
+          "view": "Instructions",
+          "sha256": "b1117bbdea839d1ba00ad3131d0ea9927a6290b3716d61e3583e5b9353ca19d9",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07B-payment-submission.png",
+          "original_reference_filename": "healfit_persian_payment_submission_screen.png",
+          "view": "Submission",
+          "sha256": "e980d2ead4ecefd0ccea69c1679739af0569aa5f35e236b3e8b136cb00f78a59",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07C-payment-under-review.png",
+          "original_reference_filename": "healfit_payment_under_review_image.png",
+          "view": "Under review",
+          "sha256": "802273430abc8d5549982d1b5562b3293cd089176c54ef82024b8e681a94e8c5",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07D-payment-approved.png",
+          "original_reference_filename": "a_clean_modern_mobile_app_confirmation_screen_pe.png",
+          "view": "Approved",
+          "sha256": "adcf9dc09cdce1a7399f5da7e57b82bc52d771a9fa16bc13e4069048dded6192",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07E-payment-rejected.png",
+          "original_reference_filename": "a_clean_mobile_app_ui_screenshot_in_persian_rtl.png",
+          "view": "Rejected",
+          "sha256": "a977b93acddce167d50897c44c1c43eb87a396e94b5a29bc1318684725f249a6",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07F-incomplete-payment.png",
+          "original_reference_filename": "healfit_persian_supplementary_payment_screen.png",
+          "view": "Incomplete",
+          "sha256": "a84f88888ea7158f601b4962cb2b058d82f772bdebe82e05ae96e24da1bf3658",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/07-orders-payments/07G-order-history.png",
+          "original_reference_filename": "سوابق_سفارش_ها_و_پرداخت_های_healfit.png",
+          "view": "History",
+          "sha256": "eea6f55e507d10ce719e4bb18524b72be35beda578183ccf33146fcef9660304",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        }
+      ]
+    },
+    {
+      "id": "SUB-01 / SUB-02 / SUB-03 / SUB-03.1 / SUB-04 / SUB-05",
+      "feature_ids": [
+        "SUB-01",
+        "SUB-02",
+        "SUB-03",
+        "SUB-03.1",
+        "SUB-04",
+        "SUB-05"
+      ],
+      "screen": "Subscriptions & My Care",
+      "visual_version": "Selected Batch 1–3, 08A–E",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/08-subscriptions-my-care/SUB-01-02-03-04-05-SUBSCRIPTIONS-HANDOFF.md",
+      "approval_evidence": "Owner: Visual exploration for Screen Group 08 is complete. Consolidate all five selected visual references.",
+      "references": [
+        {
+          "path": "02-screens/08-subscriptions-my-care/08A-my-care-active.png",
+          "original_reference_filename": "a_high_fidelity_mobile_app_screen_persian_rtl_in.png",
+          "view": "Active My Care",
+          "sha256": "b22864ac4e49c3656bb34c3e3cf44acf072dde693a777b10919144bfe45f544b",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/08-subscriptions-my-care/08B-waiting-for-start.png",
+          "original_reference_filename": "08B-subscription-waiting-for-start-draft.png",
+          "view": "Waiting for start",
+          "sha256": "62ba32ea9b86da8917993914ea51054e37959ce7968e20f2b39c69df74db2d94",
+          "image_dimensions": [
+            419,
+            1846
+          ],
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected right screen of first combined reference; existing crop x=433:852, y=0:1846, no resize; exact pixel match."
+        },
+        {
+          "path": "02-screens/08-subscriptions-my-care/08C-renewal-queued.png",
+          "original_reference_filename": "healfit_subscription_renewal_timeline.png",
+          "view": "Renewal / queued",
+          "sha256": "ece44da0557ab96b76f2e1ff9edfe73ae7e74fb6a7391e5333523ea0f753c85a",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/08-subscriptions-my-care/08D-expired-subscription.png",
+          "original_reference_filename": "healfit_expired_nutrition_course_screen.png",
+          "view": "Expired",
+          "sha256": "69b2fb549578e3331785d0c54bf745b8217e20fc947c9d2c614cc52bad14fcd6",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "visual_status": "Visual Approved"
+        },
+        {
+          "path": "02-screens/08-subscriptions-my-care/08E-subscription-history.png",
+          "original_reference_filename": "a_single_screen_mobile_app_ui_persian_rtl_for_he.png",
+          "view": "Subscription history",
+          "sha256": "3a043dde432a8e4b4928fd4a0ce7fb509b923d1d63486aa2f9dcb63531b28116",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "visual_status": "Visual Approved"
+        }
+      ]
+    },
+    {
+      "id": "MR-01 / MR-02 / MR-03 / MR-04 / MR-05 / SAF-01 / AUTH-03",
+      "feature_ids": [
+        "MR-01",
+        "MR-01.1",
+        "MR-02",
+        "MR-03",
+        "MR-03.2",
+        "MR-04",
+        "MR-05",
+        "MR-05.2",
+        "MR-08",
+        "SAF-01",
+        "AUTH-03"
+      ],
+      "screen": "Medical Records, Clinical Intake & Safety",
+      "visual_version": "Selected 09A–F (09B V2, 09C isolated)",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/09-medical-records/MR-01-02-03-04-SAF-01-MEDICAL-RECORDS-HANDOFF.md",
+      "approval_evidence": "Owner: Visual exploration for Screen Group 09 is complete. Consolidate all six selected visual references.",
+      "references": [
+        {
+          "path": "02-screens/09-medical-records/09A-medical-consent.png",
+          "original_reference_filename": "09A-medical-consent.png",
+          "view": "Medical consent",
+          "sha256": "b3d82ea9e4bb0e10765fd1084d59f1d0e709a17d74fdd48e5552c726ade2885b",
+          "image_dimensions": [
+            852,
+            1846
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected initial standalone PNG"
+        },
+        {
+          "path": "02-screens/09-medical-records/09B-medical-record-overview.webp",
+          "original_reference_filename": "image(20261212-133941).webp",
+          "view": "Medical record overview V2",
+          "sha256": "b4ae26dfa26398d4f3a1f8d062f78e25eed1dd6d3ec35838f6cc3a535bc4f813",
+          "image_dimensions": [
+            505,
+            1536
+          ],
+          "format": "WEBP",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-attached isolated WebP from right of selected two-screen image; actual 505×1536; preserve bytes"
+        },
+        {
+          "path": "02-screens/09-medical-records/09C-dynamic-medical-intake.webp",
+          "original_reference_filename": "image(20261212-133935).webp",
+          "view": "Dynamic intake",
+          "sha256": "9bcdc2e1fdfef4ab33a828546627a101753f269679eb10f620f0a8b2b5b3f56b",
+          "image_dimensions": [
+            474,
+            1024
+          ],
+          "format": "WEBP",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-attached isolated WebP from right of second three-screen image; actual 474×1024; preserve bytes"
+        },
+        {
+          "path": "02-screens/09-medical-records/09D-medical-documents.png",
+          "original_reference_filename": "healfit_medical_documents_dashboard.png",
+          "view": "Medical documents",
+          "sha256": "5548db8ea5a9e715c3c206ec07bf46c6ffa9f60e72e70aee2ee793669ad21d03",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected standalone PNG"
+        },
+        {
+          "path": "02-screens/09-medical-records/09E-medical-record-review.png",
+          "original_reference_filename": "healfit_medical_record_review_status.png",
+          "view": "Medical review",
+          "sha256": "45ae688439f10f56aec60433f634f713482b52341a832ee803bcba5e7219959b",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected first standalone PNG"
+        },
+        {
+          "path": "02-screens/09-medical-records/09F-additional-information-request.png",
+          "original_reference_filename": "درخواست_تکمیل_پرونده_سلامت.png",
+          "view": "Additional information",
+          "sha256": "344535a07d296d6d8bcaeae4f5a0df9b1cc9d3090186163fd5c655e2360b378d",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected second standalone PNG"
+        }
+      ]
+    },
+    {
+      "id": "NP-03 / NP-04 / NP-05 / PLT-02",
+      "feature_ids": [
+        "NP-01",
+        "NP-02",
+        "NP-03",
+        "NP-03.1",
+        "NP-04",
+        "NP-05",
+        "PLT-02"
+      ],
+      "screen": "Nutrition Plans & Revision Requests",
+      "visual_version": "Selected 10A–D, batches 1–2",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/10-nutrition-plans/NP-03-04-05-NUTRITION-PLANS-HANDOFF.md",
+      "approval_evidence": "Owner: Visual exploration for Screen Group 10 is complete; consolidate all four selected visual references.",
+      "references": [
+        {
+          "path": "02-screens/10-nutrition-plans/10A-my-nutrition-plans.png",
+          "original_reference_filename": "healfit_nutrition_plan_dashboard.png",
+          "view": "My Nutrition Plans",
+          "sha256": "72296c25f6bd584a8eba5cb98ec57272c781d770624ebeb6b23fdf151698ee50",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected standalone PNG; exact original bytes"
+        },
+        {
+          "path": "02-screens/10-nutrition-plans/10B-nutrition-plan-viewer.png",
+          "original_reference_filename": "healfit_sample_nutrition_plan_viewer.png",
+          "view": "Nutrition Plan Viewer",
+          "sha256": "76400f00cbedabdc7d0f0a3a093bd4ca432ce9635a2e8950dafd4b5f2245b399",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected standalone PNG; exact original bytes"
+        },
+        {
+          "path": "02-screens/10-nutrition-plans/10C-revision-request.png",
+          "original_reference_filename": "healfit_رژیم_اصلاح_درخواست.png",
+          "view": "Revision Request",
+          "sha256": "8f59415d161e815f861cee0143e098ac5f588d86a251c9c7a9519d51e9a36f48",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected standalone PNG; exact original bytes"
+        },
+        {
+          "path": "02-screens/10-nutrition-plans/10D-revision-request-status.png",
+          "original_reference_filename": "healfit_nutrition_revision_status.png",
+          "view": "Revision Request Status",
+          "sha256": "937bb2eac27c264e8502c885ce9d0fd5f65cac59f25d7b58d54291df6f9cf4b7",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Owner-selected standalone PNG; exact original bytes"
+        }
+      ]
+    },
+    {
+      "id": "MSG-01 / MSG-05 / PLT-02",
+      "feature_ids": [
+        "MSG-01",
+        "MSG-01.1",
+        "MSG-01.2",
+        "MSG-01.3",
+        "MSG-01.4",
+        "MSG-01.5",
+        "MSG-01.6",
+        "MSG-01.7",
+        "MSG-04",
+        "MSG-05",
+        "MSG-05.1",
+        "MSG-05.2",
+        "PLT-02"
+      ],
+      "screen": "Messages & Support",
+      "visual_version": "Owner-selected 11A–F",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/11-messages-support/MSG-01-05-MESSAGES-SUPPORT-HANDOFF.md",
+      "approval_evidence": "Latest explicit owner selection by visual content, 11A/B corresponding charcoal card and 115 conversation; 11F right of first Batch 3 composition",
+      "references": [
+        {
+          "path": "02-screens/11-messages-support/11A-messages-hub.png",
+          "original_reference_filename": "a_side_by_side_image_with_two_mobile_app_ui_screen.png",
+          "view": "Messages Hub",
+          "sha256": "93dc6c62d3e9be2db00081e557911756ae756b301bdd968616b127e09e1ef954",
+          "image_dimensions": [
+            585,
+            1241
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact pixel crop, no resampling; source SHA-256 55e8cdc20772ae024a113064a584a11858314b08122c0221d276f3e364503bd2",
+          "crop_box_xyxy": [
+            22,
+            0,
+            607,
+            1241
+          ]
+        },
+        {
+          "path": "02-screens/11-messages-support/11B-active-care-conversation.png",
+          "original_reference_filename": "a_side_by_side_image_with_two_mobile_app_ui_screen.png",
+          "view": "Active Care Conversation",
+          "sha256": "b10178f7f2782f49c954c46cecc7cf38e11fb3f3fdccc23574a0cb02f84055c5",
+          "image_dimensions": [
+            584,
+            1241
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact pixel crop, no resampling; source SHA-256 55e8cdc20772ae024a113064a584a11858314b08122c0221d276f3e364503bd2",
+          "crop_box_xyxy": [
+            660,
+            0,
+            1244,
+            1241
+          ]
+        },
+        {
+          "path": "02-screens/11-messages-support/11C-expired-care-conversation.png",
+          "original_reference_filename": "expired_healing_conversation_ui.png",
+          "view": "Expired Care Conversation",
+          "sha256": "9d4f8a20f1838d6cc10e1ed30b6c528c2064ace657a58e442eff1f2fae60a0c0",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact original bytes"
+        },
+        {
+          "path": "02-screens/11-messages-support/11D-general-support-tickets.png",
+          "original_reference_filename": "پشتیبانی_هیل_فیت_تیکت_های_کاربران.png",
+          "view": "General Support Tickets",
+          "sha256": "ec34f0fd7f65f9f2621bfaeaeb17fbf04b30b46ce0231c89a3de407ee745ad85",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact original bytes"
+        },
+        {
+          "path": "02-screens/11-messages-support/11E-create-support-ticket.png",
+          "original_reference_filename": "a_vertical_smartphone_ui_screenshot_mobile_app_sc.png",
+          "view": "Create Support Ticket",
+          "sha256": "0b42337c3c6872be8f849d43ee6901a1d8edf2166504cbf6167da8175c6a1ca2",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact original bytes"
+        },
+        {
+          "path": "02-screens/11-messages-support/11F-support-ticket-details.png",
+          "original_reference_filename": "a_pair_of_mobile_app_ui_screenshots_side_by_side.png",
+          "view": "Support Ticket Details",
+          "sha256": "2146266baecb02fc44547d1851d43d0ff03cb424c9ea382969edf021d91b8de2",
+          "image_dimensions": [
+            567,
+            1312
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Exact pixel crop, no resampling; source SHA-256 9f87a4f238adcb7de7dba3a9157f22163b6e299ff3cda283edda658d6c659b44",
+          "crop_box_xyxy": [
+            612,
+            0,
+            1179,
+            1312
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AUTH-04 / AUTH-03 / AUTH-09",
+      "feature_ids": [
+        "AUTH-01.4",
+        "AUTH-02",
+        "AUTH-03",
+        "AUTH-03.1",
+        "AUTH-04",
+        "AUTH-04.1",
+        "AUTH-09",
+        "AUTH-11",
+        "PLT-02"
+      ],
+      "screen": "My Account, Profile & Privacy",
+      "screen_group": "13",
+      "visual_version": "Owner-selected 13A–C",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/13-my-account/AUTH-04-MY-ACCOUNT-PROFILE-PRIVACY-HANDOFF.md",
+      "approval_evidence": "Owner-selected 13A and 13B second composition; 13C selected by matching visual content; ordinal provenance unresolved",
+      "references": [
+        {
+          "path": "02-screens/13-my-account/13A-my-account.png",
+          "original_reference_filename": "a_clean_high_fidelity_ui_concept_image_showing_th.png",
+          "view": "My Account",
+          "sha256": "6f6ae1c27b28a346965004131410ac2ca0e27926d83448859bc6d9c8190dd349",
+          "image_dimensions": [
+            461,
+            1024
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Pixel-exact crop, no resampling; source SHA-256 24beafa8b7b9b75bb26fa097a19b82613f9dd0378caf7bb7f11388773152839d",
+          "crop_box_xyxy": [
+            34,
+            0,
+            495,
+            1024
+          ]
+        },
+        {
+          "path": "02-screens/13-my-account/13B-edit-profile.png",
+          "original_reference_filename": "a_clean_high_fidelity_ui_concept_image_showing_th.png",
+          "view": "Edit Profile",
+          "sha256": "bc983f47d0ccdb9131c4954c002eb6b1b3108795c32b566e55f48f42893dab14",
+          "image_dimensions": [
+            461,
+            1024
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Pixel-exact crop, no resampling; source SHA-256 24beafa8b7b9b75bb26fa097a19b82613f9dd0378caf7bb7f11388773152839d",
+          "crop_box_xyxy": [
+            537,
+            0,
+            998,
+            1024
+          ]
+        },
+        {
+          "path": "02-screens/13-my-account/13C-privacy-consents.png",
+          "original_reference_filename": "a_clean_high_resolution_composite_of_three_vertic.png",
+          "view": "Privacy & Consents",
+          "sha256": "7cd28c0fb01c8d0cdd6034f1ff57cce86b2c4c73684b11cc6ec8e8a5d69dca1d",
+          "image_dimensions": [
+            474,
+            1024
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Pixel-exact crop, no resampling; source SHA-256 89b0950c6ae200b39407a82e43cfabde05d7c9edbd75cae149f5a75b0d114f41",
+          "crop_box_xyxy": [
+            1045,
+            0,
+            1519,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NTF-01 / NTF-02",
+      "feature_ids": [
+        "NTF-01",
+        "NTF-01.1",
+        "NTF-01.2",
+        "NTF-01.3",
+        "NTF-02",
+        "HOME-02",
+        "PLT-04"
+      ],
+      "screen": "Notification Center",
+      "screen_group": "14",
+      "visual_version": "Owner approved 14A",
+      "visual_status": "Visual Approved",
+      "handoff_status": "Handoff Complete",
+      "implementation_status": "Not assessed / not implemented by this package",
+      "functional_status": "Not tested",
+      "handoff": "02-screens/14-notification-center/NTF-01-NOTIFICATION-CENTER-HANDOFF.md",
+      "approval_evidence": "Owner explicit approval in current request",
+      "references": [
+        {
+          "path": "02-screens/14-notification-center/14A-notification-center.png",
+          "original_reference_filename": "مرکز_اعلان_های_هلفیت.png",
+          "view": "Notification Center",
+          "sha256": "2f3a13339873795c25d37f849bb3b526fc8d91eff09da35c4084f9225738ac91",
+          "image_dimensions": [
+            853,
+            1844
+          ],
+          "format": "PNG",
+          "visual_status": "Visual Approved",
+          "provenance": "Byte-identical original PNG; no crop or regeneration"
+        }
+      ]
+    }
+  ],
+  "missing_assets": [
+    {
+      "asset": "Vazirmatn font files",
+      "screens": "All",
+      "action": "Obtain licensed distribution or reuse repo; no font binary included"
+    },
+    {
+      "asset": "Clean independent portraits (Mahsa/Arman/Nazanin)",
+      "screens": "DOC-01/02/03, PKG-01",
+      "action": "Crops are fictional references only; independent high-resolution authorized masters needed"
+    },
+    {
+      "asset": "Independent nutrition photography",
+      "screens": "HOME, DOC-02/03, PKG-01",
+      "action": "Home and package crops available, not clean full-res production assets; decorative"
+    },
+    {
+      "asset": "Package preview photos / education thumbnails",
+      "screens": "DOC-02",
+      "action": "No independent image files; acquire appropriate authorized assets; no paid media URL"
+    },
+    {
+      "asset": "Standalone icon artwork / organic vector",
+      "screens": "All",
+      "action": "Use existing icon family and CSS/SVG; no binary files required; verify library/license in repo"
+    },
+    {
+      "asset": "Additional approved business/technical state images",
+      "screens": "All",
+      "action": "None separately approved; descriptions preserved, not missing approved originals"
+    },
+    {
+      "asset": "Official white wordmark variant used in 06A",
+      "screens": "06A",
+      "action": "No verified independent white asset; original brand unchanged, obtain approval or use original on contrasting inset as proposed"
+    },
+    {
+      "asset": "Independent matching 06A welcome nutrition photograph",
+      "screens": "06A",
+      "action": "Selected screenshot preserved; source photo not available; obtain authorized separate asset"
+    },
+    {
+      "asset": "Approved legal text and applicable versions / support configuration",
+      "screens": "06A–D",
+      "action": "Product release dependency, not a missing visual; use clearly labeled mock only"
+    },
+    "Independent synthetic receipt preview (only if fixture requires); verified PWA icon variants from official artwork; legal/financial configuration pending.",
+    {
+      "asset": "Approved medical consent texts, clinical form definitions/protocol, optional blank synthetic medical file fixture",
+      "screens": "09A–F",
+      "action": "Legal and medical approval / actual service config; no real patient data, independent preview fixture not supplied; not missing approved visuals"
+    },
+    "Group 10: standalone licensed decorative food photo and harmless sample multipage PDF/single-image fixture; secure offline architecture not validated.",
+    {
+      "asset": "Group 11 standalone decorative nutrition photo and harmless attachment sample PDF/image",
+      "screens": "11A–C",
+      "action": "Obtain authorized separate asset; approved screenshots intact, no actual clinical info. Notification Center 14A completed in v0.13.0."
+    }
+  ],
+  "workbook": {
+    "path": "04-product-requirements/healfit Development Feature List & Roadmap .xlsx",
+    "sha256": "d21aea53fc8b942516c4c6c0015015c7a8b68e0c91267b636c41c96ca997b420",
+    "unchanged": true
+  },
+  "validation": {
+    "baseline_payload_verified": 102,
+    "preserved_prior_payload_files": 98,
+    "reference_count": 43,
+    "handoff_count": 13,
+    "image_files_decoded": 50,
+    "relative_links_checked": 476,
+    "broken_links": 0,
+    "workbook_byte_identical": true,
+    "group15_verified": false,
+    "phase16_final": false,
+    "functional_tests": "Not performed",
+    "zip_crc": "Checked by readback",
+    "payload_checksums": "Checked by readback"
+  },
+  "checksum_algorithm": "SHA-256",
+  "manifest_self_checksum": "excluded by design",
+  "files": [
+    {
+      "path": "00-project/CHANGELOG.md",
+      "bytes": 6994,
+      "sha256": "daa3efb4598a17963c342235c1fb4d3d53f11398b575c366f3c85354ff9f4b04",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "00-project/DESIGN-INVENTORY.md",
+      "bytes": 6634,
+      "sha256": "384ef0cf7dced54b48a4f343028b8bf2bc8c7d518290f12ada545b50ab6451c1",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "00-project/DESIGN-STATUS.md",
+      "bytes": 4495,
+      "sha256": "60bd414ad51d574d0af0f978e251b8165275ee5790b75a1ccf08c21215063882",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "00-project/OPEN-DECISIONS.md",
+      "bytes": 16191,
+      "sha256": "bf3d9a312b84b69346d2b1a496dad202605b3178d6ce7f42753446859a1ad460",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "00-project/README.md",
+      "bytes": 3410,
+      "sha256": "135656c92369237361f95b4a9993bb11f2b2208682981cf2179c4d561c661955",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "00-project/VALIDATION.md",
+      "bytes": 1592,
+      "sha256": "49b7cdb23d52d96d010ae5545ed51bcaf6b2e2e4623f7b85ad23487896634256",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "01-design-system/ACCESSIBILITY.md",
+      "bytes": 2266,
+      "sha256": "92f33f51270cdb33bb4137b907f99ad903cfa07dc0d8b6b05803ceb2222ce603",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "01-design-system/COMPONENTS.md",
+      "bytes": 34802,
+      "sha256": "fd7bd6a1d3aa174a93011fc5ac3d9fe054a87f4bfdd0970674ee5e36d8347f32",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "01-design-system/DESIGN-SYSTEM.md",
+      "bytes": 8401,
+      "sha256": "de2ec08f3656d8e91e294d57eda694b9214e55c60492b494a7a2e20e35da2e1d",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "01-design-system/DESIGN-TOKENS.json",
+      "bytes": 3825,
+      "sha256": "4c3d4db1ac22cb167f1df3196aa7c682b74d36492b4cb64b5ee8d2e704df08d5",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "01-design-system/NAVIGATION.md",
+      "bytes": 7221,
+      "sha256": "24893f70781770f835b4948f347e0aa8e52c34f26770e8438522672a79b762fc",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "01-design-system/RESPONSIVE-RULES.md",
+      "bytes": 2981,
+      "sha256": "6eefeed6f1922c055e24488035e6ae2262e277ee4af9c3f92bab601744defa65",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "01-design-system/TYPOGRAPHY.md",
+      "bytes": 1432,
+      "sha256": "7003193f6a9f493e03cd9ad51a12d1c7c8cc1a2431407a5c480b2829cab7b89f",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/01-home/HOME-01-HANDOFF.md",
+      "bytes": 54884,
+      "sha256": "1c7212ab93ae2620275022193638daf2d20b15fc1c1870de6b1a3d5babd9350b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/01-home/assets/README.md",
+      "bytes": 275,
+      "sha256": "a172c515800612184b6a2b44a3d7c6c6f4c3adb79b3db54213c9572915bfbb3e",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/01-home/reference.png",
+      "bytes": 1643281,
+      "sha256": "056acfcab17f836443b3ae4e03b1965904806ea07f5ce039cf47052b51ea3ebc",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/01-home/states/README.md",
+      "bytes": 482,
+      "sha256": "7dd01ac4631ad6b661655dd77df081a6ff287f58882bc1d4357df17f413735c9",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/02-doctors-directory/DOC-01-DOCTORS-DIRECTORY-HANDOFF.md",
+      "bytes": 61605,
+      "sha256": "f8b713a916f4d5edcd86473c4ac1e25f3ad6b90bb55e537a780b0712a6844cfb",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/02-doctors-directory/assets/README.md",
+      "bytes": 274,
+      "sha256": "98a911c2880815a6eb92a8c026629f40920f7040df52ffc2f03240e5c9346542",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/02-doctors-directory/reference.png",
+      "bytes": 1518372,
+      "sha256": "5ab309eadd541ca62264d7fd2052823683fc983c8f8188f9785f041522fbd0d0",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/02-doctors-directory/states/README.md",
+      "bytes": 405,
+      "sha256": "5f8fd30dc9d466d0fe490e1d200616f4834b8b1c25c710535abc76917856a2d2",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/03-doctor-profile/DOC-02-DOCTOR-PROFILE-HANDOFF.md",
+      "bytes": 63382,
+      "sha256": "fadeea64ee6bd262c925ffe941f9df413098be3a9641aba36aaeaf719ffcd397",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/03-doctor-profile/assets/README.md",
+      "bytes": 274,
+      "sha256": "c5bde0fe4c62d9c0509bca7b572a0df9f4206facda8483413a61f00205af9c44",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/03-doctor-profile/reference.png",
+      "bytes": 1763030,
+      "sha256": "7338e017d205d4ccf132dc3c61c332abb2382ca33701d73a353995b9df9e9f60",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/03-doctor-profile/states/README.md",
+      "bytes": 382,
+      "sha256": "ce4e298738dffa8587dddf28fa8cff31aacaac2b0efd4d1acad86c467333cc11",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/04-package-details/PKG-01-PACKAGE-DETAILS-HANDOFF.md",
+      "bytes": 66940,
+      "sha256": "b815309a086a077702cfd3933120554962cd70ef8148b2058fad257463fb3653",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/04-package-details/assets/README.md",
+      "bytes": 274,
+      "sha256": "bc47d39adaaead765e79c242e7bde67a37a986a3b7eecf110abfcea00df82fa9",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/04-package-details/reference.png",
+      "bytes": 1686542,
+      "sha256": "e7cb8fc7c2f773277f6aecfe3a8155e618e9dcc42fd147185f543a07ab6ad53e",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/04-package-details/states/README.md",
+      "bytes": 412,
+      "sha256": "8306f3ec95f7b3120695b4e6704be449d8022101daf7a80c238459407bc9a68e",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/05-doctor-referral/05A-referral-form.png",
+      "bytes": 463041,
+      "sha256": "647b8362f991081613c311f7a279f9225a160b9fa307d8c2983377ffcc9bd2a2",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/05-doctor-referral/05B-under-review.png",
+      "bytes": 454546,
+      "sha256": "900ef7ed8ad28edba844e8c6752de4126785d417a5ec178a118e12338b247519",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/05-doctor-referral/05C-recommendations.png",
+      "bytes": 592911,
+      "sha256": "9077c059be46d36a1735c7bd54db942e2a6d635184e1c593d1211304269d464e",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/05-doctor-referral/DOC-03-DOCTOR-REFERRAL-HANDOFF.md",
+      "bytes": 47502,
+      "sha256": "c3f53941ae53e16f084cc218b83e609281ee2a61f25e2630a392264d3169ed5a",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/06-authentication-onboarding/06A-mobile-login.png",
+      "bytes": 1448996,
+      "sha256": "ce8c13edb1a8f2ffa403958c29d143f53688a150046722c307d06f69d6894c7c",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/06-authentication-onboarding/06B-otp-verification.png",
+      "bytes": 1304189,
+      "sha256": "7e03cc7b47b84f7b56628dac2c92fc6b927a82ad1e1fdafa9946554529afd034",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/06-authentication-onboarding/06C-profile-completion.png",
+      "bytes": 1508115,
+      "sha256": "7c041b1703d76adb49dc69220842420128ab814229f04dfcd58347d9448c121c",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/06-authentication-onboarding/06D-registration-consent.png",
+      "bytes": 1472432,
+      "sha256": "b6c20d05850a5f3dce1bdc94fada419cf74e5d71c37028f4b9a58bc1afcd8f06",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/06-authentication-onboarding/AUTH-01-02-03-ONBOARDING-HANDOFF.md",
+      "bytes": 55846,
+      "sha256": "14b2ab8f6048ed44df2d784389fa2228b3ccc4647f9f68b01772e8aec6594519",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07A-payment-instructions.png",
+      "bytes": 1485744,
+      "sha256": "b1117bbdea839d1ba00ad3131d0ea9927a6290b3716d61e3583e5b9353ca19d9",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07B-payment-submission.png",
+      "bytes": 1513782,
+      "sha256": "e980d2ead4ecefd0ccea69c1679739af0569aa5f35e236b3e8b136cb00f78a59",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07C-payment-under-review.png",
+      "bytes": 1556244,
+      "sha256": "802273430abc8d5549982d1b5562b3293cd089176c54ef82024b8e681a94e8c5",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07D-payment-approved.png",
+      "bytes": 1562961,
+      "sha256": "adcf9dc09cdce1a7399f5da7e57b82bc52d771a9fa16bc13e4069048dded6192",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07E-payment-rejected.png",
+      "bytes": 1440757,
+      "sha256": "a977b93acddce167d50897c44c1c43eb87a396e94b5a29bc1318684725f249a6",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07F-incomplete-payment.png",
+      "bytes": 1611189,
+      "sha256": "a84f88888ea7158f601b4962cb2b058d82f772bdebe82e05ae96e24da1bf3658",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/07G-order-history.png",
+      "bytes": 1729283,
+      "sha256": "eea6f55e507d10ce719e4bb18524b72be35beda578183ccf33146fcef9660304",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/07-orders-payments/PAY-01-02-03-04-05-06-11-PAYMENT-HANDOFF.md",
+      "bytes": 131038,
+      "sha256": "89ac3f0d1bc5722d2aa71c2550df2a0b0e82dd0851a8571610a216c59c92bb0e",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/08A-my-care-active.png",
+      "bytes": 1564427,
+      "sha256": "b22864ac4e49c3656bb34c3e3cf44acf072dde693a777b10919144bfe45f544b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/08B-waiting-for-start.png",
+      "bytes": 720707,
+      "sha256": "62ba32ea9b86da8917993914ea51054e37959ce7968e20f2b39c69df74db2d94",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/08C-renewal-queued.png",
+      "bytes": 1537870,
+      "sha256": "ece44da0557ab96b76f2e1ff9edfe73ae7e74fb6a7391e5333523ea0f753c85a",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/08D-expired-subscription.png",
+      "bytes": 1543729,
+      "sha256": "69b2fb549578e3331785d0c54bf745b8217e20fc947c9d2c614cc52bad14fcd6",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/08E-subscription-history.png",
+      "bytes": 1536469,
+      "sha256": "3a043dde432a8e4b4928fd4a0ce7fb509b923d1d63486aa2f9dcb63531b28116",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/08-subscriptions-my-care/SUB-01-02-03-04-05-SUBSCRIPTIONS-HANDOFF.md",
+      "bytes": 161302,
+      "sha256": "b1c7381b612f0542aaae555e855a1edb6a5f582a5e9706be15cfb38c38ce940b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09A-medical-consent.png",
+      "bytes": 1380343,
+      "sha256": "b3d82ea9e4bb0e10765fd1084d59f1d0e709a17d74fdd48e5552c726ade2885b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09B-medical-record-overview.webp",
+      "bytes": 50042,
+      "sha256": "b4ae26dfa26398d4f3a1f8d062f78e25eed1dd6d3ec35838f6cc3a535bc4f813",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09C-dynamic-medical-intake.webp",
+      "bytes": 24866,
+      "sha256": "9bcdc2e1fdfef4ab33a828546627a101753f269679eb10f620f0a8b2b5b3f56b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09D-medical-documents.png",
+      "bytes": 1606854,
+      "sha256": "5548db8ea5a9e715c3c206ec07bf46c6ffa9f60e72e70aee2ee793669ad21d03",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09E-medical-record-review.png",
+      "bytes": 1560019,
+      "sha256": "45ae688439f10f56aec60433f634f713482b52341a832ee803bcba5e7219959b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/09F-additional-information-request.png",
+      "bytes": 1577587,
+      "sha256": "344535a07d296d6d8bcaeae4f5a0df9b1cc9d3090186163fd5c655e2360b378d",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/09-medical-records/MR-01-02-03-04-SAF-01-MEDICAL-RECORDS-HANDOFF.md",
+      "bytes": 216626,
+      "sha256": "f8ddffe5daec18d77e043e55c9c88bf1ed9ad71e5d93eb51a743f83a9c3b5998",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/10-nutrition-plans/10A-my-nutrition-plans.png",
+      "bytes": 1627916,
+      "sha256": "72296c25f6bd584a8eba5cb98ec57272c781d770624ebeb6b23fdf151698ee50",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/10-nutrition-plans/10B-nutrition-plan-viewer.png",
+      "bytes": 1567767,
+      "sha256": "76400f00cbedabdc7d0f0a3a093bd4ca432ce9635a2e8950dafd4b5f2245b399",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/10-nutrition-plans/10C-revision-request.png",
+      "bytes": 1596874,
+      "sha256": "8f59415d161e815f861cee0143e098ac5f588d86a251c9c7a9519d51e9a36f48",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/10-nutrition-plans/10D-revision-request-status.png",
+      "bytes": 1589276,
+      "sha256": "937bb2eac27c264e8502c885ce9d0fd5f65cac59f25d7b58d54291df6f9cf4b7",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/10-nutrition-plans/NP-03-04-05-NUTRITION-PLANS-HANDOFF.md",
+      "bytes": 179518,
+      "sha256": "e491fee918909e7a51829057e7f20f025c42e19264557053970746d93484cc46",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11A-messages-hub.png",
+      "bytes": 781634,
+      "sha256": "93dc6c62d3e9be2db00081e557911756ae756b301bdd968616b127e09e1ef954",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11B-active-care-conversation.png",
+      "bytes": 729685,
+      "sha256": "b10178f7f2782f49c954c46cecc7cf38e11fb3f3fdccc23574a0cb02f84055c5",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11C-expired-care-conversation.png",
+      "bytes": 1575366,
+      "sha256": "9d4f8a20f1838d6cc10e1ed30b6c528c2064ace657a58e442eff1f2fae60a0c0",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11D-general-support-tickets.png",
+      "bytes": 1642737,
+      "sha256": "ec34f0fd7f65f9f2621bfaeaeb17fbf04b30b46ce0231c89a3de407ee745ad85",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11E-create-support-ticket.png",
+      "bytes": 1371022,
+      "sha256": "0b42337c3c6872be8f849d43ee6901a1d8edf2166504cbf6167da8175c6a1ca2",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/11F-support-ticket-details.png",
+      "bytes": 672841,
+      "sha256": "2146266baecb02fc44547d1851d43d0ff03cb424c9ea382969edf021d91b8de2",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/11-messages-support/MSG-01-05-MESSAGES-SUPPORT-HANDOFF.md",
+      "bytes": 265019,
+      "sha256": "0945d969765d89dc52c84941249cb44f810d1fbb9e936857c578536923edbfab",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "02-screens/13-my-account/13A-my-account.png",
+      "bytes": 428601,
+      "sha256": "6f6ae1c27b28a346965004131410ac2ca0e27926d83448859bc6d9c8190dd349",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.12.0"
+    },
+    {
+      "path": "02-screens/13-my-account/13B-edit-profile.png",
+      "bytes": 389376,
+      "sha256": "bc983f47d0ccdb9131c4954c002eb6b1b3108795c32b566e55f48f42893dab14",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.12.0"
+    },
+    {
+      "path": "02-screens/13-my-account/13C-privacy-consents.png",
+      "bytes": 452428,
+      "sha256": "7cd28c0fb01c8d0cdd6034f1ff57cce86b2c4c73684b11cc6ec8e8a5d69dca1d",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.12.0"
+    },
+    {
+      "path": "02-screens/13-my-account/AUTH-04-MY-ACCOUNT-PROFILE-PRIVACY-HANDOFF.md",
+      "bytes": 142103,
+      "sha256": "6a8604c0739bb913ba77b1a0fa10ef5ff7380c65643964b847803ce9380a2b2f",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.12.0"
+    },
+    {
+      "path": "02-screens/14-notification-center/14A-notification-center.png",
+      "bytes": 1535121,
+      "sha256": "2f3a13339873795c25d37f849bb3b526fc8d91eff09da35c4084f9225738ac91",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "02-screens/14-notification-center/NTF-01-NOTIFICATION-CENTER-HANDOFF.md",
+      "bytes": 125982,
+      "sha256": "bd43dfc192e17f0cd4797896f2f5b8fa1655c96e9e9be04c52279904aaf2c01e",
+      "status": "Document / approved visual reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "03-assets/ASSET-INVENTORY.md",
+      "bytes": 11133,
+      "sha256": "4beef29d8e83b9451a76232cccb1d5d37b80b831f8ac134af6904d40d9f6bea7",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "03-assets/brand/apple-icon.webp",
+      "bytes": 8020,
+      "sha256": "68bc33dfc7adbc9f28d28cfa8ba911ebd57ed100b1a1a7f6d0be8e36a19187fa",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/brand/healfit-logo.webp",
+      "bytes": 103482,
+      "sha256": "c7dc5aa57cd1a114463b5fa65880248b62e66ead8fdaa051183d9bc7cf816a75",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/doctors/portrait-arman-reference.jpg",
+      "bytes": 11286,
+      "sha256": "a9a5f9d1d00c5d2a32f7ccd5ca3a8e2d318e717e0c7b30b56e047858ada87612",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/doctors/portrait-mahsa-reference.jpg",
+      "bytes": 12493,
+      "sha256": "a612533d1294c03c754bfc988b569bfb8a33a9e7793d1e4103c3f2478dd0700c",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/doctors/portrait-nazanin-reference.jpg",
+      "bytes": 11592,
+      "sha256": "1c262a09611c211e9d53591ea34c4ce94b00e0927cdda30c8069334a2c03cf0c",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/education/README.md",
+      "bytes": 236,
+      "sha256": "2d19b78cde5f9760484db2d89aebee41816ae2647c2d183a12359237cc32aa6f",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/icons/README.md",
+      "bytes": 384,
+      "sha256": "47bd8f38bf7b1bc5bbc92da01d3ae294590bd6512e5b6127bbce038b5dd37256",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/nutrition/home-nutrition-photo-reference.jpg",
+      "bytes": 30357,
+      "sha256": "15fc5b149517f22ad68c5b934a90dd1de4860980ab8604d7b5c89772bdb10529",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "03-assets/nutrition/package-nutrition-photo-reference.jpg",
+      "bytes": 10061,
+      "sha256": "639ce7a5d225a5959e47d6ddb283e3f75ec055f7fee67bd7d4c4e3eb9ba5b96c",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "04-product-requirements/BUSINESS-RULES.md",
+      "bytes": 57117,
+      "sha256": "a414e06981b8ee28640462471f457cde1fc728f38c56e461ef12971e81f14a39",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "04-product-requirements/REQUIREMENTS-TRACEABILITY.md",
+      "bytes": 531979,
+      "sha256": "34d10c26b3645295e97de63475bbd3066d78284b59f26522e220c02b4a01f7bc",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "04-product-requirements/healfit Development Feature List & Roadmap .xlsx",
+      "bytes": 614359,
+      "sha256": "d21aea53fc8b942516c4c6c0015015c7a8b68e0c91267b636c41c96ca997b420",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "05-engineering-handoff/CODEX-START.md",
+      "bytes": 6209,
+      "sha256": "b42bcbb359aa4691b1b54cfbc03f265eec7a84f85d04b4c44f801e888ee63c38",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "05-engineering-handoff/COMPONENT-REUSE-MAP.md",
+      "bytes": 5946,
+      "sha256": "38bcfc1c7066e1ff1fcabc5b87c1b33bb19680b8cb8b90be5a91b10aad6a9597",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "05-engineering-handoff/IMPLEMENTATION-GUIDE.md",
+      "bytes": 7784,
+      "sha256": "7d5b66f53b033740ed7c6710bf1810992380fdd3324c66d88a4cb5c400489103",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "05-engineering-handoff/IMPLEMENTATION-ORDER.md",
+      "bytes": 4874,
+      "sha256": "1ecbdc84addcedd004aaca4f705f2d63d951e7fb68a956fd70cbb4b762205083",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "05-engineering-handoff/MOCK-DATA.md",
+      "bytes": 18556,
+      "sha256": "635c7831f020f1d0bcfa86fe9e9b68fcc79c7b02f7affec8bdf98cd6da629141",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "05-engineering-handoff/PWA-REQUIREMENTS.md",
+      "bytes": 6156,
+      "sha256": "e3e5802e8dcfea23d11c4a2aa7b4521231f478a4bd80540d16e2fb4ebaaf872b",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "05-engineering-handoff/SCREEN-FLOWS.md",
+      "bytes": 6763,
+      "sha256": "7df3e9cb4633a6ea5acfcd831beb8fa001264f69ae92645953a7f36780f3a1ba",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.13.0"
+    },
+    {
+      "path": "06-final-design-audit-draft/CODEX-VERIFICATION-PLAN.md",
+      "bytes": 3456,
+      "sha256": "2d371a7c4d37f1d4d506c3073a9912ac75838dc456544832f3f6e5b920771fd6",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "06-final-design-audit-draft/DECISION-AND-LAUNCH-GATES.md",
+      "bytes": 7826,
+      "sha256": "e8023c5a010eb50f7443c5cef5131824b39b233d3253caca63844329dc9fe25a",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "06-final-design-audit-draft/FINAL-DESIGN-AUDIT-DRAFT.md",
+      "bytes": 20006,
+      "sha256": "24fc3043e44025a4b49c171e743def011011b97c980be6551a8a818d510251d2",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "06-final-design-audit-draft/MVP-SOURCE-INDEX.md",
+      "bytes": 97140,
+      "sha256": "7c61f0f786b62561d1f00414d473bbc7f875aef583e373cd3aadf3d8c1e1986a",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "06-final-design-audit-draft/VALIDATION.md",
+      "bytes": 736,
+      "sha256": "65138a0f8fb9bca459d85b8baf0d44a08e7a915fb8b5a0b3eeec8195aead925e",
+      "status": "Provisional audit / updated audit metadata",
+      "version": "v0.13.1-audit-draft"
+    },
+    {
+      "path": "99-archive/README.md",
+      "bytes": 905,
+      "sha256": "174dea0584b50c1d49402ebf4366ae51779bd1828f61c8be09362d5cf51f77f3",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "99-archive/v0.4.0-source-handoffs/Healfit_DOC01_Engineering_Handoff.zip",
+      "bytes": 3004899,
+      "sha256": "b7b375dbaaf6de7189ca912c75351be775f66ee7c285ef7c2cfbe9aff9a892f9",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "99-archive/v0.4.0-source-handoffs/Healfit_DOC02_Engineering_Handoff.zip",
+      "bytes": 4618115,
+      "sha256": "21d9440205e2212e28b4b59f1ba86155c972bc0ca31e1cb091c66475510ee350",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "99-archive/v0.4.0-source-handoffs/Healfit_Home_Engineering_Handoff.zip",
+      "bytes": 1633640,
+      "sha256": "9c14166afba25b370b35f22298eeb9fff0ef769b24bea8de0a350a3a01659736",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    },
+    {
+      "path": "99-archive/v0.4.0-source-handoffs/Healfit_PKG01_Engineering_Handoff.zip",
+      "bytes": 6174613,
+      "sha256": "35881b2605ce55177407c27d1fac14ebb027408623d4aaf9f44412e9b2832ea2",
+      "status": "Document / source / approved reference; not functional verification",
+      "version": "v0.11.0"
+    }
+  ],
+  "delivery_requirement": "Mobile-first installable PWA, mobile browser and standalone (owner-confirmed).",
+  "deferred_screen_groups": [
+    {
+      "group": "12",
+      "screen": "Education & Content",
+      "status": "Deferred — Visual Design Only",
+      "mvp_scope": "unchanged",
+      "navigation": "آموزش retained",
+      "handoff_status": "Not designed",
+      "references": []
+    }
+  ],
+  "audit_status": {
+    "phase16": "Partial — blocked",
+    "group15": "Owner reports complete; actual artifacts unavailable",
+    "full_original_prompt": "Unavailable; ten themes recovered",
+    "baseline_version": "v0.13.0",
+    "baseline_sha256": "c3afb5428bd7aaa7b10122222c07e3758b4b145022cefcc84c736b97cde933e7",
+    "audit_report": "06-final-design-audit-draft/FINAL-DESIGN-AUDIT-DRAFT.md"
+  }
+}
