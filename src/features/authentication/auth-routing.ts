@@ -1,15 +1,44 @@
 import { matchPath } from 'react-router-dom'
-import { authRoutes, patientRoutes } from '@/app/routes'
+import { authRoutes, matchPatientRoute, patientRoutes } from '@/app/routes'
 import type {
   AuthenticationService,
   AuthState,
 } from '@/services/authentication'
 
 export function intendedPatientPath(value: unknown): string {
-  return (
-    Object.values(patientRoutes).find(({ path }) => path === value)?.path ??
-    patientRoutes.home.path
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    /[\\#]/.test(value)
   )
+    return patientRoutes.home.path
+  const [pathname = '', query] = value.split('?')
+  const route = matchPatientRoute(pathname)
+  const match = matchPath({ path: route.path, caseSensitive: true }, pathname)
+  const safeId = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,95}$/
+  if (
+    !Object.values(patientRoutes).some(({ path }) => path === route.path) ||
+    !match ||
+    (route.path.includes(':')
+      ? pathname.endsWith('/')
+      : route.path !== pathname) ||
+    Object.values(match.params).some((part) => !part || !safeId.test(part))
+  )
+    return patientRoutes.home.path
+
+  const allowed =
+    route === patientRoutes.packageCheckout
+      ? 'version'
+      : route === patientRoutes.referralStatus ||
+          route === patientRoutes.referralRecommendations
+        ? 'referral'
+        : undefined
+  const context = allowed && new URLSearchParams(query).get(allowed)
+  if (query !== undefined && !allowed) return patientRoutes.home.path
+  return allowed && context && safeId.test(context)
+    ? pathname + '?' + new URLSearchParams({ [allowed]: context })
+    : pathname
 }
 
 export function authRedirect(
@@ -27,6 +56,7 @@ export function authRedirect(
       ? undefined
       : authRoutes.restricted.path
   if (state.kind === 'guest') {
+    if (matchPatientRoute(pathname).public) return undefined
     const next = state.challenge ? authRoutes.verify : authRoutes.mobile
     return view === next ? undefined : next.path
   }

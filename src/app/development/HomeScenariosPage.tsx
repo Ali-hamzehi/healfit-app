@@ -23,7 +23,11 @@ export default function HomeScenariosPage({
   onReset,
 }: {
   available: boolean
-  onPreview: (service: HomeService, showPhoto: boolean) => void
+  onPreview: (
+    service: HomeService,
+    showPhoto: boolean,
+    waitingReferral: boolean,
+  ) => void
   onReset: () => void
 }) {
   const [scenario, setScenario] =
@@ -83,6 +87,7 @@ export default function HomeScenariosPage({
                   onPreview(
                     createHomeScenario(scenario, condition),
                     condition !== 'missing-image',
+                    scenario === 'awaiting-recommendation',
                   )
                 }
               >

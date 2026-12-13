@@ -1,4 +1,5 @@
 import type { NavigationState } from '@/app/navigation-state'
+import type { ReferralStatus } from './referral'
 
 export type HomeState =
   | {
@@ -59,6 +60,7 @@ export type HomeSnapshot = Readonly<{
   }
   canViewHistory: boolean
   referralId?: string
+  referralStatus?: ReferralStatus
   firstWeekEducationId?: string
 }>
 

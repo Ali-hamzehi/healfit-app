@@ -19,7 +19,8 @@ import { formatToman, toPersianDigits } from '@/utils/localization'
 import { goalNames } from '@/utils/profile-goals'
 import { CommunicationStrip, NutritionPlanPreview } from './ActiveHomeContent'
 import { HomeActionLink } from './HomeActionLink'
-import { homeActions } from './home-actions'
+import { homeActions, homeReferralAction } from './home-actions'
+import type { ReferralStatus } from '@/services/referral'
 import { DoctorSummary, SubscriptionHero } from './SubscriptionHero'
 
 type CardVariant =
@@ -64,6 +65,36 @@ const statePresentation: Record<
     icon: CalendarX,
     description: 'ارسال پیام درمانی جدید برای این دوره بسته است.',
   },
+}
+
+const referralTitles: Record<ReferralStatus, string> = {
+  registered: 'درخواست شما ثبت شد',
+  'under-review': 'درخواست شما در حال بررسی است',
+  sent: 'پیشنهادهای شما آماده است',
+  closed: 'درخواست راهنمایی شما بسته شده است',
+}
+
+function HomeReferralSummary({
+  home,
+  cached,
+}: {
+  home: HomeSnapshot
+  cached: boolean
+}) {
+  const action = homeReferralAction(home)
+  if (
+    cached ||
+    !action ||
+    !home.referralStatus ||
+    home.state.kind === 'awaiting-recommendation'
+  )
+    return null
+  return (
+    <HeroCard tone="light" curve={false} className="hf-home-state-card">
+      <h2 className="text-section">{referralTitles[home.referralStatus]}</h2>
+      <HomeActionLink action={action} />
+    </HeroCard>
+  )
 }
 
 function StateReference({ label, value }: { label: string; value: string }) {
@@ -130,16 +161,21 @@ function HomeStateActionCard({
               <>
                 دوره شما <strong>{nearDays} روز</strong> دیگر تمام می‌شود
               </>
+            ) : variant === 'awaiting-recommendation' && home.referralStatus ? (
+              referralTitles[home.referralStatus]
             ) : (
               presentation.title
             )}
           </h2>
         </div>
-        {presentation.description && (
-          <p className="hf-home-state-description text-body hf-muted">
-            {presentation.description}
-          </p>
-        )}
+        {presentation.description &&
+          (variant !== 'awaiting-recommendation' ||
+            !home.referralStatus ||
+            home.referralStatus === 'under-review') && (
+            <p className="hf-home-state-description text-body hf-muted">
+              {presentation.description}
+            </p>
+          )}
         {variant === 'free' && goal && (
           <dl className="hf-home-state-detail">
             <dt className="text-meta hf-muted">هدف ثبت‌شده</dt>
@@ -223,12 +259,15 @@ export function HomeStateContent({
     const variant =
       home.state.kind === 'expiry' ? home.state.variant : home.state.kind
     return (
-      <HomeStateActionCard
-        home={home}
-        variant={variant}
-        goal={goal}
-        cached={cached}
-      />
+      <>
+        <HomeStateActionCard
+          home={home}
+          variant={variant}
+          goal={goal}
+          cached={cached}
+        />
+        <HomeReferralSummary home={home} cached={cached} />
+      </>
     )
   }
 
@@ -248,6 +287,7 @@ export function HomeStateContent({
         action={cached ? undefined : team}
         restricted={!messaging.canSend && messaging.unread === undefined}
       />
+      <HomeReferralSummary home={home} cached={cached} />
     </>
   )
 }

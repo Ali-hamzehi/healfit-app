@@ -132,7 +132,7 @@ const cases = [
 ]
 
 for (const state of cases) {
-  test(`shows ${state.id} with one primary and navigates to its temporary destination`, async ({
+  test(`shows ${state.id} with one primary and opens its destination`, async ({
     page,
   }) => {
     await preview(page, state.id)
@@ -249,7 +249,20 @@ for (const state of cases) {
     await expect(
       page.getByRole('heading', { name: state.target, level: 1 }),
     ).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'نمای موقت' })).toBeVisible()
+    if (state.id === 'newly-onboarded' || state.id === 'free') {
+      await expect(
+        page.getByRole('link', { name: 'مشاهده پروفایل دکتر مهسا رضایی' }),
+      ).toBeVisible()
+    } else if (state.id === 'awaiting-recommendation') {
+      await expect(
+        page.getByRole('heading', { name: 'درخواست شما در حال بررسی است' }),
+      ).toBeVisible()
+      await expect(page.getByText('ref-demo-01', { exact: true })).toBeVisible()
+    } else {
+      await expect(
+        page.getByRole('heading', { name: 'نمای موقت' }),
+      ).toBeVisible()
+    }
     await expect(page).toHaveURL(
       (url) => url.pathname + url.search === state.to,
     )

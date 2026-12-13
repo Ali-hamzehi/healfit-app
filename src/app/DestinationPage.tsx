@@ -3,12 +3,9 @@ import { Card } from '@/components/ui/Surfaces'
 import { patientRoutes, usePatientLinkState } from './routes'
 import type { PatientRouteId } from './routes'
 
-type PlaceholderRoute = Exclude<PatientRouteId, 'home'>
+type PlaceholderRoute = keyof typeof placeholderDetails
 
 const placeholderDetails = {
-  doctors: {
-    description: 'فهرست پزشکان و پکیج‌ها در مرحلهٔ مربوط اضافه می‌شود.',
-  },
   care: {
     description: 'نمای مراقبت و جزئیات اشتراک در مرحلهٔ مربوط اضافه می‌شود.',
     links: ['history'],
@@ -38,12 +35,6 @@ const placeholderDetails = {
   careConversation: {
     description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
   },
-  doctorReferral: {
-    description: 'ثبت درخواست معرفی پزشک در مرحلهٔ مربوط اضافه می‌شود.',
-  },
-  referralStatus: {
-    description: 'پیگیری درخواست معرفی پزشک در این مرحله در دسترس نیست.',
-  },
   payment: {
     description: 'اطلاعات و عملیات پرداخت در این مرحله در دسترس نیست.',
   },
@@ -64,7 +55,17 @@ const placeholderDetails = {
     description: 'انتخاب و خرید دورهٔ بعد در مرحلهٔ مربوط اضافه می‌شود.',
   },
 } satisfies Record<
-  PlaceholderRoute,
+  Exclude<
+    PatientRouteId,
+    | 'home'
+    | 'doctors'
+    | 'doctorProfile'
+    | 'packageDetails'
+    | 'packageCheckout'
+    | 'doctorReferral'
+    | 'referralStatus'
+    | 'referralRecommendations'
+  >,
   { description: string; links?: PatientRouteId[] }
 >
 

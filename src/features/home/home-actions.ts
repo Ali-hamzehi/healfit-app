@@ -7,6 +7,18 @@ export type HomeAction = {
   context?: Record<string, string>
 }
 
+export function homeReferralAction(home: HomeSnapshot): HomeAction | undefined {
+  if (!home.referralId) return
+  return {
+    label: home.referralStatus === 'sent' ? 'مشاهده پیشنهادها' : 'مشاهده وضعیت',
+    route:
+      home.referralStatus === 'sent'
+        ? 'referralRecommendations'
+        : 'referralStatus',
+    context: { referral: home.referralId },
+  }
+}
+
 export function homeActions(home: HomeSnapshot) {
   const { state, order, record, subscription, plan, messaging } = home
   let primary: HomeAction | undefined
@@ -54,12 +66,7 @@ export function homeActions(home: HomeSnapshot) {
       }
       break
     case 'awaiting-recommendation':
-      if (home.referralId)
-        primary = {
-          label: 'مشاهده وضعیت',
-          route: 'referralStatus',
-          context: { referral: home.referralId },
-        }
+      primary = homeReferralAction(home)
       break
     case 'unpaid':
       if (order?.status === 'unpaid') {

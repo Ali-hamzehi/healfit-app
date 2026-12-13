@@ -1,12 +1,14 @@
 import { defineConfig } from '@playwright/test'
 
-const port = 4173
+const port = Number(process.env.PLAYWRIGHT_PREVIEW_PORT ?? 4173)
 const baseURL = `http://127.0.0.1:${port}`
-const devPort = 5174
+const devPort = Number(process.env.PLAYWRIGHT_DEV_PORT ?? 5174)
 const devURL = `http://127.0.0.1:${devPort}`
+const reuseExistingServer = process.env.PLAYWRIGHT_REUSE_SERVER === '1'
 
 export default defineConfig({
   testDir: './tests/e2e',
+  outputDir: './test-results/playwright',
   use: {
     baseURL,
     browserName: 'chromium',
@@ -22,6 +24,7 @@ export default defineConfig({
         'navigation-production.spec.ts',
         'authentication.spec.ts',
         'home-production.spec.ts',
+        'stage-06-production.spec.ts',
       ],
     },
     {
@@ -39,17 +42,22 @@ export default defineConfig({
       testMatch: 'home.spec.ts',
       use: { baseURL: devURL },
     },
+    {
+      name: 'doctors',
+      testMatch: 'stage-06-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
   ],
   webServer: [
     {
-      command: `npm run preview -- --port ${port} --strictPort`,
+      command: `node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port ${port} --strictPort`,
       url: baseURL,
-      reuseExistingServer: false,
+      reuseExistingServer,
     },
     {
-      command: `npm run dev -- --port ${devPort} --strictPort`,
+      command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${devPort} --strictPort`,
       url: devURL,
-      reuseExistingServer: false,
+      reuseExistingServer,
     },
   ],
 })

@@ -1,4 +1,11 @@
-import { lazy, Suspense, useCallback, useLayoutEffect, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from 'react'
 import {
   Navigate,
   Route,
@@ -36,6 +43,24 @@ import { ProfilePage } from '@/features/authentication/ProfilePage'
 import { ConsentPage } from '@/features/authentication/ConsentPage'
 import { AuthError, AuthSupport } from '@/features/authentication/AuthFeedback'
 import { Button } from '@/components/ui/Actions'
+import { DirectoryPage } from '@/features/doctors/DirectoryPage'
+import { DoctorProfilePage } from '@/features/doctors/DoctorProfilePage'
+import {
+  CheckoutIntentPage,
+  PackageDetailsPage,
+} from '@/features/doctors/PackageDetailsPage'
+import { ReferralFormPage } from '@/features/doctors/ReferralFormPage'
+import {
+  RecommendationsPage,
+  ReferralStatusPage,
+} from '@/features/doctors/ReferralResultsPage'
+import { withReferralHome } from '@/features/home/referral-home'
+import { createMockCatalog } from '@/mocks/mock-catalog'
+import { createMockReferral, referralTabStorage } from '@/mocks/mock-referral'
+import type { CatalogService, CatalogViewer } from '@/services/catalog'
+import type { ReferralService } from '@/services/referral'
+import type { DoctorPreview } from './development/DoctorScenariosPage'
+import '@/features/doctors/doctors.css'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -48,13 +73,23 @@ const NavigationScenariosPage = import.meta.env.DEV
 const HomeScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/HomeScenariosPage'))
   : null
+const DoctorScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/DoctorScenariosPage'))
+  : null
 
 const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
 
 export function AppRoutes({
   authentication,
   home = browserHome,
-}: { authentication?: AuthenticationService; home?: HomeService } = {}) {
+  catalog: injectedCatalog,
+  referral: injectedReferral,
+}: {
+  authentication?: AuthenticationService
+  home?: HomeService
+  catalog?: CatalogService
+  referral?: ReferralService
+} = {}) {
   const [navScenario, setNavScenario] = useState<{
     session: string
     navigation: NavigationState
@@ -63,6 +98,11 @@ export function AppRoutes({
     session: string
     service: HomeService
     showPhoto: boolean
+    referral?: ReferralService
+  }>()
+  const [doctorScenario, setDoctorScenario] = useState<{
+    session: string | undefined
+    preview: DoctorPreview
   }>()
   const [resolvedNavigation, setResolvedNavigation] = useState<{
     session: string | undefined
@@ -76,8 +116,13 @@ export function AppRoutes({
   const location = useLocation()
   const navigate = useNavigate()
   const route = matchPatientRoute(location.pathname)
+  const restoreContext =
+    route === patientRoutes.packageCheckout ||
+    route === patientRoutes.referralStatus ||
+    route === patientRoutes.referralRecommendations
   const intended = intendedPatientPath(
-    location.state?.intended ?? location.pathname,
+    location.state?.intended ??
+      location.pathname + (restoreContext ? location.search : ''),
   )
   const redirect = authRedirect(
     location.pathname,
@@ -87,15 +132,55 @@ export function AppRoutes({
     location.state?.editProfile === true,
   )
   const account = state.kind === 'session' ? state.account : undefined
+  const accountId = account?.id
   const session =
     state.kind === 'session'
       ? state.account.id + ':' + state.expiresAt
       : undefined
+  const currentAccount = useCallback(() => {
+    const active = service.resolveAccount()
+    return active && service.resolveOnboarding(active) === 'complete'
+      ? active.id
+      : undefined
+  }, [service])
+  const [defaultCatalog] = useState(
+    () =>
+      injectedCatalog ??
+      createMockCatalog({
+        delay: 160,
+        problem: () => (navigator.onLine ? undefined : 'offline'),
+      }),
+  )
+  const [defaultReferral] = useState(
+    () =>
+      injectedReferral ??
+      createMockReferral({
+        currentAccount,
+        delay: 200,
+        storage: referralTabStorage(),
+        online: () => navigator.onLine,
+      }),
+  )
+  const discoveryPreview =
+    import.meta.env.DEV && doctorScenario?.session === session
+      ? doctorScenario?.preview
+      : undefined
+  const catalog = discoveryPreview?.catalog ?? defaultCatalog
+  const viewer = useMemo<CatalogViewer>(
+    () => (accountId ? { kind: 'patient', accountId } : { kind: 'guest' }),
+    [accountId],
+  )
   const preview =
     import.meta.env.DEV && session && homeScenario?.session === session
       ? homeScenario
       : undefined
-  const homeService = preview?.service ?? home
+  const referral =
+    discoveryPreview?.referral ?? preview?.referral ?? defaultReferral
+  const homeSource = preview?.service ?? home
+  const homeService = useMemo(
+    () => withReferralHome(homeSource, referral),
+    [homeSource, referral],
+  )
   const updateNavigation = useCallback(
     (navigation: NavigationState | undefined) => {
       setResolvedNavigation({ session, source: homeService, navigation })
@@ -139,7 +224,11 @@ export function AppRoutes({
             />
           ) : (
             <AppShell
-              state={navigation}
+              state={
+                state.kind === 'guest' && route.public
+                  ? initialNavigationState
+                  : navigation
+              }
               authBack={
                 route === authRoutes.verify ||
                 route === authRoutes.profile ||
@@ -234,6 +323,39 @@ export function AppRoutes({
                     showPhoto={preview?.showPhoto}
                   />
                 )
+              ) : id === 'doctors' ? (
+                <DirectoryPage catalog={catalog} />
+              ) : id === 'doctorProfile' ? (
+                <DoctorProfilePage catalog={catalog} viewer={viewer} />
+              ) : id === 'packageDetails' ? (
+                <PackageDetailsPage catalog={catalog} viewer={viewer} />
+              ) : id === 'packageCheckout' ? (
+                <CheckoutIntentPage catalog={catalog} viewer={viewer} />
+              ) : id === 'doctorReferral' ? (
+                accountId && (
+                  <ReferralFormPage
+                    key={session}
+                    accountId={accountId}
+                    service={referral}
+                  />
+                )
+              ) : id === 'referralStatus' ? (
+                accountId && (
+                  <ReferralStatusPage
+                    key={session}
+                    accountId={accountId}
+                    service={referral}
+                  />
+                )
+              ) : id === 'referralRecommendations' ? (
+                accountId && (
+                  <RecommendationsPage
+                    key={session}
+                    accountId={accountId}
+                    service={referral}
+                    catalog={catalog}
+                  />
+                )
               ) : (
                 <DestinationPage
                   destination={id}
@@ -277,10 +399,24 @@ export function AppRoutes({
             <Suspense fallback={<LoadingIndicator />}>
               <HomeScenariosPage
                 available={Boolean(session && !redirect)}
-                onPreview={(service, showPhoto) => {
+                onPreview={(service, showPhoto, waitingReferral) => {
                   if (session && !redirect) {
                     setNavScenario(undefined)
-                    setHomeScenario({ session, service, showPhoto })
+                    setDoctorScenario(undefined)
+                    setHomeScenario({
+                      session,
+                      service,
+                      showPhoto,
+                      referral: waitingReferral
+                        ? createMockReferral({
+                            currentAccount,
+                            seed: (owner) =>
+                              owner === accountId
+                                ? { id: 'ref-demo-01', status: 'under-review' }
+                                : undefined,
+                          })
+                        : undefined,
+                    })
                     void navigate(patientRoutes.home.path)
                   }
                 }}
@@ -288,6 +424,29 @@ export function AppRoutes({
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   void navigate(patientRoutes.home.path)
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {DoctorScenariosPage && (
+        <Route
+          path="/__doctor-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <DoctorScenariosPage
+                accountId={currentAccount()}
+                currentAccount={currentAccount}
+                onPreview={(preview) => {
+                  setHomeScenario(undefined)
+                  setNavScenario(undefined)
+                  setDoctorScenario({ session, preview })
+                  void navigate(preview.path)
+                }}
+                onReset={() => {
+                  setDoctorScenario(undefined)
+                  void navigate(patientRoutes.doctors.path)
                 }}
               />
             </Suspense>

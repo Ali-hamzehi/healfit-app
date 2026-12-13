@@ -80,6 +80,7 @@ type AppHeaderProps = {
   unreadCount?: number
   actions?: ReactNode
   welcome?: boolean
+  backInBrand?: boolean
 }
 
 export function AppHeader({
@@ -89,6 +90,7 @@ export function AppHeader({
   unreadCount,
   actions,
   welcome,
+  backInBrand,
 }: AppHeaderProps) {
   const showTitle = variant !== 'main' && variant !== 'brand'
 
@@ -102,7 +104,9 @@ export function AppHeader({
           <AppIcon alt="" />
           <BrandLogo />
         </div>
-        {variant === 'auth' && onBack && <BackButton onBack={onBack} />}
+        {(variant === 'auth' || backInBrand) && onBack && (
+          <BackButton onBack={onBack} />
+        )}
         {variant === 'main' && (
           <div className="hf-header-actions">
             {actions}
@@ -113,7 +117,7 @@ export function AppHeader({
       {showTitle && (
         <PageHeader
           title={title}
-          onBack={variant === 'auth' ? undefined : onBack}
+          onBack={variant === 'auth' || backInBrand ? undefined : onBack}
           actions={actions}
         />
       )}

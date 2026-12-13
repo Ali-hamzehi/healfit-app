@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import {
   Outlet,
+  matchPath,
   useLocation,
   useNavigate,
   useNavigationType,
@@ -9,7 +10,15 @@ import { AppHeader, PageHeader } from '@/components/layout/AppHeader'
 import { BottomNavigation } from '@/components/layout/BottomNavigation'
 import { PageContainer } from '@/components/layout/PageContainer'
 import type { NavigationState } from './navigation-state'
-import { authRoutes, layouts, matchPatientRoute, patientRoutes } from './routes'
+import {
+  authRoutes,
+  doctorPath,
+  layouts,
+  matchPatientRoute,
+  packagePath,
+  patientRoutes,
+  referralPath,
+} from './routes'
 import { BrandCurve } from '@/components/ui/Surfaces'
 
 export function AppShell({
@@ -68,21 +77,64 @@ export function AppShell({
     const positions = history.current
     const savedY =
       navigationType === 'POP' ? (positions.get(location.key) ?? 0) : 0
+    let restoring = false
+    let resize: ResizeObserver | undefined
     if (previousPath.current !== undefined || focusOnEntry) {
       if (previousPath.current !== location.pathname) {
         shellRef.current
           ?.querySelector<HTMLElement>('#patient-page-title')
           ?.focus({ preventScroll: true })
       }
-      if (savedY !== window.scrollY) window.scrollTo(0, savedY)
+      if (savedY !== window.scrollY) {
+        window.scrollTo(0, savedY)
+        restoring =
+          window.scrollY < savedY &&
+          route.section === 'doctors' &&
+          typeof ResizeObserver !== 'undefined' &&
+          Boolean(mainRef.current)
+      }
     }
     previousPath.current = location.pathname
 
-    const savePosition = () => positions.set(location.key, window.scrollY)
+    const savePosition = () => {
+      if (!restoring) positions.set(location.key, window.scrollY)
+    }
+    const finishRestoring = () => {
+      restoring = false
+      resize?.disconnect()
+      savePosition()
+    }
+    const onUserInput = () => {
+      if (restoring) finishRestoring()
+    }
+    if (restoring && mainRef.current) {
+      resize = new ResizeObserver(() => {
+        if (document.documentElement.scrollHeight - window.innerHeight < savedY)
+          return
+        window.scrollTo(0, savedY)
+        finishRestoring()
+      })
+      resize.observe(mainRef.current)
+    }
     savePosition()
     window.addEventListener('scroll', savePosition, { passive: true })
-    return () => window.removeEventListener('scroll', savePosition)
-  }, [focusOnEntry, location.key, location.pathname, navigationType])
+    window.addEventListener('wheel', onUserInput, { passive: true })
+    window.addEventListener('touchstart', onUserInput, { passive: true })
+    window.addEventListener('keydown', onUserInput)
+    return () => {
+      resize?.disconnect()
+      window.removeEventListener('scroll', savePosition)
+      window.removeEventListener('wheel', onUserInput)
+      window.removeEventListener('touchstart', onUserInput)
+      window.removeEventListener('keydown', onUserInput)
+    }
+  }, [
+    focusOnEntry,
+    location.key,
+    location.pathname,
+    navigationType,
+    route.section,
+  ])
 
   function goBack() {
     const origin: unknown = location.state?.patientOrigin
@@ -94,9 +146,19 @@ export function AppShell({
     ) {
       void navigate(-1)
     } else {
-      void navigate(patientRoutes[route.fallback ?? 'home'].path, {
-        replace: true,
-      })
+      const { doctorId, packageId } =
+        matchPath(route.path, location.pathname)?.params ?? {}
+      let destination: string = patientRoutes[route.fallback ?? 'home'].path
+      if (route.fallback === 'packageDetails' && doctorId && packageId)
+        destination = packagePath(doctorId, packageId)
+      if (route.fallback === 'doctorProfile' && doctorId)
+        destination = doctorPath(doctorId)
+      if (route.fallback === 'referralStatus')
+        destination = referralPath(
+          'referralStatus',
+          new URLSearchParams(location.search).get('referral'),
+        )
+      void navigate(destination, { replace: true })
     }
   }
 
@@ -125,6 +187,7 @@ export function AppShell({
           title={authTitle ?? route.title}
           unreadCount={state?.notificationUnreadCount}
           onBack={authBack ?? (route.fallback ? goBack : undefined)}
+          backInBrand={route.backInBrand}
           welcome={welcome}
         />
       </PageContainer>

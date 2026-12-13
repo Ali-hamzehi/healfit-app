@@ -1,4 +1,4 @@
-import { matchPath, useLocation } from 'react-router-dom'
+import { generatePath, matchPath, useLocation } from 'react-router-dom'
 
 export const layouts = {
   main: { header: 'main', bottomNavigation: true },
@@ -11,7 +11,15 @@ export const layouts = {
 export type PrimaryDestination =
   'home' | 'doctors' | 'care' | 'messages' | 'education' | 'account'
 type BackDestination =
-  'home' | 'messages' | 'account' | 'care' | 'doctors' | 'orders'
+  | 'home'
+  | 'messages'
+  | 'account'
+  | 'care'
+  | 'doctors'
+  | 'orders'
+  | 'doctorProfile'
+  | 'packageDetails'
+  | 'referralStatus'
 type RouteDefinition = {
   path: string
   title: string
@@ -19,6 +27,8 @@ type RouteDefinition = {
   section?: PrimaryDestination
   fallback?: BackDestination
   navLabel?: string
+  public?: true
+  backInBrand?: true
 }
 
 export const patientRoutes = {
@@ -34,6 +44,7 @@ export const patientRoutes = {
     title: 'پزشکان و پکیج‌ها',
     layout: 'main',
     section: 'doctors',
+    public: true,
   },
   care: { path: '/care', title: 'مراقبت من', layout: 'main', section: 'care' },
   messages: {
@@ -94,6 +105,7 @@ export const patientRoutes = {
     layout: 'focused',
     section: 'doctors',
     fallback: 'doctors',
+    backInBrand: true,
   },
   referralStatus: {
     path: '/doctors/referral/status',
@@ -101,6 +113,39 @@ export const patientRoutes = {
     layout: 'internal',
     section: 'doctors',
     fallback: 'doctors',
+    backInBrand: true,
+  },
+  referralRecommendations: {
+    path: '/doctors/referral/recommendations',
+    title: 'پیشنهادهای هیل‌فیت برای شما',
+    layout: 'internal',
+    section: 'doctors',
+    fallback: 'referralStatus',
+    backInBrand: true,
+  },
+  doctorProfile: {
+    path: '/doctors/:doctorId',
+    title: 'پروفایل پزشک',
+    layout: 'internal',
+    section: 'doctors',
+    fallback: 'doctors',
+    public: true,
+    backInBrand: true,
+  },
+  packageDetails: {
+    path: '/doctors/:doctorId/packages/:packageId',
+    title: 'جزئیات پکیج',
+    layout: 'focused',
+    section: 'doctors',
+    fallback: 'doctorProfile',
+    public: true,
+  },
+  packageCheckout: {
+    path: '/doctors/:doctorId/packages/:packageId/checkout',
+    title: 'ادامهٔ خرید پکیج',
+    layout: 'focused',
+    section: 'doctors',
+    fallback: 'packageDetails',
   },
   payment: {
     path: '/account/orders/payment',
@@ -194,4 +239,37 @@ export function matchPatientRoute(pathname: string): RouteDefinition {
 export function usePatientLinkState() {
   const { key } = useLocation()
   return { patientOrigin: key }
+}
+
+export function doctorPath(doctorId: string) {
+  return generatePath(patientRoutes.doctorProfile.path, { doctorId })
+}
+
+export function packagePath(doctorId: string, packageId: string) {
+  return generatePath(patientRoutes.packageDetails.path, {
+    doctorId,
+    packageId,
+  })
+}
+
+export function checkoutPath(
+  doctorId: string,
+  packageId: string,
+  version: string,
+) {
+  return (
+    generatePath(patientRoutes.packageCheckout.path, { doctorId, packageId }) +
+    '?' +
+    new URLSearchParams({ version })
+  )
+}
+
+export function referralPath(
+  destination: 'referralStatus' | 'referralRecommendations',
+  id?: string | null,
+) {
+  return (
+    patientRoutes[destination].path +
+    (id ? '?' + new URLSearchParams({ referral: id }) : '')
+  )
 }
