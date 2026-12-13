@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { openReturningSession } from './auth-helpers'
+
+test.beforeEach(({ page }) => openReturningSession(page))
 
 for (const width of [320, 360, 390, 430, 1280]) {
   test(`loads the RTL foundation without horizontal clipping at ${width}px`, async ({

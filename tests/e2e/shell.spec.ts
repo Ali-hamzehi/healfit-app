@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { openReturningSession } from './auth-helpers'
+
+test.beforeEach(({ page }) => openReturningSession(page))
 
 function navigation(page: Page) {
   return page.getByRole('navigation', { name: 'ناوبری اصلی' })

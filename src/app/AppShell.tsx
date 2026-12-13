@@ -9,14 +9,28 @@ import { AppHeader, PageHeader } from '@/components/layout/AppHeader'
 import { BottomNavigation } from '@/components/layout/BottomNavigation'
 import { PageContainer } from '@/components/layout/PageContainer'
 import type { NavigationState } from './navigation-state'
-import { layouts, matchPatientRoute, patientRoutes } from './routes'
+import { authRoutes, layouts, matchPatientRoute, patientRoutes } from './routes'
+import { BrandCurve } from '@/components/ui/Surfaces'
 
-export function AppShell({ state }: { state: NavigationState }) {
+export function AppShell({
+  state,
+  authBack,
+  authTitle,
+}: {
+  state: NavigationState
+  authBack?: () => void
+  authTitle?: string
+}) {
   const location = useLocation()
   const navigate = useNavigate()
   const navigationType = useNavigationType()
   const route = matchPatientRoute(location.pathname)
   const policy = layouts[route.layout]
+  const isAuth = route.layout === 'authentication'
+  const focusOnEntry =
+    isAuth ||
+    (navigationType !== 'POP' && location.state?.authTransition === true)
+  const welcome = route.path === authRoutes.mobile.path
   const shellRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const navRef = useRef<HTMLElement>(null)
@@ -53,7 +67,7 @@ export function AppShell({ state }: { state: NavigationState }) {
     const positions = history.current
     const savedY =
       navigationType === 'POP' ? (positions.get(location.key) ?? 0) : 0
-    if (previousPath.current !== undefined) {
+    if (previousPath.current !== undefined || focusOnEntry) {
       if (previousPath.current !== location.pathname) {
         shellRef.current
           ?.querySelector<HTMLElement>('#patient-page-title')
@@ -67,7 +81,7 @@ export function AppShell({ state }: { state: NavigationState }) {
     savePosition()
     window.addEventListener('scroll', savePosition, { passive: true })
     return () => window.removeEventListener('scroll', savePosition)
-  }, [location.key, location.pathname, navigationType])
+  }, [focusOnEntry, location.key, location.pathname, navigationType])
 
   function goBack() {
     const origin: unknown = location.state?.patientOrigin
@@ -90,6 +104,7 @@ export function AppShell({ state }: { state: NavigationState }) {
       ref={shellRef}
       className="hf-app-shell"
       data-layout={route.layout}
+      data-welcome={welcome || undefined}
       data-has-nav={policy.bottomNavigation || undefined}
     >
       <a
@@ -102,12 +117,14 @@ export function AppShell({ state }: { state: NavigationState }) {
       >
         پرش به محتوا
       </a>
+      {isAuth && !welcome && <BrandCurve className="hf-auth-corner" />}
       <PageContainer>
         <AppHeader
           variant={policy.header}
-          title={route.title}
+          title={authTitle ?? route.title}
           unreadCount={state.notificationUnreadCount}
-          onBack={route.fallback ? goBack : undefined}
+          onBack={authBack ?? (route.fallback ? goBack : undefined)}
+          welcome={welcome}
         />
       </PageContainer>
       <main
@@ -125,6 +142,11 @@ export function AppShell({ state }: { state: NavigationState }) {
           <Outlet />
         </PageContainer>
       </main>
+      {isAuth && !welcome && (
+        <div className="hf-auth-footer">
+          <BrandCurve />
+        </div>
+      )}
       {policy.bottomNavigation && (
         <BottomNavigation
           ref={navRef}

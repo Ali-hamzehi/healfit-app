@@ -1,4 +1,4 @@
-import { TextLink } from '@/components/ui/Actions'
+import { Button, TextLink } from '@/components/ui/Actions'
 import { Card } from '@/components/ui/Surfaces'
 import { patientRoutes, usePatientLinkState } from './routes'
 import type { PatientRouteId } from './routes'
@@ -45,8 +45,10 @@ const placeholderDetails = {
 
 export function DestinationPage({
   destination,
+  onSignOut,
 }: {
   destination: PlaceholderRoute
+  onSignOut?: () => void
 }) {
   const state = usePatientLinkState()
   const details = placeholderDetails[destination]
@@ -65,6 +67,11 @@ export function DestinationPage({
             </li>
           ))}
         </ul>
+      )}
+      {onSignOut && (
+        <Button variant="outline" onClick={onSignOut}>
+          خروج از حساب
+        </Button>
       )}
     </Card>
   )

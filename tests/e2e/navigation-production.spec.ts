@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { openReturningSession } from './auth-helpers'
+
+test.beforeEach(({ page }) => openReturningSession(page))
 
 test('production keeps development scenarios and query overrides out of patient navigation', async ({
   page,

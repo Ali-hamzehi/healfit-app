@@ -4,7 +4,7 @@ export const layouts = {
   main: { header: 'main', bottomNavigation: true },
   internal: { header: 'internal', bottomNavigation: true },
   focused: { header: 'focused', bottomNavigation: false },
-  authentication: { header: 'focused', bottomNavigation: false },
+  authentication: { header: 'auth', bottomNavigation: false },
   blocking: { header: 'brand', bottomNavigation: false },
 } as const
 
@@ -91,6 +91,34 @@ export const patientRoutes = {
 
 export type PatientRouteId = keyof typeof patientRoutes
 
+export const authRoutes = {
+  mobile: {
+    path: '/auth',
+    title: 'به هیلفیت خوش آمدید',
+    layout: 'authentication',
+  },
+  verify: {
+    path: '/auth/verify',
+    title: 'کد تأیید را وارد کنید',
+    layout: 'authentication',
+  },
+  profile: {
+    path: '/onboarding/profile',
+    title: 'کمی بیشتر با شما آشنا شویم',
+    layout: 'authentication',
+  },
+  consent: {
+    path: '/onboarding/consent',
+    title: 'قوانین و حریم خصوصی',
+    layout: 'authentication',
+  },
+  restricted: {
+    path: '/auth/restricted',
+    title: 'دسترسی حساب محدود است',
+    layout: 'blocking',
+  },
+} as const satisfies Record<string, RouteDefinition>
+
 export const notFoundRoute: RouteDefinition = {
   path: '*',
   title: 'صفحه پیدا نشد',
@@ -100,8 +128,8 @@ export const notFoundRoute: RouteDefinition = {
 
 export function matchPatientRoute(pathname: string): RouteDefinition {
   return (
-    Object.values(patientRoutes).find(({ path }) =>
-      matchPath(path, pathname),
+    [...Object.values(patientRoutes), ...Object.values(authRoutes)].find(
+      ({ path }) => matchPath(path, pathname),
     ) ?? notFoundRoute
   )
 }

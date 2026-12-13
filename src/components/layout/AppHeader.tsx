@@ -3,6 +3,7 @@ import { ArrowLeft, Bell } from 'lucide-react'
 import { IconButton, TextLink } from '@/components/ui/Actions'
 import { AppIcon, BrandLogo } from '@/components/ui/Brand'
 import { Icon } from '@/components/ui/Icon'
+import { BrandCurve } from '@/components/ui/Surfaces'
 import { patientRoutes, usePatientLinkState } from '@/app/routes'
 
 const persianNumber = new Intl.NumberFormat('fa-IR')
@@ -70,11 +71,12 @@ export function PageHeader({ title, onBack, actions }: PageHeaderProps) {
 }
 
 type AppHeaderProps = {
-  variant: 'main' | 'internal' | 'focused' | 'brand'
+  variant: 'main' | 'internal' | 'focused' | 'brand' | 'auth'
   title: string
   onBack?: () => void
   unreadCount: number
   actions?: ReactNode
+  welcome?: boolean
 }
 
 export function AppHeader({
@@ -83,16 +85,21 @@ export function AppHeader({
   onBack,
   unreadCount,
   actions,
+  welcome,
 }: AppHeaderProps) {
   const showTitle = variant !== 'main' && variant !== 'brand'
 
   return (
     <header className="hf-app-header" data-variant={variant}>
+      {welcome && (
+        <BrandCurve variant="welcome" className="hf-auth-banner-curve" />
+      )}
       <div className="hf-header-brand-row">
         <div className="hf-header-brand" dir="ltr">
           <AppIcon alt="" />
           <BrandLogo />
         </div>
+        {variant === 'auth' && onBack && <BackButton onBack={onBack} />}
         {variant === 'main' && (
           <div className="hf-header-actions">
             {actions}
@@ -101,7 +108,11 @@ export function AppHeader({
         )}
       </div>
       {showTitle && (
-        <PageHeader title={title} onBack={onBack} actions={actions} />
+        <PageHeader
+          title={title}
+          onBack={variant === 'auth' ? undefined : onBack}
+          actions={actions}
+        />
       )}
     </header>
   )

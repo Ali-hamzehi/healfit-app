@@ -3,13 +3,20 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it } from 'vitest'
 import { AppRoutes } from '@/app/AppRoutes'
+import { createMockAuthentication } from '@/mocks/mock-authentication'
 
 afterEach(cleanup)
 
-it('renders the temporary Persian entry route', () => {
+it('renders the temporary Persian entry route', async () => {
+  const service = createMockAuthentication()
+  await service.requestOtp('09123456789')
+  const state = service.restoreSession()
+  if (state.kind !== 'guest' || !state.challenge)
+    throw new Error('Expected challenge')
+  await service.verifyOtp(state.challenge.id, '246810')
   render(
     <MemoryRouter>
-      <AppRoutes />
+      <AppRoutes authentication={service} />
     </MemoryRouter>,
   )
 

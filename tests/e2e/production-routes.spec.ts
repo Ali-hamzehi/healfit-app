@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { openReturningSession } from './auth-helpers'
+
+test.beforeEach(({ page }) => openReturningSession(page))
 
 test('production does not register or advertise the development showcase', async ({
   page,

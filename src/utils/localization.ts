@@ -25,6 +25,10 @@ export function formatJalaliDate(date: Date): string {
   return jalaliDate.format(date)
 }
 
+export function toPersianDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(digit)))
+}
+
 export function formatToman(amount: number): string {
   if (!Number.isSafeInteger(amount)) {
     throw new RangeError('Toman amounts must be safe integers')

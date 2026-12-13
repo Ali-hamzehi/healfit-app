@@ -7,6 +7,7 @@ import { resolveCareDestination } from '@/app/navigation-state'
 import { layouts, matchPatientRoute } from '@/app/routes'
 import { NotificationBell } from '@/components/layout/AppHeader'
 import { BottomNavigation } from '@/components/layout/BottomNavigation'
+import { createMockAuthentication } from '@/mocks/mock-authentication'
 
 afterEach(cleanup)
 
@@ -58,10 +59,16 @@ describe('route policy', () => {
     expect(layouts.blocking.bottomNavigation).toBe(false)
   })
 
-  it('shows only a safe placeholder for a direct, focused conversation route', () => {
+  it('shows only a safe placeholder for a direct, focused conversation route', async () => {
+    const service = createMockAuthentication()
+    await service.requestOtp('09123456789')
+    const state = service.restoreSession()
+    if (state.kind !== 'guest' || !state.challenge)
+      throw new Error('Expected challenge')
+    await service.verifyOtp(state.challenge.id, '246810')
     render(
       <MemoryRouter initialEntries={['/messages/care']}>
-        <AppRoutes />
+        <AppRoutes authentication={service} />
       </MemoryRouter>,
     )
     expect(screen.getByRole('heading', { name: 'گفتگوی درمانی' })).toBeTruthy()

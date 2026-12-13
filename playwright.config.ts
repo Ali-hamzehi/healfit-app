@@ -20,6 +20,7 @@ export default defineConfig({
         'foundation.spec.ts',
         'production-routes.spec.ts',
         'navigation-production.spec.ts',
+        'authentication.spec.ts',
       ],
     },
     {
