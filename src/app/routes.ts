@@ -1,0 +1,112 @@
+import { matchPath, useLocation } from 'react-router-dom'
+
+export const layouts = {
+  main: { header: 'main', bottomNavigation: true },
+  internal: { header: 'internal', bottomNavigation: true },
+  focused: { header: 'focused', bottomNavigation: false },
+  authentication: { header: 'focused', bottomNavigation: false },
+  blocking: { header: 'brand', bottomNavigation: false },
+} as const
+
+export type PrimaryDestination =
+  'home' | 'doctors' | 'care' | 'messages' | 'education' | 'account'
+type BackDestination = 'home' | 'messages' | 'account'
+type RouteDefinition = {
+  path: string
+  title: string
+  layout: keyof typeof layouts
+  section?: PrimaryDestination
+  fallback?: BackDestination
+  navLabel?: string
+}
+
+export const patientRoutes = {
+  home: {
+    path: '/',
+    title: 'هیلفیت',
+    navLabel: 'خانه',
+    layout: 'main',
+    section: 'home',
+  },
+  doctors: {
+    path: '/doctors',
+    title: 'پزشکان و پکیج‌ها',
+    layout: 'main',
+    section: 'doctors',
+  },
+  care: { path: '/care', title: 'مراقبت من', layout: 'main', section: 'care' },
+  messages: {
+    path: '/messages',
+    title: 'پیام‌ها',
+    layout: 'main',
+    section: 'messages',
+  },
+  education: {
+    path: '/education',
+    title: 'آموزش',
+    layout: 'main',
+    section: 'education',
+  },
+  account: {
+    path: '/account',
+    title: 'حساب من',
+    layout: 'main',
+    section: 'account',
+  },
+  notifications: {
+    path: '/notifications',
+    title: 'اعلان‌ها',
+    layout: 'internal',
+    fallback: 'home',
+  },
+  orders: {
+    path: '/account/orders',
+    title: 'سفارش‌ها و پرداخت‌ها',
+    layout: 'internal',
+    section: 'account',
+    fallback: 'account',
+  },
+  history: {
+    path: '/account/subscriptions',
+    title: 'سوابق اشتراک‌ها',
+    layout: 'internal',
+    section: 'account',
+    fallback: 'account',
+  },
+  support: {
+    path: '/messages/support',
+    title: 'پشتیبانی هیلفیت',
+    layout: 'internal',
+    section: 'messages',
+    fallback: 'messages',
+  },
+  careConversation: {
+    path: '/messages/care',
+    title: 'گفتگوی درمانی',
+    layout: 'focused',
+    section: 'messages',
+    fallback: 'messages',
+  },
+} as const satisfies Record<string, RouteDefinition>
+
+export type PatientRouteId = keyof typeof patientRoutes
+
+export const notFoundRoute: RouteDefinition = {
+  path: '*',
+  title: 'صفحه پیدا نشد',
+  layout: 'internal',
+  fallback: 'home',
+}
+
+export function matchPatientRoute(pathname: string): RouteDefinition {
+  return (
+    Object.values(patientRoutes).find(({ path }) =>
+      matchPath(path, pathname),
+    ) ?? notFoundRoute
+  )
+}
+
+export function usePatientLinkState() {
+  const { key } = useLocation()
+  return { patientOrigin: key }
+}

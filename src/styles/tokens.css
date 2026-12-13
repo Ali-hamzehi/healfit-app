@@ -13,6 +13,7 @@
   --color-soft-red-pressed: #f6d5dc;
   --color-charcoal: #202024;
   --color-nav: #19191c;
+  --color-nav-home-inactive: #303034;
   --color-ink: #151515;
   --color-muted: #59555a;
   --color-on-dark: #ffffff;
@@ -106,7 +107,8 @@
   --space-10: calc(10 * var(--spacing));
   --space-12: calc(12 * var(--spacing));
   --page-gutter: var(--space-3);
-  --touch-min: max(44px, 2.75rem);
+  --touch-floor: 44px;
+  --touch-min: max(var(--touch-floor), 2.75rem);
   --control-min: max(var(--touch-min), 3rem);
   --wordmark-width: 6.5rem;
   --nav-base-height: 4rem;

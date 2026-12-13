@@ -16,11 +16,20 @@ export default defineConfig({
   projects: [
     {
       name: 'production',
-      testMatch: ['foundation.spec.ts', 'production-routes.spec.ts'],
+      testMatch: [
+        'foundation.spec.ts',
+        'production-routes.spec.ts',
+        'navigation-production.spec.ts',
+      ],
     },
     {
       name: 'showcase',
       testMatch: 'showcase.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'shell',
+      testMatch: 'shell.spec.ts',
       use: { baseURL: devURL },
     },
   ],

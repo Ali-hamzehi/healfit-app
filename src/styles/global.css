@@ -1,6 +1,7 @@
 @import 'tailwindcss' source('../');
 @import './tokens.css';
 @import './components.css';
+@import './app-shell.css';
 
 @layer base {
   body {

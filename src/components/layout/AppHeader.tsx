@@ -1,0 +1,105 @@
+import type { ReactNode } from 'react'
+import { ArrowLeft, Bell } from 'lucide-react'
+import { IconButton, TextLink } from '@/components/ui/Actions'
+import { BrandLogo } from '@/components/ui/Brand'
+import { Icon } from '@/components/ui/Icon'
+import { patientRoutes, usePatientLinkState } from '@/app/routes'
+
+const persianNumber = new Intl.NumberFormat('fa-IR')
+
+export function BackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <IconButton
+      label="بازگشت"
+      icon={ArrowLeft}
+      size={24}
+      directional
+      onClick={onBack}
+    />
+  )
+}
+
+export function NotificationUnreadBadge({ count }: { count: number }) {
+  if (!Number.isSafeInteger(count) || count <= 0) return null
+
+  return (
+    <bdi dir="ltr" aria-hidden="true" className="hf-notification-badge">
+      {count > 99
+        ? persianNumber.format(99) + '+'
+        : persianNumber.format(count)}
+    </bdi>
+  )
+}
+
+export function NotificationBell({ unreadCount }: { unreadCount: number }) {
+  const state = usePatientLinkState()
+  const label =
+    Number.isSafeInteger(unreadCount) && unreadCount > 0
+      ? 'اعلان‌ها، ' + persianNumber.format(unreadCount) + ' اعلان خوانده‌نشده'
+      : 'اعلان‌ها'
+
+  return (
+    <TextLink
+      to={patientRoutes.notifications.path}
+      state={state}
+      className="hf-notification-bell"
+      aria-label={label}
+    >
+      <Icon icon={Bell} size={24} />
+      <NotificationUnreadBadge count={unreadCount} />
+    </TextLink>
+  )
+}
+
+type PageHeaderProps = {
+  title: string
+  onBack?: () => void
+  actions?: ReactNode
+}
+
+export function PageHeader({ title, onBack, actions }: PageHeaderProps) {
+  return (
+    <div className="hf-page-header">
+      {onBack && <BackButton onBack={onBack} />}
+      <h1 id="patient-page-title" className="text-page-title" tabIndex={-1}>
+        {title}
+      </h1>
+      {actions}
+    </div>
+  )
+}
+
+type AppHeaderProps = {
+  variant: 'main' | 'internal' | 'focused' | 'brand'
+  title: string
+  onBack?: () => void
+  unreadCount: number
+  actions?: ReactNode
+}
+
+export function AppHeader({
+  variant,
+  title,
+  onBack,
+  unreadCount,
+  actions,
+}: AppHeaderProps) {
+  const showTitle = variant !== 'main' && variant !== 'brand'
+
+  return (
+    <header className="hf-app-header" data-variant={variant}>
+      <div className="hf-header-brand-row">
+        <BrandLogo />
+        {variant === 'main' && (
+          <div className="hf-header-actions">
+            {actions}
+            <NotificationBell unreadCount={unreadCount} />
+          </div>
+        )}
+      </div>
+      {showTitle && (
+        <PageHeader title={title} onBack={onBack} actions={actions} />
+      )}
+    </header>
+  )
+}
