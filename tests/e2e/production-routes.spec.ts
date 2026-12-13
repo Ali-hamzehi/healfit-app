@@ -1,0 +1,15 @@
+import { expect, test } from '@playwright/test'
+
+test('production does not register or advertise the development showcase', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'هیلفیت' })).toBeVisible()
+  await expect(page.locator('a[href*="__design-system"]')).toHaveCount(0)
+
+  await page.goto('/__design-system')
+  await expect(
+    page.getByRole('heading', { name: 'سامانهٔ طراحی هیلفیت' }),
+  ).toHaveCount(0)
+  await expect(page.locator('.ds-page')).toHaveCount(0)
+})

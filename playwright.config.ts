@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test'
 
 const port = 4173
 const baseURL = `http://127.0.0.1:${port}`
+const devPort = 5174
+const devURL = `http://127.0.0.1:${devPort}`
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -11,9 +13,27 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: 'retain-on-failure',
   },
-  webServer: {
-    command: `npm run preview -- --port ${port} --strictPort`,
-    url: baseURL,
-    reuseExistingServer: false,
-  },
+  projects: [
+    {
+      name: 'production',
+      testMatch: ['foundation.spec.ts', 'production-routes.spec.ts'],
+    },
+    {
+      name: 'showcase',
+      testMatch: 'showcase.spec.ts',
+      use: { baseURL: devURL },
+    },
+  ],
+  webServer: [
+    {
+      command: `npm run preview -- --port ${port} --strictPort`,
+      url: baseURL,
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run dev -- --port ${devPort} --strictPort`,
+      url: devURL,
+      reuseExistingServer: false,
+    },
+  ],
 })

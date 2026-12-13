@@ -1,15 +1,6 @@
 @import 'tailwindcss' source('../');
-
-@theme {
-  --font-sans: 'Vazirmatn Variable', Tahoma, system-ui, sans-serif;
-  --color-canvas: #faf8f7;
-  --color-surface: #ffffff;
-  --color-ink: #151515;
-  --color-muted: #59555a;
-  --color-burgundy: #680b23;
-  --color-focus: #8c122c;
-  --radius-card: 1.5rem;
-}
+@import './tokens.css';
+@import './components.css';
 
 @layer base {
   body {
@@ -19,7 +10,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-focus);
+    outline: 2px solid var(--hf-focus, var(--color-focus));
     outline-offset: 3px;
   }
 }
@@ -27,8 +18,8 @@
 .app-viewport {
   min-block-size: 100vh;
   min-block-size: 100dvh;
-  padding-top: max(1rem, env(safe-area-inset-top));
-  padding-right: max(1rem, env(safe-area-inset-right));
-  padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-top: max(var(--space-4), env(safe-area-inset-top));
+  padding-right: max(var(--page-gutter), env(safe-area-inset-right));
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding-left: max(var(--page-gutter), env(safe-area-inset-left));
 }
