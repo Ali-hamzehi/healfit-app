@@ -18,7 +18,9 @@ export const denialText: Record<PurchaseDenial, string> = {
   'invalid-offer': 'اطلاعات لازم برای خرید این پکیج کامل نیست.',
 }
 
-export function entitlementItems({ entitlements }: PackageOffer) {
+export function entitlementItems({
+  entitlements,
+}: Pick<PackageOffer, 'entitlements'>) {
   const { plans, revisions, messaging } = entitlements
   return [
     ...(plans > 0

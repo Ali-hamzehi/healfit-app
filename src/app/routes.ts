@@ -17,6 +17,7 @@ type BackDestination =
   | 'care'
   | 'doctors'
   | 'orders'
+  | 'orderDetails'
   | 'doctorProfile'
   | 'packageDetails'
   | 'referralStatus'
@@ -149,7 +150,7 @@ export const patientRoutes = {
   },
   payment: {
     path: '/account/orders/payment',
-    title: 'راهنمای پرداخت سفارش',
+    title: 'جزئیات سفارش و پرداخت',
     layout: 'focused',
     section: 'account',
     fallback: 'orders',
@@ -166,7 +167,7 @@ export const patientRoutes = {
     title: 'لغو سفارش',
     layout: 'focused',
     section: 'account',
-    fallback: 'orders',
+    fallback: 'orderDetails',
   },
   medicalRecord: {
     path: '/care/medical-record',
@@ -271,5 +272,22 @@ export function referralPath(
   return (
     patientRoutes[destination].path +
     (id ? '?' + new URLSearchParams({ referral: id }) : '')
+  )
+}
+
+export function isOrderRecordRoute(route: RouteDefinition) {
+  return (
+    route === patientRoutes.orderDetails ||
+    route === patientRoutes.cancelOrder ||
+    route === patientRoutes.payment
+  )
+}
+
+export function orderPath(
+  destination: 'orderDetails' | 'cancelOrder',
+  id: string,
+) {
+  return (
+    patientRoutes[destination].path + '?' + new URLSearchParams({ order: id })
   )
 }

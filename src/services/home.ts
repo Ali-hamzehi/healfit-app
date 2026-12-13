@@ -1,5 +1,6 @@
 import type { NavigationState } from '@/app/navigation-state'
 import type { ReferralStatus } from './referral'
+import type { OrderView } from './orders'
 
 export type HomeState =
   | {
@@ -43,6 +44,7 @@ export type HomeSnapshot = Readonly<{
     amountToman: number
     canCancel: boolean
   }
+  orderActivity?: OrderView
   record?: {
     id: string
     status: 'incomplete' | 'submitted'

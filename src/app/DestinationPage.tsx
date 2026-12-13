@@ -22,9 +22,6 @@ const placeholderDetails = {
     links: ['orders', 'history'],
   },
   notifications: { description: 'فهرست اعلان‌ها در مرحلهٔ مربوط اضافه می‌شود.' },
-  orders: {
-    description: 'سوابق سفارش‌ها و پرداخت‌ها در مرحلهٔ مربوط اضافه می‌شوند.',
-  },
   history: {
     description:
       'مسیر سوابق اشتراک‌ها مستقل از وضعیت اشتراک فعلی در دسترس است.',
@@ -34,16 +31,6 @@ const placeholderDetails = {
   },
   careConversation: {
     description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
-  },
-  payment: {
-    description: 'اطلاعات و عملیات پرداخت در این مرحله در دسترس نیست.',
-  },
-  orderDetails: {
-    description: 'نمایش جزئیات و پیگیری پرداخت در این مرحله در دسترس نیست.',
-  },
-  cancelOrder: {
-    description:
-      'عملیات لغو سفارش در این مرحله در دسترس نیست. سفارش تغییری نکرده است.',
   },
   medicalRecord: {
     description: 'فرم و ادامهٔ تکمیل پرونده پزشکی در مرحلهٔ مربوط اضافه می‌شود.',
@@ -65,6 +52,10 @@ const placeholderDetails = {
     | 'doctorReferral'
     | 'referralStatus'
     | 'referralRecommendations'
+    | 'orders'
+    | 'payment'
+    | 'orderDetails'
+    | 'cancelOrder'
   >,
   { description: string; links?: PatientRouteId[] }
 >

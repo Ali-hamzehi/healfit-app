@@ -74,7 +74,7 @@ const cases = [
     heading: 'سفارش منتظر پرداخت است',
     primary: 'پرداخت',
     to: '/account/orders/payment?order=HF-140509-0231',
-    target: 'راهنمای پرداخت سفارش',
+    target: 'جزئیات سفارش و پرداخت',
     secondary: ['لغو', '/account/orders/cancel?order=HF-140509-0231'],
   },
   {
@@ -258,6 +258,13 @@ for (const state of cases) {
         page.getByRole('heading', { name: 'درخواست شما در حال بررسی است' }),
       ).toBeVisible()
       await expect(page.getByText('ref-demo-01', { exact: true })).toBeVisible()
+    } else if (state.id === 'unpaid' || state.id === 'payment-review') {
+      await expect(
+        page.getByRole('heading', { name: 'نمونهٔ قدیمی سفارش' }),
+      ).toBeVisible()
+      await expect(
+        page.getByText('HF-140509-0231', { exact: true }),
+      ).toBeVisible()
     } else {
       await expect(
         page.getByRole('heading', { name: 'نمای موقت' }),

@@ -13,6 +13,7 @@ import type { NavigationState } from './navigation-state'
 import {
   authRoutes,
   doctorPath,
+  orderPath,
   layouts,
   matchPatientRoute,
   packagePath,
@@ -158,6 +159,12 @@ export function AppShell({
           'referralStatus',
           new URLSearchParams(location.search).get('referral'),
         )
+      if (route.fallback === 'orderDetails') {
+        const orderId = new URLSearchParams(location.search).get('order')
+        destination = orderId
+          ? orderPath('orderDetails', orderId)
+          : patientRoutes.orders.path
+      }
       void navigate(destination, { replace: true })
     }
   }

@@ -2,13 +2,12 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 import {
   CalendarDays,
   Clock3,
-  CreditCard,
   Info,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
-import { useParams, useSearchParams } from 'react-router-dom'
-import { checkoutPath, packagePath, usePatientLinkState } from '@/app/routes'
+import { useParams } from 'react-router-dom'
+import { checkoutPath, usePatientLinkState } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
 import { ButtonLink } from '@/components/ui/Actions'
 import { Icon } from '@/components/ui/Icon'
@@ -25,8 +24,8 @@ import { useStageQuery } from './use-stage-query'
 
 const journey = [
   'انتخاب پکیج و ثبت سفارش',
-  'کارت‌به‌کارت و ثبت اطلاعات واریز',
-  'بررسی و تأیید پرداخت',
+  'ادامه پس از تعیین روش پرداخت',
+  'تأیید پرداخت',
   'تکمیل پروندهٔ پزشکی',
   'انتشار اولین برنامه غذایی و شروع دوره',
 ]
@@ -160,13 +159,13 @@ export function PackageDetailsPage({
         <SectionHeader
           title={
             <>
-              <Icon icon={CreditCard} /> پرداخت کارت‌به‌کارت
+              <Icon icon={Info} /> ثبت سفارش
             </>
           }
         />
         <p>
-          پس از ثبت سفارش، راهنمای واریز و ثبت اطلاعات پرداخت نمایش داده می‌شود.
-          پرداخت پس از بررسی واریز تأیید می‌شود.
+          نسخهٔ پکیج و قیمت پایه در سفارش ثبت می‌شوند. امکان پرداخت پس از تعیین
+          روش پرداخت فراهم می‌شود.
         </p>
       </Card>
       <HeroCard className="hf-package-journey" curve="subscription">
@@ -238,63 +237,11 @@ export function PackageDetailsPage({
           }
         />
         <p>
-          لغو سفارش در انتظار پرداخت، پیش از ثبت پرداخت امکان‌پذیر است. سیاست
+          در صورت مجاز بودن، می‌توانید سفارش را از صفحهٔ جزئیات لغو کنید. سیاست
           بازپرداخت در انتظار تأیید است.
         </p>
       </Card>
       {eligibility.kind !== 'denied' && <PurchaseBar entry={result.data} />}
-    </div>
-  )
-}
-
-export function CheckoutIntentPage({
-  catalog,
-  viewer,
-}: {
-  catalog: CatalogService
-  viewer: CatalogViewer
-}) {
-  const { doctorId = '', packageId = '' } = useParams()
-  const [params] = useSearchParams()
-  const version = params.get('version') ?? ''
-  const load = useCallback(
-    (signal: AbortSignal) =>
-      catalog.checkIntent(doctorId, packageId, version, viewer, signal),
-    [catalog, doctorId, packageId, viewer, version],
-  )
-  const { result, retry } = useStageQuery(load)
-  const origin = usePatientLinkState()
-  if (result?.kind !== 'ready')
-    return <StageState kind={result?.kind} retry={retry} />
-  const eligibility = result.data
-
-  return (
-    <div className="hf-stage">
-      <Card className="hf-checkout-intent">
-        <SectionHeader
-          title={
-            <>
-              <Icon icon={Info} /> پیش‌نمایش ثبت سفارش
-            </>
-          }
-        />
-        {eligibility.kind === 'eligible' ? (
-          <p>ثبت سفارش و پرداخت در مرحلهٔ ۰۷ در دسترس خواهد بود.</p>
-        ) : (
-          <Alert tone="warning" title="ادامهٔ خرید در دسترس نیست">
-            {eligibility.kind === 'denied'
-              ? denialText[eligibility.reason]
-              : 'برای ادامه وارد حساب شوید.'}
-          </Alert>
-        )}
-        <ButtonLink
-          variant="outline"
-          state={origin}
-          to={packagePath(doctorId, packageId)}
-        >
-          بازبینی جزئیات پکیج
-        </ButtonLink>
-      </Card>
     </div>
   )
 }

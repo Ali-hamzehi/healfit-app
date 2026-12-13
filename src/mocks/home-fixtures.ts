@@ -8,7 +8,7 @@ export const homeDoctor: HomeDoctor = {
   specialty: 'متخصص تغذیه',
 }
 
-export const homeOrder = {
+export const legacyManualHomeOrder = {
   id: 'HF-140509-0231',
   amountToman: 1250037,
 }

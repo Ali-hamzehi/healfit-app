@@ -71,14 +71,18 @@ test('guest checkout preserves the package and version through login without cre
   await expect(page).toHaveURL(
     new RegExp(packageOne + '/checkout\\?version=v1$'),
   )
+  await expect(page.getByRole('heading', { name: 'خلاصهٔ سفارش' })).toBeVisible()
   await expect(
-    page.getByText('ثبت سفارش و پرداخت در مرحلهٔ ۰۷ در دسترس خواهد بود.'),
+    page.getByRole('button', { name: 'ادامه برای تأیید سفارش' }),
   ).toBeVisible()
+  await expect(page.getByText('سفارش شما ثبت شد')).toHaveCount(0)
   await expect(page.locator('a[href*="/account/orders/payment"]')).toHaveCount(
     0,
   )
   await expect(page.getByText('۱٬۲۵۰٬۰۳۷ تومان')).toHaveCount(0)
   await expect(nav(page)).toHaveCount(0)
+  await page.goto('/account/orders')
+  await expect(page.getByText('هنوز سفارشی ثبت نکرده‌اید')).toBeVisible()
   await page.goto(packageOne + '/checkout?version=old')
   await expect(
     page.getByText(

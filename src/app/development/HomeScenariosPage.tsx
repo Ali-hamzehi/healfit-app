@@ -27,6 +27,7 @@ export default function HomeScenariosPage({
     service: HomeService,
     showPhoto: boolean,
     waitingReferral: boolean,
+    legacyOrder: boolean,
   ) => void
   onReset: () => void
 }) {
@@ -88,6 +89,7 @@ export default function HomeScenariosPage({
                     createHomeScenario(scenario, condition),
                     condition !== 'missing-image',
                     scenario === 'awaiting-recommendation',
+                    scenario === 'unpaid' || scenario === 'payment-review',
                   )
                 }
               >

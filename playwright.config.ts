@@ -25,6 +25,7 @@ export default defineConfig({
         'authentication.spec.ts',
         'home-production.spec.ts',
         'stage-06-production.spec.ts',
+        'stage-07-production.spec.ts',
       ],
     },
     {
@@ -45,6 +46,11 @@ export default defineConfig({
     {
       name: 'doctors',
       testMatch: 'stage-06-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'orders',
+      testMatch: 'stage-07-scenarios.spec.ts',
       use: { baseURL: devURL },
     },
   ],

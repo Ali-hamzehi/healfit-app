@@ -3,7 +3,7 @@ import {
   activeHomeSnapshot,
   homeDoctor,
   homeFixture,
-  homeOrder,
+  legacyManualHomeOrder,
   noHomeCare,
 } from './home-fixtures'
 
@@ -31,7 +31,7 @@ export const homeFixtures = {
     {
       ...noHomeCare,
       state: { kind: 'unpaid' },
-      order: { ...homeOrder, status: 'unpaid', canCancel: true },
+      order: { ...legacyManualHomeOrder, status: 'unpaid', canCancel: true },
     },
     'unpaid-order',
   ),
@@ -39,7 +39,11 @@ export const homeFixtures = {
     {
       ...noHomeCare,
       state: { kind: 'payment-review' },
-      order: { ...homeOrder, status: 'payment-review', canCancel: false },
+      order: {
+        ...legacyManualHomeOrder,
+        status: 'payment-review',
+        canCancel: false,
+      },
     },
     'payment-under-review',
     1,

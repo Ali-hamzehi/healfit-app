@@ -23,8 +23,10 @@ import { initialNavigationState } from './navigation-state'
 import type { NavigationState } from './navigation-state'
 import {
   authRoutes,
+  isOrderRecordRoute,
   matchPatientRoute,
   notFoundRoute,
+  orderPath,
   patientRoutes,
 } from './routes'
 import type { PatientRouteId } from './routes'
@@ -45,22 +47,35 @@ import { AuthError, AuthSupport } from '@/features/authentication/AuthFeedback'
 import { Button } from '@/components/ui/Actions'
 import { DirectoryPage } from '@/features/doctors/DirectoryPage'
 import { DoctorProfilePage } from '@/features/doctors/DoctorProfilePage'
-import {
-  CheckoutIntentPage,
-  PackageDetailsPage,
-} from '@/features/doctors/PackageDetailsPage'
+import { PackageDetailsPage } from '@/features/doctors/PackageDetailsPage'
 import { ReferralFormPage } from '@/features/doctors/ReferralFormPage'
 import {
   RecommendationsPage,
   ReferralStatusPage,
 } from '@/features/doctors/ReferralResultsPage'
 import { withReferralHome } from '@/features/home/referral-home'
+import { withOrderHome } from '@/features/home/order-home'
+import { CheckoutPage } from '@/features/orders/CheckoutPage'
+import {
+  OrderDetailsPage,
+  OrderHistoryPage,
+} from '@/features/orders/OrderPages'
 import { createMockCatalog } from '@/mocks/mock-catalog'
-import { createMockReferral, referralTabStorage } from '@/mocks/mock-referral'
+import { createMockReferral } from '@/mocks/mock-referral'
+import { mockTabStorage } from '@/mocks/mock-request'
+import { legacyManualHomeOrder } from '@/mocks/home-fixtures'
+import { createMockOrderStore } from '@/mocks/order-store'
+import {
+  createMockOrders,
+  defaultOrderPolicy,
+  type MockOrderPolicy,
+} from '@/mocks/mock-orders'
 import type { CatalogService, CatalogViewer } from '@/services/catalog'
 import type { ReferralService } from '@/services/referral'
 import type { DoctorPreview } from './development/DoctorScenariosPage'
+import type { DevOrderCase } from './development/mock-payment-outcomes'
 import '@/features/doctors/doctors.css'
+import '@/features/orders/orders.css'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -75,6 +90,12 @@ const HomeScenariosPage = import.meta.env.DEV
   : null
 const DoctorScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/DoctorScenariosPage'))
+  : null
+const OrderScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/OrderScenariosPage'))
+  : null
+const LegacyOrderPage = import.meta.env.DEV
+  ? lazy(() => import('./development/LegacyOrderPage'))
   : null
 
 const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
@@ -99,6 +120,7 @@ export function AppRoutes({
     service: HomeService
     showPhoto: boolean
     referral?: ReferralService
+    legacyOrder: boolean
   }>()
   const [doctorScenario, setDoctorScenario] = useState<{
     session: string | undefined
@@ -119,7 +141,8 @@ export function AppRoutes({
   const restoreContext =
     route === patientRoutes.packageCheckout ||
     route === patientRoutes.referralStatus ||
-    route === patientRoutes.referralRecommendations
+    route === patientRoutes.referralRecommendations ||
+    isOrderRecordRoute(route)
   const intended = intendedPatientPath(
     location.state?.intended ??
       location.pathname + (restoreContext ? location.search : ''),
@@ -157,7 +180,7 @@ export function AppRoutes({
       createMockReferral({
         currentAccount,
         delay: 200,
-        storage: referralTabStorage(),
+        storage: mockTabStorage(),
         online: () => navigator.onLine,
       }),
   )
@@ -166,6 +189,57 @@ export function AppRoutes({
       ? doctorScenario?.preview
       : undefined
   const catalog = discoveryPreview?.catalog ?? defaultCatalog
+  const [orderStore] = useState(() =>
+    createMockOrderStore(mockTabStorage(), import.meta.env.DEV),
+  )
+  const [orderCase, setOrderCase] = useState<{
+    accountId: string
+    kind: DevOrderCase
+  }>()
+  const orderPolicy = useMemo<MockOrderPolicy>(
+    () =>
+      import.meta.env.DEV
+        ? {
+            cancellation: (order, payment) => {
+              if (
+                orderCase?.accountId === order.accountId &&
+                orderCase.kind === 'no-cancellation'
+              )
+                return false
+              return defaultOrderPolicy.cancellation?.(order, payment) ?? false
+            },
+            hasActiveArea: (owner, areaId) =>
+              areaId === 'clinical' &&
+              orderCase?.accountId === owner &&
+              orderCase.kind === 'queued',
+          }
+        : defaultOrderPolicy,
+    [orderCase],
+  )
+  const orders = useMemo(() => {
+    let injected = false
+    return createMockOrders({
+      catalog,
+      currentAccount,
+      store: orderStore,
+      policy: orderPolicy,
+      delay: 120,
+      online: () => navigator.onLine,
+      creationProblem: import.meta.env.DEV
+        ? () => {
+            if (
+              injected ||
+              !orderCase ||
+              orderCase.accountId !== currentAccount()
+            )
+              return
+            injected = true
+            if (orderCase.kind === 'creation-failed') return 'network'
+            if (orderCase.kind === 'creation-uncertain') return 'uncertain'
+          }
+        : undefined,
+    })
+  }, [catalog, currentAccount, orderCase, orderPolicy, orderStore])
   const viewer = useMemo<CatalogViewer>(
     () => (accountId ? { kind: 'patient', accountId } : { kind: 'guest' }),
     [accountId],
@@ -178,9 +252,14 @@ export function AppRoutes({
     discoveryPreview?.referral ?? preview?.referral ?? defaultReferral
   const homeSource = preview?.service ?? home
   const homeService = useMemo(
-    () => withReferralHome(homeSource, referral),
-    [homeSource, referral],
+    () => withOrderHome(withReferralHome(homeSource, referral), orders),
+    [homeSource, orders, referral],
   )
+  const showLegacyOrder =
+    import.meta.env.DEV &&
+    preview?.legacyOrder &&
+    new URLSearchParams(location.search).get('order') ===
+      legacyManualHomeOrder.id
   const updateNavigation = useCallback(
     (navigation: NavigationState | undefined) => {
       setResolvedNavigation({ session, source: homeService, navigation })
@@ -330,7 +409,37 @@ export function AppRoutes({
               ) : id === 'packageDetails' ? (
                 <PackageDetailsPage catalog={catalog} viewer={viewer} />
               ) : id === 'packageCheckout' ? (
-                <CheckoutIntentPage catalog={catalog} viewer={viewer} />
+                accountId && (
+                  <CheckoutPage
+                    key={session}
+                    orders={orders}
+                    accountId={accountId}
+                  />
+                )
+              ) : id === 'orders' ? (
+                accountId && (
+                  <OrderHistoryPage
+                    key={session}
+                    orders={orders}
+                    accountId={accountId}
+                  />
+                )
+              ) : id === 'orderDetails' ||
+                id === 'payment' ||
+                id === 'cancelOrder' ? (
+                accountId &&
+                (LegacyOrderPage && showLegacyOrder ? (
+                  <Suspense fallback={<LoadingIndicator />}>
+                    <LegacyOrderPage cancellation={id === 'cancelOrder'} />
+                  </Suspense>
+                ) : (
+                  <OrderDetailsPage
+                    key={session}
+                    orders={orders}
+                    accountId={accountId}
+                    cancellation={id === 'cancelOrder'}
+                  />
+                ))
               ) : id === 'doctorReferral' ? (
                 accountId && (
                   <ReferralFormPage
@@ -399,7 +508,12 @@ export function AppRoutes({
             <Suspense fallback={<LoadingIndicator />}>
               <HomeScenariosPage
                 available={Boolean(session && !redirect)}
-                onPreview={(service, showPhoto, waitingReferral) => {
+                onPreview={(
+                  service,
+                  showPhoto,
+                  waitingReferral,
+                  legacyOrder,
+                ) => {
                   if (session && !redirect) {
                     setNavScenario(undefined)
                     setDoctorScenario(undefined)
@@ -407,6 +521,7 @@ export function AppRoutes({
                       session,
                       service,
                       showPhoto,
+                      legacyOrder,
                       referral: waitingReferral
                         ? createMockReferral({
                             currentAccount,
@@ -448,6 +563,34 @@ export function AppRoutes({
                   setDoctorScenario(undefined)
                   void navigate(patientRoutes.doctors.path)
                 }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {OrderScenariosPage && (
+        <Route
+          path="/__order-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <OrderScenariosPage
+                accountId={currentAccount()}
+                orders={orders}
+                store={orderStore}
+                policy={orderPolicy}
+                currentAccount={currentAccount}
+                onCheckout={(kind, path) => {
+                  const owner = currentAccount()
+                  if (!owner) return
+                  setHomeScenario(undefined)
+                  setDoctorScenario(undefined)
+                  setNavScenario(undefined)
+                  setOrderCase({ accountId: owner, kind })
+                  void navigate(path)
+                }}
+                onOpenOrder={(id) =>
+                  void navigate(orderPath('orderDetails', id))
+                }
               />
             </Suspense>
           }

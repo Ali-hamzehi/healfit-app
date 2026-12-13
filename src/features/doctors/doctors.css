@@ -402,8 +402,7 @@
 
 .hf-profile-section,
 .hf-package-card,
-.hf-recommendation-card,
-.hf-checkout-intent {
+.hf-recommendation-card {
   display: grid;
   gap: var(--space-2);
 }

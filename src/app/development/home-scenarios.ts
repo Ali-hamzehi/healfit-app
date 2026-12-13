@@ -1,4 +1,4 @@
-import { homeOrder } from '@/mocks/home-fixtures'
+import { legacyManualHomeOrder } from '@/mocks/home-fixtures'
 import { homeFixtures } from '@/mocks/home-scenario-fixtures'
 import { waitForHome } from '@/mocks/mock-home'
 import type { HomeService, HomeSnapshot } from '@/services/home'
@@ -84,7 +84,7 @@ function adjust(home: HomeSnapshot, condition: HomeCondition): HomeSnapshot {
     case 'coexisting-order':
       return {
         ...home,
-        order: { ...homeOrder, status: 'unpaid', canCancel: true },
+        order: { ...legacyManualHomeOrder, status: 'unpaid', canCancel: true },
       }
     default:
       return home

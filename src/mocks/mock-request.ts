@@ -13,3 +13,11 @@ export async function waitForMock(signal: AbortSignal, delay: number) {
     signal.addEventListener('abort', abort, { once: true })
   })
 }
+
+export function mockTabStorage() {
+  try {
+    return window.sessionStorage
+  } catch {
+    return undefined
+  }
+}

@@ -1,5 +1,10 @@
 import { matchPath } from 'react-router-dom'
-import { authRoutes, matchPatientRoute, patientRoutes } from '@/app/routes'
+import {
+  authRoutes,
+  isOrderRecordRoute,
+  matchPatientRoute,
+  patientRoutes,
+} from '@/app/routes'
 import type {
   AuthenticationService,
   AuthState,
@@ -33,7 +38,9 @@ export function intendedPatientPath(value: unknown): string {
       : route === patientRoutes.referralStatus ||
           route === patientRoutes.referralRecommendations
         ? 'referral'
-        : undefined
+        : isOrderRecordRoute(route)
+          ? 'order'
+          : undefined
   const context = allowed && new URLSearchParams(query).get(allowed)
   if (query !== undefined && !allowed) return patientRoutes.home.path
   return allowed && context && safeId.test(context)

@@ -232,11 +232,3 @@ export function createMockReferral({
     },
   }
 }
-
-export function referralTabStorage() {
-  try {
-    return window.sessionStorage
-  } catch {
-    return undefined
-  }
-}

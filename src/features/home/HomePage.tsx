@@ -1,5 +1,10 @@
 import { PageHeader } from '@/components/layout/AppHeader'
+import { orderPath, usePatientLinkState } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
+import { ButtonLink } from '@/components/ui/Actions'
+import { Card, SectionHeader } from '@/components/ui/Surfaces'
+import { OrderStatusBadge } from '@/features/orders/OrderUI'
+import { formatToman } from '@/utils/localization'
 import type { NavigationState } from '@/app/navigation-state'
 import type { Account } from '@/services/authentication'
 import type { HomeService } from '@/services/home'
@@ -36,6 +41,9 @@ export function HomePage({
   const firstName = protectedAccess ? '' : account.profile.firstName.trim()
   const cachedDate = cached ? formatHomeDate(result.updatedAt) : undefined
   const retry = () => reload(available)
+  const origin = usePatientLinkState()
+  const orderActivity =
+    result?.kind === 'ready' ? result.snapshot.orderActivity : undefined
 
   return (
     <div className="hf-home">
@@ -67,6 +75,25 @@ export function HomePage({
         />
       ) : (
         <HomeTechnicalState kind={result?.kind ?? 'loading'} onRetry={retry} />
+      )}
+      {orderActivity && (
+        <Card className="hf-orders">
+          <SectionHeader
+            title="آخرین سفارش"
+            action={<OrderStatusBadge entry={orderActivity} />}
+          />
+          <p>
+            {orderActivity.order.purchase.package.name} ·{' '}
+            {formatToman(orderActivity.order.purchase.price.amount)}
+          </p>
+          <ButtonLink
+            variant="outline"
+            state={origin}
+            to={orderPath('orderDetails', orderActivity.order.id)}
+          >
+            مشاهدهٔ سفارش
+          </ButtonLink>
+        </Card>
       )}
       {result?.kind === 'ready' &&
         Boolean(result.unavailableSections?.length) && (
