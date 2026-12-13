@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowLeft, Bell } from 'lucide-react'
 import { IconButton, TextLink } from '@/components/ui/Actions'
-import { BrandLogo } from '@/components/ui/Brand'
+import { AppIcon, BrandLogo } from '@/components/ui/Brand'
 import { Icon } from '@/components/ui/Icon'
 import { patientRoutes, usePatientLinkState } from '@/app/routes'
 
@@ -89,7 +89,10 @@ export function AppHeader({
   return (
     <header className="hf-app-header" data-variant={variant}>
       <div className="hf-header-brand-row">
-        <BrandLogo />
+        <div className="hf-header-brand" dir="ltr">
+          <AppIcon alt="" />
+          <BrandLogo />
+        </div>
         {variant === 'main' && (
           <div className="hf-header-actions">
             {actions}

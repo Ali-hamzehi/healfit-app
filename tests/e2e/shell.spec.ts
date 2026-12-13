@@ -23,6 +23,8 @@ async function assertNavigationGeometry(page: Page, rightmost: string) {
       .map((link) => {
         const area = link.getBoundingClientRect()
         const label = link.querySelector('span')!
+        const labelStyle = getComputedStyle(label)
+        const icon = link.querySelector('svg')!.getBoundingClientRect()
         return {
           label: label.textContent,
           left: area.left,
@@ -30,7 +32,14 @@ async function assertNavigationGeometry(page: Page, rightmost: string) {
           top: area.top,
           width: area.width,
           height: area.height,
-          clipped: label.scrollWidth > label.clientWidth + 1,
+          clipped:
+            label.scrollWidth > label.clientWidth + 1 ||
+            label.scrollHeight > label.clientHeight + 1,
+          labelHeight: label.getBoundingClientRect().height,
+          labelSize: labelStyle.fontSize,
+          labelLineHeight: labelStyle.lineHeight,
+          iconWidth: icon.width,
+          iconTop: icon.top,
         }
       })
       .sort((a, b) => a.left - b.left)
@@ -39,9 +48,12 @@ async function assertNavigationGeometry(page: Page, rightmost: string) {
       navLeft: navRect.left,
       navRight: navRect.right,
       navTop: navRect.top,
+      navHeight: navRect.height,
+      navRadius: getComputedStyle(nav).borderTopLeftRadius,
       bottomGap: window.innerHeight - navRect.bottom,
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
+      rootFontSize: getComputedStyle(document.documentElement).fontSize,
     }
   })
   expect(visual.links.map(({ label }) => label)).toEqual([
@@ -70,6 +82,68 @@ async function assertNavigationGeometry(page: Page, rightmost: string) {
   ).toBe(true)
   expect(visual.bottomGap).toBeGreaterThanOrEqual(12)
   expect(visual.scrollWidth).toBe(visual.clientWidth)
+
+  if (
+    [320, 390].includes(visual.clientWidth) &&
+    visual.rootFontSize === '16px'
+  ) {
+    expect(visual.navLeft).toBe(8)
+    expect(visual.clientWidth - visual.navRight).toBe(8)
+    expect(visual.navHeight).toBe(64)
+    expect(visual.navTop - home.top).toBe(8)
+    expect([home.width, home.height]).toEqual([56, 56])
+    expect(visual.navRadius).toBe('26px')
+    expect(visual.bottomGap).toBe(12)
+    expect(
+      visual.links.every(
+        ({ labelSize, labelLineHeight }) =>
+          labelSize === '11px' && labelLineHeight === '16px',
+      ),
+    ).toBe(true)
+    const regular = visual.links.filter((link) => link !== home)
+    expect(
+      regular.every(
+        ({ iconWidth, iconTop }) =>
+          iconWidth === 22 && iconTop === regular[0]!.iconTop,
+      ),
+    ).toBe(true)
+    expect(home.iconWidth).toBe(24)
+    if (rightmost === 'پزشکان و پکیج‌ها') {
+      expect(regular.at(-1)?.labelHeight).toBe(32)
+    }
+  }
+}
+
+async function assertHeaderBrand(page: Page) {
+  const brand = page.getByRole('banner').locator('.hf-header-brand')
+  const images = await brand.locator('img').evaluateAll(async (nodes) => {
+    const images = nodes as HTMLImageElement[]
+    await Promise.all(images.map((image) => image.decode()))
+    return images.map((image) => {
+      const { x, width, height } = image.getBoundingClientRect()
+      return {
+        x,
+        width,
+        height,
+        alt: image.alt,
+        file: new URL(image.src).pathname.split('/').at(-1),
+        naturalRatio: image.naturalWidth / image.naturalHeight,
+      }
+    })
+  })
+  expect(images.map(({ alt, file }) => [alt, file])).toEqual([
+    ['', 'apple-icon.webp'],
+    ['هیلفیت', 'healfit-logo.webp'],
+  ])
+  const [icon, wordmark] = images
+  expect(icon!.x + icon!.width).toBeLessThan(wordmark!.x)
+  expect(icon!.width).toBe(24)
+  expect(icon!.height).toBe(24)
+  expect(wordmark!.width / wordmark!.height).toBeCloseTo(
+    wordmark!.naturalRatio,
+    2,
+  )
+  await expect(brand).toHaveCSS('width', '104px')
 }
 
 for (const width of [320, 360, 390, 430, 768, 1280]) {
@@ -79,11 +153,13 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
       await page.setViewportSize({ width, height: 844 })
       await page.goto('/')
       await page.evaluate(() => document.fonts.ready)
+      await expect(page.locator('html')).toHaveCSS('font-size', '16px')
       await assertNavigationGeometry(page, 'پزشکان و پکیج‌ها')
       const home = navigation(page).getByRole('link', { name: 'خانه' })
       await expect(home).toHaveAttribute('aria-current', 'page')
       await expect(home).toHaveCSS('background-color', 'rgb(215, 25, 53)')
       if (width === 320) {
+        await assertHeaderBrand(page)
         await page.screenshot({
           path: testInfo.outputPath('narrow-320x844.png'),
         })
@@ -96,6 +172,7 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
         })
       }
       if (width === 390) {
+        await assertHeaderBrand(page)
         const doctors = navigation(page).getByRole('link', {
           name: 'پزشکان و پکیج‌ها',
         })
@@ -103,9 +180,16 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
         await expect(doctors).toHaveAttribute('aria-current', 'page')
         await expect(home).not.toHaveAttribute('aria-current')
         await expect(home).toHaveCSS('background-color', 'rgb(48, 48, 52)')
+        await assertNavigationGeometry(page, 'پزشکان و پکیج‌ها')
         await page.screenshot({
           path: testInfo.outputPath('doctors-390x844.png'),
         })
+        const session = await page.context().newCDPSession(page)
+        await session.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: { bottom: 20 },
+        })
+        await expect(navigation(page)).toHaveCSS('bottom', '32px')
+        await session.detach()
       }
     },
   )
