@@ -11,6 +11,8 @@ import {
 } from '@/mocks/navigation-scenarios'
 
 const persianNumber = new Intl.NumberFormat('fa-IR')
+const countLabel = (count?: number) =>
+  count === undefined ? 'نامشخص' : persianNumber.format(count)
 
 export default function NavigationScenariosPage({
   state,
@@ -55,11 +57,11 @@ export default function NavigationScenariosPage({
           </div>
           <div className="flex flex-wrap gap-2">
             <dt>اعلان خوانده‌نشده</dt>
-            <dd>{persianNumber.format(state.notificationUnreadCount)}</dd>
+            <dd>{countLabel(state.notificationUnreadCount)}</dd>
           </div>
           <div className="flex flex-wrap gap-2">
             <dt>پیام درمانی خوانده‌نشده</dt>
-            <dd>{persianNumber.format(state.careMessageUnreadCount)}</dd>
+            <dd>{countLabel(state.careMessageUnreadCount)}</dd>
           </div>
         </dl>
         <div className="flex flex-wrap gap-4">

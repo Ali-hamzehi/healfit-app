@@ -40,6 +40,20 @@ export function Button({
   )
 }
 
+export function ButtonLink({
+  variant = 'primary',
+  className = '',
+  ...props
+}: ComponentPropsWithRef<typeof Link> & { variant?: ButtonVariant }) {
+  return (
+    <Link
+      {...props}
+      className={'hf-button ' + className}
+      data-variant={variant}
+    />
+  )
+}
+
 type IconButtonProps = Omit<ButtonProps, 'children' | 'aria-label'> &
   IconProps & { label: string }
 

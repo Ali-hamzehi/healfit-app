@@ -7,7 +7,7 @@ import { createMockAuthentication } from '@/mocks/mock-authentication'
 
 afterEach(cleanup)
 
-it('renders the temporary Persian entry route', async () => {
+it('renders the Persian Home for the authenticated returning account', async () => {
   const service = createMockAuthentication()
   await service.requestOtp('09123456789')
   const state = service.restoreSession()
@@ -22,6 +22,7 @@ it('renders the temporary Persian entry route', async () => {
 
   const main = within(screen.getByRole('main'))
   expect(
-    main.getByRole('heading', { name: 'هیلفیت', level: 1 }),
+    main.getByRole('heading', { name: 'سلام، سارا', level: 1 }),
   ).toBeInstanceOf(HTMLHeadingElement)
+  expect(await main.findByRole('link', { name: 'مشاهده رژیم' })).toBeTruthy()
 })

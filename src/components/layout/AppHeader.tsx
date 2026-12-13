@@ -20,8 +20,9 @@ export function BackButton({ onBack }: { onBack: () => void }) {
   )
 }
 
-export function NotificationUnreadBadge({ count }: { count: number }) {
-  if (!Number.isSafeInteger(count) || count <= 0) return null
+export function NotificationUnreadBadge({ count }: { count?: number }) {
+  if (count === undefined || !Number.isSafeInteger(count) || count <= 0)
+    return null
 
   return (
     <bdi dir="ltr" aria-hidden="true" className="hf-notification-badge">
@@ -32,10 +33,12 @@ export function NotificationUnreadBadge({ count }: { count: number }) {
   )
 }
 
-export function NotificationBell({ unreadCount }: { unreadCount: number }) {
+export function NotificationBell({ unreadCount }: { unreadCount?: number }) {
   const state = usePatientLinkState()
   const label =
-    Number.isSafeInteger(unreadCount) && unreadCount > 0
+    unreadCount !== undefined &&
+    Number.isSafeInteger(unreadCount) &&
+    unreadCount > 0
       ? 'اعلان‌ها، ' + persianNumber.format(unreadCount) + ' اعلان خوانده‌نشده'
       : 'اعلان‌ها'
 
@@ -74,7 +77,7 @@ type AppHeaderProps = {
   variant: 'main' | 'internal' | 'focused' | 'brand' | 'auth'
   title: string
   onBack?: () => void
-  unreadCount: number
+  unreadCount?: number
   actions?: ReactNode
   welcome?: boolean
 }

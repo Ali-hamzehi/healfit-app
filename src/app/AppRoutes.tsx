@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useState } from 'react'
 import {
   Navigate,
   Route,
@@ -7,10 +7,13 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { LoadingIndicator } from '@/components/feedback/Feedback'
-import { FoundationPage } from '@/app/FoundationPage'
+import { HomePage } from '@/features/home/HomePage'
+import { browserHome } from '@/mocks/mock-home'
+import type { HomeService } from '@/services/home'
 import { AppShell } from './AppShell'
 import { DestinationPage, NotFoundPage } from './DestinationPage'
 import { initialNavigationState } from './navigation-state'
+import type { NavigationState } from './navigation-state'
 import {
   authRoutes,
   matchPatientRoute,
@@ -42,12 +45,30 @@ const NavigationScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/NavigationScenariosPage'))
   : null
 
+const HomeScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/HomeScenariosPage'))
+  : null
+
 const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
 
 export function AppRoutes({
   authentication,
-}: { authentication?: AuthenticationService } = {}) {
-  const [navigation, setNavigation] = useState(initialNavigationState)
+  home = browserHome,
+}: { authentication?: AuthenticationService; home?: HomeService } = {}) {
+  const [navScenario, setNavScenario] = useState<{
+    session: string
+    navigation: NavigationState
+  }>()
+  const [homeScenario, setHomeScenario] = useState<{
+    session: string
+    service: HomeService
+    showPhoto: boolean
+  }>()
+  const [resolvedNavigation, setResolvedNavigation] = useState<{
+    session: string | undefined
+    source: HomeService
+    navigation?: NavigationState
+  }>()
   const [service] = useState(
     () => authentication ?? createBrowserAuthentication(),
   )
@@ -66,6 +87,28 @@ export function AppRoutes({
     location.state?.editProfile === true,
   )
   const account = state.kind === 'session' ? state.account : undefined
+  const session =
+    state.kind === 'session'
+      ? state.account.id + ':' + state.expiresAt
+      : undefined
+  const preview =
+    import.meta.env.DEV && session && homeScenario?.session === session
+      ? homeScenario
+      : undefined
+  const homeService = preview?.service ?? home
+  const updateNavigation = useCallback(
+    (navigation: NavigationState | undefined) => {
+      setResolvedNavigation({ session, source: homeService, navigation })
+    },
+    [homeService, session],
+  )
+  const navigation =
+    import.meta.env.DEV && session && navScenario?.session === session
+      ? navScenario.navigation
+      : resolvedNavigation?.session === session &&
+          resolvedNavigation?.source === homeService
+        ? resolvedNavigation.navigation
+        : account && homeService.navigationFor(account.id)
   const renewal = account?.consents.some(
     ({ type, accepted }) => type !== 'marketing' && accepted,
   )
@@ -181,7 +224,16 @@ export function AppRoutes({
             path={patientRoutes[id].path}
             element={
               id === 'home' ? (
-                <FoundationPage />
+                account && (
+                  <HomePage
+                    key={session}
+                    account={account}
+                    service={homeService}
+                    onExpired={service.expireSession}
+                    onNavigation={updateNavigation}
+                    showPhoto={preview?.showPhoto}
+                  />
+                )
               ) : (
                 <DestinationPage
                   destination={id}
@@ -209,8 +261,34 @@ export function AppRoutes({
           element={
             <Suspense fallback={<LoadingIndicator />}>
               <NavigationScenariosPage
-                state={navigation}
-                onChange={setNavigation}
+                state={navigation ?? initialNavigationState}
+                onChange={(navigation) => {
+                  if (session) setNavScenario({ session, navigation })
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {HomeScenariosPage && (
+        <Route
+          path="/__home-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <HomeScenariosPage
+                available={Boolean(session && !redirect)}
+                onPreview={(service, showPhoto) => {
+                  if (session && !redirect) {
+                    setNavScenario(undefined)
+                    setHomeScenario({ session, service, showPhoto })
+                    void navigate(patientRoutes.home.path)
+                  }
+                }}
+                onReset={() => {
+                  setHomeScenario(undefined)
+                  setNavScenario(undefined)
+                  void navigate(patientRoutes.home.path)
+                }}
               />
             </Suspense>
           }

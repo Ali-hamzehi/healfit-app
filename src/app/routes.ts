@@ -10,7 +10,8 @@ export const layouts = {
 
 export type PrimaryDestination =
   'home' | 'doctors' | 'care' | 'messages' | 'education' | 'account'
-type BackDestination = 'home' | 'messages' | 'account'
+type BackDestination =
+  'home' | 'messages' | 'account' | 'care' | 'doctors' | 'orders'
 type RouteDefinition = {
   path: string
   title: string
@@ -86,6 +87,62 @@ export const patientRoutes = {
     layout: 'focused',
     section: 'messages',
     fallback: 'messages',
+  },
+  doctorReferral: {
+    path: '/doctors/referral',
+    title: 'راهنمایی برای انتخاب پزشک',
+    layout: 'focused',
+    section: 'doctors',
+    fallback: 'doctors',
+  },
+  referralStatus: {
+    path: '/doctors/referral/status',
+    title: 'وضعیت درخواست معرفی پزشک',
+    layout: 'internal',
+    section: 'doctors',
+    fallback: 'doctors',
+  },
+  payment: {
+    path: '/account/orders/payment',
+    title: 'راهنمای پرداخت سفارش',
+    layout: 'focused',
+    section: 'account',
+    fallback: 'orders',
+  },
+  orderDetails: {
+    path: '/account/orders/details',
+    title: 'جزئیات سفارش و پرداخت',
+    layout: 'focused',
+    section: 'account',
+    fallback: 'orders',
+  },
+  cancelOrder: {
+    path: '/account/orders/cancel',
+    title: 'لغو سفارش',
+    layout: 'focused',
+    section: 'account',
+    fallback: 'orders',
+  },
+  medicalRecord: {
+    path: '/care/medical-record',
+    title: 'تکمیل پرونده پزشکی',
+    layout: 'focused',
+    section: 'care',
+    fallback: 'care',
+  },
+  nutritionPlan: {
+    path: '/care/nutrition-plan',
+    title: 'برنامه غذایی',
+    layout: 'focused',
+    section: 'care',
+    fallback: 'care',
+  },
+  renewal: {
+    path: '/care/renewal',
+    title: 'تمدید دوره',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'home',
   },
 } as const satisfies Record<string, RouteDefinition>
 

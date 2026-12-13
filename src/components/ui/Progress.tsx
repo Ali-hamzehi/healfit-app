@@ -10,6 +10,10 @@ type ProgressProps = Omit<
   valueText?: string
 }
 
+type ProgressBarProps = ProgressProps & {
+  caption?: 'label-and-value' | 'value-below'
+}
+
 const percentFormat = new Intl.NumberFormat('fa-IR', { style: 'percent' })
 
 function progressValues(value: number, max: number, valueText?: string) {
@@ -33,23 +37,39 @@ export function ProgressBar({
   value,
   max = 100,
   valueText,
+  caption = 'label-and-value',
   className = '',
   ...props
-}: ProgressProps) {
+}: ProgressBarProps) {
   const progress = progressValues(value, max, valueText)
+
+  const track = (
+    <progress
+      aria-label={label}
+      aria-valuetext={valueText}
+      value={progress.value}
+      max={progress.max}
+    />
+  )
 
   return (
     <div {...props} className={'hf-progress-bar ' + className}>
-      <div className="hf-progress-copy" aria-hidden="true">
-        <span>{label}</span>
-        <span>{progress.text}</span>
-      </div>
-      <progress
-        aria-label={label}
-        aria-valuetext={valueText}
-        value={progress.value}
-        max={progress.max}
-      />
+      {caption === 'value-below' ? (
+        <>
+          {track}
+          <div className="hf-progress-copy" aria-hidden="true">
+            {progress.text}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="hf-progress-copy" aria-hidden="true">
+            <span>{label}</span>
+            <span>{progress.text}</span>
+          </div>
+          {track}
+        </>
+      )}
     </div>
   )
 }

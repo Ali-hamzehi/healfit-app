@@ -15,7 +15,7 @@ async function startScenario(page: Page, scenario: string) {
     .selectOption(scenario)
   await page.getByRole('link', { name: 'مشاهدهٔ پوسته' }).click()
   await expect(
-    page.getByRole('heading', { name: 'هیلفیت', level: 1 }),
+    page.getByRole('heading', { name: 'سلام، سارا', level: 1 }),
   ).toBeVisible()
 }
 
@@ -154,7 +154,7 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
     'keeps canonical RTL geometry at ' + width + 'px',
     async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 844 })
-      await page.goto('/')
+      await startScenario(page, 'no-subscription')
       await page.evaluate(() => document.fonts.ready)
       await expect(page.locator('html')).toHaveCSS('font-size', '16px')
       await assertNavigationGeometry(page, 'پزشکان و پکیج‌ها')
@@ -265,7 +265,10 @@ test('keeps mock and notification state separate and resets the tool selection o
     .getByRole('link', { name: 'پیام‌ها', exact: true })
     .click()
   await expect(
-    page.getByRole('link', { name: 'اعلان‌ها', exact: true }),
+    page.getByRole('link', {
+      name: 'اعلان‌ها، ۳ اعلان خوانده‌نشده',
+      exact: true,
+    }),
   ).toBeVisible()
 })
 
@@ -303,7 +306,7 @@ test('uses safe, relevant fallbacks without an internal origin and preserves def
   )
   await back.click()
   await expect(
-    page.getByRole('heading', { name: 'هیلفیت', level: 1 }),
+    page.getByRole('heading', { name: 'سلام، سارا', level: 1 }),
   ).toBeVisible()
   await page.goto('/account/orders')
   await back.click()
@@ -324,7 +327,10 @@ test('clears the fixed navigation after scroll, restores history and reflows on 
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 340 })
-  await page.goto('/messages')
+  await startScenario(page, 'no-subscription')
+  await navigation(page)
+    .getByRole('link', { name: 'پیام‌ها', exact: true })
+    .click()
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
   await page.evaluate(() => document.fonts.ready)
   await assertNavigationGeometry(page, 'پزشکان و پکیج‌ها')
@@ -369,9 +375,14 @@ test('supports a visible keyboard skip link and primary navigation focus', async
   await expect(page.getByRole('link', { name: 'پرش به محتوا' })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
+  await expect(page.getByRole('link', { name: 'مشاهده رژیم' })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'مشاهده رژیم' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'پیام به تیم' })).toBeFocused()
   await page.keyboard.press('Tab')
   const rightmost = navigation(page).getByRole('link', {
-    name: 'پزشکان و پکیج‌ها',
+    name: 'مراقبت من',
   })
   await expect(rightmost).toBeFocused()
   await expect(rightmost).toHaveCSS('outline-style', 'solid')

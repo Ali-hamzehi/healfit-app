@@ -20,25 +20,18 @@ import {
 } from '@/services/authentication'
 import { parseJalaliBirthDate } from '@/utils/jalali'
 import { normalizeDigits, toPersianDigits } from '@/utils/localization'
+import { goalNames } from '@/utils/profile-goals'
 import { useAuthAction } from './auth-hooks'
 import { AuthError } from './AuthFeedback'
 import { validateProfile } from './validation'
 
-const goalNames = [
-  'کاهش وزن',
-  'افزایش وزن',
-  'تغذیه ورزشی',
-  'سلامت متابولیک',
-  'جراحی چاقی',
-  'سایر',
-]
 const goalIcons = [Target, Scale, Dumbbell, HeartPulse, Activity, Ellipsis]
 const goalOptions = goals.map((value, index) => ({
   value,
   label: (
     <>
       <Icon icon={goalIcons[index] ?? Target} size={24} />
-      {goalNames[index]}
+      {goalNames[value]}
     </>
   ),
 }))

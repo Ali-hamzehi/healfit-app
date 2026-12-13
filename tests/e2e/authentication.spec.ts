@@ -151,9 +151,13 @@ test('registers a new user through all four screens, documents and mandatory-onl
     primaryNav(page).getByRole('link', { name: 'خانه' }),
   ).toHaveAttribute('aria-current', 'page')
   await expect(
-    page.getByRole('heading', { name: 'هیلفیت', level: 1 }),
+    page.getByRole('heading', { name: 'سلام، سارا', level: 1 }),
   ).toBeVisible()
-  await snapshot(page, '06-temporary-home-390x844')
+  await expect(
+    page.getByRole('heading', { name: 'به هیل‌فیت خوش آمدید', level: 2 }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'مشاهده پزشکان' })).toBeVisible()
+  await snapshot(page, '06-newly-onboarded-home-390x844')
 })
 
 test('returning user opens the intended protected URL and retains the session on reload', async ({

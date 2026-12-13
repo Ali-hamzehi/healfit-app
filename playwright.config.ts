@@ -21,6 +21,7 @@ export default defineConfig({
         'production-routes.spec.ts',
         'navigation-production.spec.ts',
         'authentication.spec.ts',
+        'home-production.spec.ts',
       ],
     },
     {
@@ -31,6 +32,11 @@ export default defineConfig({
     {
       name: 'shell',
       testMatch: 'shell.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'home',
+      testMatch: 'home.spec.ts',
       use: { baseURL: devURL },
     },
   ],

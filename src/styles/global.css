@@ -3,6 +3,7 @@
 @import './components.css';
 @import './app-shell.css';
 @import './authentication.css';
+@import '../features/home/home.css';
 
 @layer base {
   body {

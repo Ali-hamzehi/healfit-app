@@ -1,0 +1,121 @@
+import type { PatientRouteId } from '@/app/routes'
+import type { HomeSnapshot } from '@/services/home'
+
+export type HomeAction = {
+  label: string
+  route: PatientRouteId
+  context?: Record<string, string>
+}
+
+export function homeActions(home: HomeSnapshot) {
+  const { state, order, record, subscription, plan, messaging } = home
+  let primary: HomeAction | undefined
+  let secondary: HomeAction | undefined
+  let team: HomeAction | undefined
+  const nearExpiry = state.kind === 'expiry' && state.variant === 'near'
+  const hasActiveCare =
+    subscription?.status === 'active' && (state.kind === 'active' || nearExpiry)
+  let currentPlan: HomeAction | undefined
+
+  if (hasActiveCare && plan.visibility === 'published') {
+    currentPlan = {
+      label: nearExpiry ? 'برنامهٔ فعلی' : 'مشاهده رژیم',
+      route: 'nutritionPlan',
+      context: { plan: plan.id, subscription: subscription.id },
+    }
+  }
+
+  if (hasActiveCare && messaging.canSend && messaging.conversationId) {
+    team = {
+      label: 'پیام به تیم',
+      route: 'careConversation',
+      context: {
+        conversation: messaging.conversationId,
+        subscription: subscription.id,
+      },
+    }
+  }
+
+  switch (state.kind) {
+    case 'newly-onboarded':
+      primary = { label: 'مشاهده پزشکان', route: 'doctors' }
+      secondary = { label: 'کمک در انتخاب', route: 'doctorReferral' }
+      break
+    case 'free':
+      primary = {
+        label: 'پزشکان پیشنهادی',
+        route: 'doctors',
+        context: { view: 'suggested' },
+      }
+      secondary = {
+        label: 'محتوای رایگان',
+        route: 'education',
+        context: { view: 'free' },
+      }
+      break
+    case 'awaiting-recommendation':
+      if (home.referralId)
+        primary = {
+          label: 'مشاهده وضعیت',
+          route: 'referralStatus',
+          context: { referral: home.referralId },
+        }
+      break
+    case 'unpaid':
+      if (order?.status === 'unpaid') {
+        const context = { order: order.id }
+        primary = { label: 'پرداخت', route: 'payment', context }
+        if (order.canCancel)
+          secondary = { label: 'لغو', route: 'cancelOrder', context }
+      }
+      break
+    case 'payment-review':
+      if (order?.status === 'payment-review')
+        primary = {
+          label: 'مشاهده جزئیات',
+          route: 'orderDetails',
+          context: { order: order.id },
+        }
+      break
+    case 'incomplete-record':
+      if (record?.status === 'incomplete')
+        primary = {
+          label: 'ادامه تکمیل پرونده',
+          route: 'medicalRecord',
+          context: { record: record.id },
+        }
+      break
+    case 'awaiting-plan':
+      primary = {
+        label: 'شروع آموزش هفته اول',
+        route: 'education',
+        context: home.firstWeekEducationId
+          ? { view: 'first-week', content: home.firstWeekEducationId }
+          : { view: 'first-week' },
+      }
+      break
+    case 'active':
+      primary = currentPlan
+      break
+    case 'expiry':
+      if (subscription)
+        primary = {
+          label: 'تمدید',
+          route: 'renewal',
+          context: { subscription: subscription.id },
+        }
+      if (home.canViewHistory)
+        secondary = {
+          label: 'مشاهده سوابق',
+          route: 'history',
+          context: subscription ? { subscription: subscription.id } : undefined,
+        }
+  }
+
+  return {
+    primary,
+    secondary,
+    team,
+    currentPlan: nearExpiry ? currentPlan : undefined,
+  }
+}

@@ -36,7 +36,32 @@ const placeholderDetails = {
     description: 'فهرست درخواست‌های پشتیبانی در مرحلهٔ مربوط اضافه می‌شود.',
   },
   careConversation: {
-    description: 'این نمونه، چیدمان متمرکز گفتگوی درمانی را نشان می‌دهد.',
+    description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
+  },
+  doctorReferral: {
+    description: 'ثبت درخواست معرفی پزشک در مرحلهٔ مربوط اضافه می‌شود.',
+  },
+  referralStatus: {
+    description: 'پیگیری درخواست معرفی پزشک در این مرحله در دسترس نیست.',
+  },
+  payment: {
+    description: 'اطلاعات و عملیات پرداخت در این مرحله در دسترس نیست.',
+  },
+  orderDetails: {
+    description: 'نمایش جزئیات و پیگیری پرداخت در این مرحله در دسترس نیست.',
+  },
+  cancelOrder: {
+    description:
+      'عملیات لغو سفارش در این مرحله در دسترس نیست. سفارش تغییری نکرده است.',
+  },
+  medicalRecord: {
+    description: 'فرم و ادامهٔ تکمیل پرونده پزشکی در مرحلهٔ مربوط اضافه می‌شود.',
+  },
+  nutritionPlan: {
+    description: 'نمایش و دریافت برنامه غذایی در مرحلهٔ مربوط اضافه می‌شود.',
+  },
+  renewal: {
+    description: 'انتخاب و خرید دورهٔ بعد در مرحلهٔ مربوط اضافه می‌شود.',
   },
 } satisfies Record<
   PlaceholderRoute,

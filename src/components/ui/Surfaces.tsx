@@ -21,9 +21,11 @@ export function Card({
   )
 }
 
+type BrandCurveVariant = 'corner' | 'welcome' | 'subscription'
+
 type BrandCurveProps = ComponentPropsWithRef<'svg'> & {
   side?: 'start' | 'end'
-  variant?: 'corner' | 'welcome'
+  variant?: BrandCurveVariant
 }
 
 export function BrandCurve({
@@ -36,13 +38,29 @@ export function BrandCurve({
     <svg
       {...props}
       viewBox="0 0 240 120"
-      preserveAspectRatio={variant === 'welcome' ? 'none' : undefined}
+      preserveAspectRatio={variant === 'corner' ? undefined : 'none'}
       className={'hf-brand-curve ' + className}
       data-side={side}
       aria-hidden="true"
       focusable="false"
     >
-      {variant === 'welcome' ? (
+      {variant === 'subscription' ? (
+        <>
+          <path
+            d="M0 72C43 42 82 59 123 48C165 36 189 8 240 0C194 21 171 56 122 67C79 77 35 81 0 108Z"
+            fill="var(--color-burgundy)"
+          />
+          <path
+            d="M0 96C44 81 66 66 103 43C146 17 194 2 240 0C189 12 158 29 128 55C87 89 56 108 0 120Z"
+            fill="var(--color-crimson)"
+          />
+          <path
+            d="M0 113C46 103 68 91 96 73C116 60 136 45 150 38C125 58 112 77 87 97C73 108 56 115 38 120H0Z"
+            fill="var(--color-burgundy)"
+            opacity=".52"
+          />
+        </>
+      ) : variant === 'welcome' ? (
         <>
           <path
             d="M0 0H240V27C183 37 179 94 118 92C67 90 44 97 0 120Z"
@@ -74,7 +92,7 @@ export function BrandCurve({
 }
 
 type HeroCardProps = Omit<CardProps, 'compact'> & {
-  curve?: boolean
+  curve?: boolean | BrandCurveVariant
 }
 
 export function HeroCard({
@@ -86,7 +104,9 @@ export function HeroCard({
 }: HeroCardProps) {
   return (
     <Card {...props} className={'hf-hero ' + className} tone={tone}>
-      {curve && <BrandCurve />}
+      {curve && (
+        <BrandCurve variant={typeof curve === 'string' ? curve : undefined} />
+      )}
       <div className="hf-hero-content">{children}</div>
     </Card>
   )

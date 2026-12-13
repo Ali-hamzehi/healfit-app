@@ -1,5 +1,7 @@
 # سامانهٔ طراحی هیلفیت
 
+در Stage 05، خانه از گونهٔ `subscription` در `BrandCurve`، کپشن زیرین `ProgressBar` و پیوند `ButtonLink` با گونه‌های اقدام مشترک استفاده می‌کند. هندسهٔ محلی کارت‌ها و ماسک تزئینی در `src/features/home/home.css` به همان توکن‌ها وصل‌اند. [داشبورد خانه](HOME-DASHBOARD.md)
+
 در Stage 04، سربرگ مشترک گونهٔ احراز هویت را ارائه می‌کند. `BrandCurve` حالت تزئینی «خوش‌آمدگویی» با هلال زغالی و قرمز دارد. اجزای شماره، OTP و تاریخ شمسی روی کنترل‌های فرم، پنجره و توکن‌های مشترک سوار شده‌اند. [احراز هویت](AUTHENTICATION.md)
 
 پیاده‌سازی Expressive Balance از بستهٔ `v0.13.1-audit-draft` و بازبینی توکن `v0.5.0` پیروی می‌کند. ترتیب و چگالی عناصر از تصویرهای مصوب و قواعد واکنش‌گرا استخراج شده‌اند. [سامانهٔ طراحی مرجع](Healfit-App-Design-Master/01-design-system/DESIGN-SYSTEM.md) · [توکن‌های مرجع](Healfit-App-Design-Master/01-design-system/DESIGN-TOKENS.json)

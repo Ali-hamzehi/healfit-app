@@ -152,6 +152,16 @@ export function createMockAuthentication({
     return { ...account, profile: { ...(account.draft ?? account.profile) } }
   }
 
+  function clearSession(expired = false) {
+    revision++
+    active = undefined
+    delete data.session
+    delete data.restrictedPhone
+    persist()
+    if (expired) publish({ kind: 'guest', expired: true })
+    else guest()
+  }
+
   function readSession() {
     const session = data.session
     const phone = data.restrictedPhone ?? session?.phone
@@ -169,10 +179,7 @@ export function createMockAuthentication({
       !Number.isFinite(session.expiresAt) ||
       session.expiresAt <= now()
     ) {
-      revision++
-      delete data.session
-      persist()
-      publish({ kind: 'guest', expired: true })
+      clearSession(true)
       return
     }
     publish({
@@ -431,12 +438,11 @@ export function createMockAuthentication({
       return success
     },
     signOut() {
-      revision++
-      active = undefined
-      delete data.session
-      delete data.restrictedPhone
-      persist()
-      guest()
+      clearSession()
+    },
+    expireSession(accountId) {
+      if (state.kind === 'session' && state.account.id === accountId)
+        clearSession(true)
     },
   }
 }

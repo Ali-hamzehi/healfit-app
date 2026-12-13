@@ -4,7 +4,7 @@ import { openReturningSession } from './auth-helpers'
 test.beforeEach(({ page }) => openReturningSession(page))
 
 for (const width of [320, 360, 390, 430, 1280]) {
-  test(`loads the RTL foundation without horizontal clipping at ${width}px`, async ({
+  test(`loads Persian Home without horizontal clipping at ${width}px`, async ({
     page,
   }) => {
     const pageErrors: string[] = []
@@ -22,12 +22,13 @@ for (const width of [320, 360, 390, 430, 1280]) {
     await expect(page.locator('html')).toHaveAttribute('lang', 'fa')
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     await expect(
-      page.getByRole('heading', { level: 1, name: 'هیلفیت' }),
+      page.getByRole('heading', { level: 1, name: 'سلام، سارا' }),
     ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'مشاهده رژیم' })).toBeVisible()
 
     const layout = await page.evaluate(async () => {
       const heading = document.querySelector('h1')
-      const logo = document.querySelector<HTMLImageElement>('main img')
+      const logo = document.querySelector<HTMLImageElement>('header .hf-logo')
       if (!heading || !logo) {
         throw new Error('Missing foundation heading or brand asset')
       }

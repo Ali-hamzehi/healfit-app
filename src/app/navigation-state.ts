@@ -11,8 +11,8 @@ export type CareNavigationState =
 
 export type NavigationState = Readonly<{
   care: CareNavigationState
-  notificationUnreadCount: number
-  careMessageUnreadCount: number
+  notificationUnreadCount?: number
+  careMessageUnreadCount?: number
 }>
 
 export const initialNavigationState: NavigationState = {

@@ -109,4 +109,5 @@ export interface AuthenticationService {
     signal?: AbortSignal,
   ): Promise<AuthResult>
   signOut(): void
+  expireSession(accountId: string): void
 }

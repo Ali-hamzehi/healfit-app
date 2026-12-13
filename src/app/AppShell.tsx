@@ -17,7 +17,7 @@ export function AppShell({
   authBack,
   authTitle,
 }: {
-  state: NavigationState
+  state?: NavigationState
   authBack?: () => void
   authTitle?: string
 }) {
@@ -26,6 +26,7 @@ export function AppShell({
   const navigationType = useNavigationType()
   const route = matchPatientRoute(location.pathname)
   const policy = layouts[route.layout]
+  const showNavigation = policy.bottomNavigation && state !== undefined
   const isAuth = route.layout === 'authentication'
   const focusOnEntry =
     isAuth ||
@@ -61,7 +62,7 @@ export function AppShell({
     const observer = new ResizeObserver(measure)
     observer.observe(nav)
     return () => observer.disconnect()
-  }, [policy.bottomNavigation])
+  }, [showNavigation])
 
   useLayoutEffect(() => {
     const positions = history.current
@@ -105,7 +106,7 @@ export function AppShell({
       className="hf-app-shell"
       data-layout={route.layout}
       data-welcome={welcome || undefined}
-      data-has-nav={policy.bottomNavigation || undefined}
+      data-has-nav={showNavigation || undefined}
     >
       <a
         className="hf-skip-link"
@@ -122,7 +123,7 @@ export function AppShell({
         <AppHeader
           variant={policy.header}
           title={authTitle ?? route.title}
-          unreadCount={state.notificationUnreadCount}
+          unreadCount={state?.notificationUnreadCount}
           onBack={authBack ?? (route.fallback ? goBack : undefined)}
           welcome={welcome}
         />
@@ -147,7 +148,7 @@ export function AppShell({
           <BrandCurve />
         </div>
       )}
-      {policy.bottomNavigation && (
+      {showNavigation && (
         <BottomNavigation
           ref={navRef}
           care={state.care}
