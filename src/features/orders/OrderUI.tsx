@@ -16,6 +16,7 @@ import {
   numberText,
 } from '@/features/doctors/catalog-content'
 import type { OrderView, PurchaseSnapshot } from '@/services/orders'
+import type { SubscriptionStatus } from '@/services/subscriptions'
 import { patientOrderStatus } from '@/services/orders'
 import {
   formatJalaliDate,
@@ -198,8 +199,17 @@ export function OrderRecordSummary({
   )
 }
 
-export function OrderPaymentNotice({ entry }: { entry: OrderView }) {
+export function OrderPaymentNotice({
+  entry,
+  retry,
+  subscriptionStatus,
+}: {
+  entry: OrderView
+  retry: () => void
+  subscriptionStatus?: SubscriptionStatus
+}) {
   const state = patientOrderStatus(entry)
+  const careStatus = subscriptionStatus ?? entry.subscription?.status
   if (state === 'awaiting-method')
     return (
       <Alert tone="info" title="روش پرداخت هنوز تعیین نشده است">
@@ -210,12 +220,21 @@ export function OrderPaymentNotice({ entry }: { entry: OrderView }) {
     return (
       <Alert tone="success" title="پرداخت تأیید شد">
         <p>نتیجهٔ ثبت‌شده در این نمونه شبیه‌سازی شده است.</p>
-        {entry.subscription && (
+        {entry.subscription ? (
           <p>
-            {entry.subscription.status === 'queued'
+            {careStatus === 'queued'
               ? 'دورهٔ خریداری‌شده در صف دورهٔ بعد است.'
-              : 'اشتراک خریداری‌شده در انتظار پیش‌نیازهای شروع دوره است.'}
+              : careStatus === 'awaiting-start'
+                ? 'اشتراک خریداری‌شده در انتظار پیش‌نیازهای شروع دوره است.'
+                : 'وضعیت فعلی این اشتراک در صفحهٔ دوره قابل پیگیری است.'}
           </p>
+        ) : (
+          <>
+            <p>اشتراک در حال فعال‌سازی است.</p>
+            <Button variant="outline" onClick={retry}>
+              بررسی دوبارهٔ وضعیت اشتراک
+            </Button>
+          </>
         )}
       </Alert>
     )

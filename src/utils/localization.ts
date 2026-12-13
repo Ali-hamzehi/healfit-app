@@ -11,6 +11,8 @@ const jalaliDate = new Intl.DateTimeFormat(persianLocale, {
   day: 'numeric',
 })
 
+export const persianNumber = new Intl.NumberFormat(persianLocale)
+
 export function normalizeDigits(value: string): string {
   const persianZero = '۰'.charCodeAt(0)
   const arabicIndicZero = '٠'.charCodeAt(0)

@@ -13,6 +13,8 @@ export type HomeState =
         | 'incomplete-record'
         | 'awaiting-plan'
         | 'active'
+        | 'suspended'
+        | 'cancelled'
     }
   | { kind: 'expiry'; variant: 'near' | 'expired' }
 
@@ -31,6 +33,8 @@ export type HomeDoctor = Readonly<{
 
 export type HomeSnapshot = Readonly<{
   accountId: string
+  fromSubscriptions?: true
+  medicalConsentRequired?: boolean
   state: HomeState
   subscription?: {
     id: string

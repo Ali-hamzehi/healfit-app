@@ -58,8 +58,9 @@ export function createMockCatalog({
       offer.basePriceToman < 0 ||
       !Number.isSafeInteger(offer.days) ||
       offer.days <= 0 ||
-      !Number.isSafeInteger(offer.autoStartDays) ||
-      offer.autoStartDays <= 0 ||
+      (offer.autoStartDays !== undefined &&
+        (!Number.isSafeInteger(offer.autoStartDays) ||
+          offer.autoStartDays <= 0)) ||
       !Number.isSafeInteger(offer.entitlements.plans) ||
       offer.entitlements.plans < 0 ||
       !Number.isSafeInteger(offer.entitlements.revisions) ||

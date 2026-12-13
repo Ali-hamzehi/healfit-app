@@ -33,6 +33,7 @@ export const navigationScenarios = {
     notifications: 3,
     messages: 1,
   },
+  suspended: { label: 'اشتراک تعلیق‌شده', notifications: 1, messages: 0 },
 } satisfies Record<
   CareNavigationState,
   { label: string; notifications: number; messages: number }

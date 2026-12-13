@@ -1,5 +1,5 @@
 import type { HomeService } from '@/services/home'
-import { homeFixtureFor } from './home-fixtures'
+import { homeFixtureFor, homeFixture, noHomeCare } from './home-fixtures'
 
 export async function waitForHome(signal: AbortSignal, delay: number) {
   signal.throwIfAborted()
@@ -20,14 +20,30 @@ export async function waitForHome(signal: AbortSignal, delay: number) {
 export function createMockHome({
   online = () => true,
   delay = 0,
-}: { online?: () => boolean; delay?: number } = {}): HomeService {
+  legacyCare = true,
+}: {
+  online?: () => boolean
+  delay?: number
+  legacyCare?: boolean
+} = {}): HomeService {
+  const fixtureFor = (accountId: string) => {
+    const fixture = homeFixtureFor(accountId)
+    if (!legacyCare && fixture?.snapshot.subscription) {
+      return homeFixture(
+        { ...noHomeCare, state: { kind: 'free' } },
+        'no-subscription',
+        fixture.navigation.notificationUnreadCount,
+      )
+    }
+    return fixture
+  }
   return {
-    navigationFor: (accountId) => homeFixtureFor(accountId)?.navigation,
+    navigationFor: (accountId) => fixtureFor(accountId)?.navigation,
     async load(accountId, signal) {
       await waitForHome(signal, delay)
 
       if (!online()) return { kind: 'offline' }
-      const fixture = homeFixtureFor(accountId)
+      const fixture = fixtureFor(accountId)
       return fixture
         ? {
             kind: 'ready',
@@ -42,4 +58,5 @@ export function createMockHome({
 export const browserHome = createMockHome({
   online: () => navigator.onLine,
   delay: 220,
+  legacyCare: false,
 })

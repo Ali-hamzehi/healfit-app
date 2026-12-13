@@ -19,6 +19,7 @@ import {
   packagePath,
   patientRoutes,
   referralPath,
+  subscriptionPath,
 } from './routes'
 import { BrandCurve } from '@/components/ui/Surfaces'
 
@@ -26,10 +27,12 @@ export function AppShell({
   state,
   authBack,
   authTitle,
+  pageTitle,
 }: {
   state?: NavigationState
   authBack?: () => void
   authTitle?: string
+  pageTitle?: string
 }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -152,6 +155,9 @@ export function AppShell({
       let destination: string = patientRoutes[route.fallback ?? 'home'].path
       if (route.fallback === 'packageDetails' && doctorId && packageId)
         destination = packagePath(doctorId, packageId)
+      const renewalId = new URLSearchParams(location.search).get('renewal')
+      if (route === patientRoutes.packageCheckout && renewalId)
+        destination = subscriptionPath('renewal', renewalId)
       if (route.fallback === 'doctorProfile' && doctorId)
         destination = doctorPath(doctorId)
       if (route.fallback === 'referralStatus')
@@ -176,6 +182,13 @@ export function AppShell({
       data-layout={route.layout}
       data-welcome={welcome || undefined}
       data-has-nav={showNavigation || undefined}
+      data-care-page={
+        route === patientRoutes.care ||
+        route === patientRoutes.subscriptionDetails ||
+        route === patientRoutes.renewal ||
+        route === patientRoutes.history ||
+        undefined
+      }
     >
       <a
         className="hf-skip-link"
@@ -191,7 +204,7 @@ export function AppShell({
       <PageContainer>
         <AppHeader
           variant={policy.header}
-          title={authTitle ?? route.title}
+          title={authTitle ?? pageTitle ?? route.title}
           unreadCount={state?.notificationUnreadCount}
           onBack={authBack ?? (route.fallback ? goBack : undefined)}
           backInBrand={route.backInBrand}
@@ -208,7 +221,7 @@ export function AppShell({
         <PageContainer className="hf-app-content">
           {route.path !== patientRoutes.home.path &&
             (policy.header === 'main' || policy.header === 'brand') && (
-              <PageHeader title={route.title} />
+              <PageHeader title={pageTitle ?? route.title} />
             )}
           <Outlet />
         </PageContainer>

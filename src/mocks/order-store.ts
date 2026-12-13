@@ -55,6 +55,22 @@ function freezeEntry(
       Object.freeze({
         ...subscription,
         purchase: copyPurchase(subscription.purchase),
+        activity:
+          subscription.activity &&
+          Object.freeze({
+            ...subscription.activity,
+            record: Object.freeze({ ...subscription.activity.record }),
+            plans:
+              subscription.activity.plans &&
+              Object.freeze(
+                subscription.activity.plans.map((event) =>
+                  Object.freeze({ ...event }),
+                ),
+              ),
+            conversation:
+              subscription.activity.conversation &&
+              Object.freeze({ ...subscription.activity.conversation }),
+          }),
       }),
   })
 }

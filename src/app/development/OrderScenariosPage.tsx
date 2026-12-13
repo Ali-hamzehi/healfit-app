@@ -38,6 +38,7 @@ export default function OrderScenariosPage({
   currentAccount,
   onCheckout,
   onOpenOrder,
+  now,
 }: {
   accountId?: string
   orders: OrderService
@@ -46,6 +47,7 @@ export default function OrderScenariosPage({
   currentAccount: () => string | undefined
   onCheckout: (scenario: DevOrderCase, path: string) => void
   onOpenOrder: (id: string) => void
+  now: () => Date
 }) {
   const [scenario, setScenario] = useState<DevOrderCase>('ordinary')
   const [selected, setSelected] = useState('')
@@ -176,6 +178,7 @@ export default function OrderScenariosPage({
                       currentAccount,
                       orderId: selected,
                       status,
+                      now,
                     })
                     if (result === 'unavailable') setIssue(true)
                     else onOpenOrder(selected)

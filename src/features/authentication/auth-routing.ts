@@ -40,12 +40,23 @@ export function intendedPatientPath(value: unknown): string {
         ? 'referral'
         : isOrderRecordRoute(route)
           ? 'order'
-          : undefined
+          : route === patientRoutes.renewal ||
+              route === patientRoutes.medicalConsent ||
+              route === patientRoutes.medicalRecord ||
+              route === patientRoutes.nutritionPlan ||
+              route === patientRoutes.careConversation
+            ? 'subscription'
+            : undefined
   const context = allowed && new URLSearchParams(query).get(allowed)
   if (query !== undefined && !allowed) return patientRoutes.home.path
-  return allowed && context && safeId.test(context)
-    ? pathname + '?' + new URLSearchParams({ [allowed]: context })
-    : pathname
+  const sanitized = new URLSearchParams()
+  if (allowed && context && safeId.test(context))
+    sanitized.set(allowed, context)
+  const renewal =
+    route === patientRoutes.packageCheckout &&
+    new URLSearchParams(query).get('renewal')
+  if (renewal && safeId.test(renewal)) sanitized.set('renewal', renewal)
+  return sanitized.size ? pathname + '?' + sanitized : pathname
 }
 
 export function authRedirect(

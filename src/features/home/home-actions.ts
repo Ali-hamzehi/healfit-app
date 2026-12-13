@@ -85,7 +85,15 @@ export function homeActions(home: HomeSnapshot) {
         }
       break
     case 'incomplete-record':
-      if (record?.status === 'incomplete')
+      if (home.fromSubscriptions && subscription)
+        primary = {
+          label: 'ادامه تکمیل پرونده',
+          route: home.medicalConsentRequired
+            ? 'medicalConsent'
+            : 'medicalRecord',
+          context: { subscription: subscription.id },
+        }
+      else if (record?.status === 'incomplete')
         primary = {
           label: 'ادامه تکمیل پرونده',
           route: 'medicalRecord',
@@ -93,6 +101,10 @@ export function homeActions(home: HomeSnapshot) {
         }
       break
     case 'awaiting-plan':
+      if (home.fromSubscriptions) {
+        primary = { label: 'پیگیری وضعیت دوره', route: 'care' }
+        break
+      }
       primary = {
         label: 'شروع آموزش هفته اول',
         route: 'education',
@@ -102,7 +114,15 @@ export function homeActions(home: HomeSnapshot) {
       }
       break
     case 'active':
-      primary = currentPlan
+      primary =
+        currentPlan ??
+        (home.fromSubscriptions
+          ? { label: 'مشاهدهٔ مراقبت من', route: 'care' }
+          : undefined)
+      break
+    case 'suspended':
+    case 'cancelled':
+      primary = { label: 'مشاهده سوابق', route: 'history' }
       break
     case 'expiry':
       if (subscription)

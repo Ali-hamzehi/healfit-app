@@ -1,10 +1,13 @@
 import type { PackageOffer, PurchaseDenial } from './catalog'
+import type { PurchasedSubscription } from './subscriptions'
+export type { PurchasedSubscription } from './subscriptions'
 
 export type Money = Readonly<{ amount: number; currency: 'TOMAN' }>
 export type PackageSelection = Readonly<{
   doctorId: string
   packageId: string
   version: string
+  renewalOfId?: string
 }>
 export type PurchaseSnapshot = Readonly<{
   doctor: Readonly<{ id: string; name: string; title: string; areaId: string }>
@@ -13,21 +16,16 @@ export type PurchaseSnapshot = Readonly<{
     version: string
     name: string
     days: number
-    autoStartDays: number
+    autoStartDays?: number
+    educationIncluded?: boolean
+    postExpiryContent?: 'retain' | 'restrict'
+    renewalFollowUp?: boolean
     responseWorkingHours?: number
   }>
   entitlements: Readonly<PackageOffer['entitlements']>
   price: Money
 }>
 export type SubscriptionPlacement = 'awaiting-start' | 'queued'
-export type PurchasedSubscription = Readonly<{
-  id: string
-  orderId: string
-  accountId: string
-  status: SubscriptionPlacement
-  purchase: PurchaseSnapshot
-  confirmedAt: string
-}>
 export type Order = Readonly<{
   id: string
   accountId: string
@@ -35,6 +33,8 @@ export type Order = Readonly<{
   expiresAt?: string
   state: 'placed' | 'cancelled' | 'expired'
   placement: SubscriptionPlacement
+  queuedAfterId?: string
+  renewalOfId?: string
   purchase: PurchaseSnapshot
 }>
 export type PaymentOutcome = 'confirmed' | 'unsuccessful'
@@ -72,7 +72,10 @@ type OrderFailure = {
 export type OrderResult<T> = { kind: 'ready'; data: T } | OrderFailure
 export type ReviewResult =
   | OrderResult<OrderReview>
-  | { kind: 'denied'; reason: PurchaseDenial | 'terms-changed' }
+  | {
+      kind: 'denied'
+      reason: PurchaseDenial | 'terms-changed' | 'subscription-conflict'
+    }
 export type CreateOrderResult =
   | { kind: 'ready'; data: OrderView; created: boolean }
   | Exclude<ReviewResult, { kind: 'ready' }>

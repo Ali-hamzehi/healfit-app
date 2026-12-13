@@ -4,6 +4,7 @@ import {
   orderPath,
   packagePath,
   patientRoutes,
+  subscriptionPath,
   usePatientLinkState,
 } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
@@ -35,20 +36,29 @@ export function CheckoutPage({
   const { doctorId = '', packageId = '' } = useParams()
   const [params] = useSearchParams()
   const version = params.get('version') ?? ''
+  const renewalOfId = params.get('renewal') ?? undefined
   const load = useCallback(
     (signal: AbortSignal) =>
-      orders.review(accountId, { doctorId, packageId, version }, signal),
-    [accountId, doctorId, orders, packageId, version],
+      orders.review(
+        accountId,
+        { doctorId, packageId, version, renewalOfId },
+        signal,
+      ),
+    [accountId, doctorId, orders, packageId, version, renewalOfId],
   )
   const { result, retry } = useStageQuery(load)
   const origin = usePatientLinkState()
   const back = (
     <ButtonLink
       variant="outline"
-      to={packagePath(doctorId, packageId)}
+      to={
+        renewalOfId
+          ? subscriptionPath('renewal', renewalOfId)
+          : packagePath(doctorId, packageId)
+      }
       state={origin}
     >
-      بازبینی جزئیات پکیج
+      {renewalOfId ? 'بازبینی شرایط تمدید' : 'بازبینی جزئیات پکیج'}
     </ButtonLink>
   )
   if (result?.kind === 'denied')
@@ -58,7 +68,9 @@ export function CheckoutPage({
           <p>
             {result.reason === 'terms-changed'
               ? changedTerms
-              : denialText[result.reason]}
+              : result.reason === 'subscription-conflict'
+                ? 'خرید دورهٔ دیگر با وضعیت فعلی اشتراک در دسترس نیست.'
+                : denialText[result.reason]}
           </p>
         </Alert>
         {back}
@@ -76,7 +88,7 @@ export function CheckoutPage({
 
   return (
     <ReviewOrder
-      key={[doctorId, packageId, version, accountId].join(':')}
+      key={[doctorId, packageId, version, renewalOfId, accountId].join(':')}
       review={result.data}
       orders={orders}
       accountId={accountId}
@@ -192,7 +204,9 @@ function ReviewOrder({
                   {reason === 'terms-changed'
                     ? changedTerms
                     : reason
-                      ? denialText[reason]
+                      ? reason === 'subscription-conflict'
+                        ? 'خرید دورهٔ دیگر با وضعیت فعلی اشتراک در دسترس نیست.'
+                        : denialText[reason]
                       : issue.kind === 'offline'
                         ? 'پس از اتصال اینترنت دوباره تلاش کنید.'
                         : issue.kind === 'forbidden'

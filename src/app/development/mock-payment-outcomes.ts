@@ -3,7 +3,7 @@ import { copyPurchase, type MockOrderStore } from '@/mocks/order-store'
 import {
   defaultOrderPolicy,
   orderIsExpired,
-  subscriptionPlacement,
+  reserveOrderPeriod,
   type MockOrderPolicy,
 } from '@/mocks/mock-orders'
 
@@ -60,6 +60,15 @@ export function simulateOrderPayment({
   )
     return 'unchanged'
   const at = time.toISOString()
+  const areaId = entry.order.purchase.doctor.areaId
+  const reservation = reserveOrderPeriod(accountId, areaId, entries, policy)
+  if (status === 'confirmed' && reservation.kind === 'blocked')
+    return 'unavailable'
+  const renewalRecord = entry.order.renewalOfId
+    ? policy.renewalRecord?.(accountId, entry.order.renewalOfId, areaId)
+    : undefined
+  if (status === 'confirmed' && entry.order.renewalOfId && !renewalRecord)
+    return 'unavailable'
   const attempt =
     previous && !previous.outcome
       ? previous
@@ -69,22 +78,29 @@ export function simulateOrderPayment({
       ? attempt
       : { ...attempt, outcome: { kind: status, occurredAt: at } }
   const subscription =
-    status === 'confirmed'
+    status === 'confirmed' && reservation.kind === 'allowed'
       ? {
           id: 'sub-' + orderId,
           orderId,
           accountId,
+          // A legacy or forced development reservation can have no known
+          // predecessor. Keep it queued with no scheduled date.
           status:
-            subscriptionPlacement(
-              accountId,
-              entry.order.purchase.doctor.areaId,
-              entries,
-              policy,
-            ) === 'queued'
-              ? ('queued' as const)
-              : entry.order.placement,
+            entry.order.placement === 'queued' && !entry.order.queuedAfterId
+              ? 'queued'
+              : reservation.placement,
+          queuedAfterId: reservation.afterId,
           purchase: copyPurchase(entry.order.purchase),
           confirmedAt: at,
+          createdAt: at,
+          activity: {
+            record:
+              renewalRecord ??
+              (entry.order.renewalOfId
+                ? { status: 'unavailable' as const }
+                : { status: 'consent-required' as const }),
+            plans: [],
+          },
         }
       : undefined
   store.write(

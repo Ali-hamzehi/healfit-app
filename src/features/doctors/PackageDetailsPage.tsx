@@ -178,11 +178,22 @@ export function PackageDetailsPage({
             </li>
           ))}
         </ol>
-        <Alert tone="info" className="hf-auto-start">
-          اگر پرونده تا {numberText(offer.autoStartDays)} روز پس از تأیید پرداخت
-          تکمیل نشود، دوره به‌صورت خودکار شروع می‌شود. یادآوری {numberText(3)} و{' '}
-          {numberText(1)} روز پیش از شروع خودکار انجام می‌شود.
-        </Alert>
+        {offer.autoStartDays !== undefined && (
+          <Alert tone="info" className="hf-auto-start">
+            اگر پرونده تا {numberText(offer.autoStartDays)} روز پس از تأیید
+            پرداخت تکمیل نشود، دوره به‌صورت خودکار شروع می‌شود.
+            {offer.autoStartDays > 3 && (
+              <>
+                {' '}
+                یادآوری {numberText(3)} و {numberText(1)} روز پیش از شروع خودکار
+                انجام می‌شود.
+              </>
+            )}
+            {offer.autoStartDays <= 3 && offer.autoStartDays > 1 && (
+              <> یادآوری یک روز پیش از شروع خودکار انجام می‌شود.</>
+            )}
+          </Alert>
+        )}
       </HeroCard>
       <Card compact>
         <SectionHeader

@@ -265,6 +265,15 @@ for (const state of cases) {
       await expect(
         page.getByText('HF-140509-0231', { exact: true }),
       ).toBeVisible()
+    } else if (state.id === 'near-expiry' || state.id === 'expired') {
+      await expect(
+        page.getByRole('heading', {
+          name: 'نسخهٔ قابل خرید این پکیج در دسترس نیست',
+        }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('main').getByRole('link', { name: 'پزشکان و پکیج‌ها' }),
+      ).toBeVisible()
     } else {
       await expect(
         page.getByRole('heading', { name: 'نمای موقت' }),

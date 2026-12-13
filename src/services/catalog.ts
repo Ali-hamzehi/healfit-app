@@ -32,7 +32,10 @@ export type PackageOffer = Readonly<{
   basePriceToman: number
   entitlements: { plans: number; revisions: number; messaging: boolean }
   responseWorkingHours?: number
-  autoStartDays: number
+  autoStartDays?: number
+  educationIncluded?: boolean
+  postExpiryContent?: 'retain' | 'restrict'
+  renewalFollowUp?: boolean
   photo?: string
 }>
 export type PurchaseDenial =

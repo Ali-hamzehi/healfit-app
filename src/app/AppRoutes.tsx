@@ -11,6 +11,7 @@ import {
   Route,
   Routes,
   useLocation,
+  matchPath,
   useNavigate,
 } from 'react-router-dom'
 import { LoadingIndicator } from '@/components/feedback/Feedback'
@@ -76,6 +77,25 @@ import type { DoctorPreview } from './development/DoctorScenariosPage'
 import type { DevOrderCase } from './development/mock-payment-outcomes'
 import '@/features/doctors/doctors.css'
 import '@/features/orders/orders.css'
+import {
+  createMockSubscriptions,
+  periodPlacement,
+} from '@/mocks/mock-subscriptions'
+import {
+  fixtureNearExpiryDays,
+  homeSubscriptionClock,
+  subscriptionsFor,
+} from '@/mocks/subscription-fixtures'
+import { withSubscriptionHome } from '@/features/home/subscription-home'
+import {
+  ClinicalPlaceholder,
+  MyCarePage,
+  RenewalPage,
+  SubscriptionDetailsPage,
+  SubscriptionHistoryPage,
+} from '@/features/subscriptions/SubscriptionPages'
+import { isCurrentTreatment } from '@/services/subscriptions'
+import type { SubscriptionScenario } from './development/SubscriptionScenariosPage'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -96,6 +116,9 @@ const OrderScenariosPage = import.meta.env.DEV
   : null
 const LegacyOrderPage = import.meta.env.DEV
   ? lazy(() => import('./development/LegacyOrderPage'))
+  : null
+const SubscriptionScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/SubscriptionScenariosPage'))
   : null
 
 const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
@@ -142,7 +165,12 @@ export function AppRoutes({
     route === patientRoutes.packageCheckout ||
     route === patientRoutes.referralStatus ||
     route === patientRoutes.referralRecommendations ||
-    isOrderRecordRoute(route)
+    isOrderRecordRoute(route) ||
+    route === patientRoutes.renewal ||
+    route === patientRoutes.medicalConsent ||
+    route === patientRoutes.medicalRecord ||
+    route === patientRoutes.nutritionPlan ||
+    route === patientRoutes.careConversation
   const intended = intendedPatientPath(
     location.state?.intended ??
       location.pathname + (restoreContext ? location.search : ''),
@@ -196,25 +224,67 @@ export function AppRoutes({
     accountId: string
     kind: DevOrderCase
   }>()
-  const orderPolicy = useMemo<MockOrderPolicy>(
+  const [careScenario, setCareScenario] = useState<{
+    session: string
+    scenario: SubscriptionScenario
+  }>()
+  const carePreview =
+    import.meta.env.DEV && session && careScenario?.session === session
+      ? careScenario.scenario
+      : undefined
+  const careClock = carePreview?.now ?? homeSubscriptionClock
+  const subscriptions = useMemo(
     () =>
-      import.meta.env.DEV
-        ? {
-            cancellation: (order, payment) => {
-              if (
-                orderCase?.accountId === order.accountId &&
-                orderCase.kind === 'no-cancellation'
-              )
-                return false
-              return defaultOrderPolicy.cancellation?.(order, payment) ?? false
-            },
-            hasActiveArea: (owner, areaId) =>
-              areaId === 'clinical' &&
-              orderCase?.accountId === owner &&
-              orderCase.kind === 'queued',
-          }
-        : defaultOrderPolicy,
-    [orderCase],
+      createMockSubscriptions({
+        store: orderStore,
+        currentAccount,
+        now: () => careClock,
+        nearExpiryDays: fixtureNearExpiryDays,
+        delay: 120,
+        online: () => navigator.onLine,
+        seed: (owner) =>
+          carePreview && owner === accountId
+            ? carePreview.records
+            : subscriptionsFor(owner),
+        failOnce: import.meta.env.DEV && carePreview?.networkOnce,
+      }),
+    [accountId, careClock, carePreview, currentAccount, orderStore],
+  )
+  const orderPolicy = useMemo<MockOrderPolicy>(
+    () => ({
+      ...defaultOrderPolicy,
+      reservePeriod: (owner, area) =>
+        periodPlacement(subscriptions.overview(owner)?.periods ?? [], area),
+      renewalRecord: (owner, id, area) => {
+        const period = subscriptions
+          .overview(owner)
+          ?.periods.find((entry) => entry.id === id)
+        if (
+          period?.purchase.doctor.areaId !== area ||
+          (!isCurrentTreatment(period.status) && period.status !== 'expired')
+        )
+          return
+        return period.record.status === 'complete' ||
+          period.record.status === 'submitted'
+          ? period.record
+          : { status: 'unavailable' }
+      },
+      ...(import.meta.env.DEV && {
+        cancellation: (order, payment) => {
+          if (
+            orderCase?.accountId === order.accountId &&
+            orderCase.kind === 'no-cancellation'
+          )
+            return false
+          return defaultOrderPolicy.cancellation?.(order, payment) ?? false
+        },
+        hasActiveArea: (owner, areaId) =>
+          areaId === 'clinical' &&
+          orderCase?.accountId === owner &&
+          orderCase.kind === 'queued',
+      }),
+    }),
+    [orderCase, subscriptions],
   )
   const orders = useMemo(() => {
     let injected = false
@@ -223,6 +293,7 @@ export function AppRoutes({
       currentAccount,
       store: orderStore,
       policy: orderPolicy,
+      now: () => careClock,
       delay: 120,
       online: () => navigator.onLine,
       creationProblem: import.meta.env.DEV
@@ -239,7 +310,7 @@ export function AppRoutes({
           }
         : undefined,
     })
-  }, [catalog, currentAccount, orderCase, orderPolicy, orderStore])
+  }, [careClock, catalog, currentAccount, orderCase, orderPolicy, orderStore])
   const viewer = useMemo<CatalogViewer>(
     () => (accountId ? { kind: 'patient', accountId } : { kind: 'guest' }),
     [accountId],
@@ -251,10 +322,15 @@ export function AppRoutes({
   const referral =
     discoveryPreview?.referral ?? preview?.referral ?? defaultReferral
   const homeSource = preview?.service ?? home
-  const homeService = useMemo(
-    () => withOrderHome(withReferralHome(homeSource, referral), orders),
-    [homeSource, orders, referral],
-  )
+  const homeService = useMemo(() => {
+    const base = withReferralHome(homeSource, referral)
+    return withOrderHome(
+      homeSource === browserHome
+        ? withSubscriptionHome(base, subscriptions)
+        : base,
+      orders,
+    )
+  }, [homeSource, orders, referral, subscriptions])
   const showLegacyOrder =
     import.meta.env.DEV &&
     preview?.legacyOrder &&
@@ -266,13 +342,35 @@ export function AppRoutes({
     },
     [homeService, session],
   )
+  const derivedNavigation = account && homeService.navigationFor(account.id)
   const navigation =
     import.meta.env.DEV && session && navScenario?.session === session
       ? navScenario.navigation
       : resolvedNavigation?.session === session &&
           resolvedNavigation?.source === homeService
-        ? resolvedNavigation.navigation
-        : account && homeService.navigationFor(account.id)
+        ? !resolvedNavigation.navigation ||
+          homeSource !== browserHome ||
+          route === patientRoutes.home
+          ? resolvedNavigation.navigation
+          : {
+              ...resolvedNavigation.navigation,
+              care:
+                derivedNavigation?.care ?? resolvedNavigation.navigation.care,
+            }
+        : derivedNavigation
+  const detailsId = matchPath(
+    patientRoutes.subscriptionDetails.path,
+    location.pathname,
+  )?.params.subscriptionId
+  const detailsStatus =
+    accountId && detailsId
+      ? subscriptions
+          .overview(accountId)
+          ?.periods.find(({ id }) => id === detailsId)?.status
+      : undefined
+  const pageTitle =
+    detailsStatus === 'expired' ? 'دوره شما به پایان رسیده است' : undefined
+  const careProps = accountId && { accountId, service: subscriptions }
   const renewal = account?.consents.some(
     ({ type, accepted }) => type !== 'marketing' && accepted,
   )
@@ -320,6 +418,7 @@ export function AppRoutes({
                   ? 'نسخه جدید قوانین و حریم خصوصی'
                   : undefined
               }
+              pageTitle={pageTitle}
             />
           )
         }
@@ -416,6 +515,36 @@ export function AppRoutes({
                     accountId={accountId}
                   />
                 )
+              ) : id === 'care' ? (
+                careProps && <MyCarePage key={session} {...careProps} />
+              ) : id === 'history' ? (
+                careProps && (
+                  <SubscriptionHistoryPage key={session} {...careProps} />
+                )
+              ) : id === 'subscriptionDetails' ? (
+                careProps && (
+                  <SubscriptionDetailsPage key={session} {...careProps} />
+                )
+              ) : id === 'renewal' ? (
+                careProps && (
+                  <RenewalPage
+                    key={session}
+                    {...careProps}
+                    catalog={catalog}
+                    orders={orders}
+                  />
+                )
+              ) : id === 'medicalConsent' ||
+                id === 'medicalRecord' ||
+                id === 'nutritionPlan' ||
+                id === 'careConversation' ? (
+                careProps && (
+                  <ClinicalPlaceholder
+                    key={session}
+                    {...careProps}
+                    destination={id}
+                  />
+                )
               ) : id === 'orders' ? (
                 accountId && (
                   <OrderHistoryPage
@@ -436,6 +565,7 @@ export function AppRoutes({
                   <OrderDetailsPage
                     key={session}
                     orders={orders}
+                    subscriptions={subscriptions}
                     accountId={accountId}
                     cancellation={id === 'cancelOrder'}
                   />
@@ -515,6 +645,7 @@ export function AppRoutes({
                   legacyOrder,
                 ) => {
                   if (session && !redirect) {
+                    setCareScenario(undefined)
                     setNavScenario(undefined)
                     setDoctorScenario(undefined)
                     setHomeScenario({
@@ -554,6 +685,7 @@ export function AppRoutes({
                 accountId={currentAccount()}
                 currentAccount={currentAccount}
                 onPreview={(preview) => {
+                  setCareScenario(undefined)
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   setDoctorScenario({ session, preview })
@@ -578,6 +710,7 @@ export function AppRoutes({
                 orders={orders}
                 store={orderStore}
                 policy={orderPolicy}
+                now={() => new Date(careClock)}
                 currentAccount={currentAccount}
                 onCheckout={(kind, path) => {
                   const owner = currentAccount()
@@ -591,6 +724,31 @@ export function AppRoutes({
                 onOpenOrder={(id) =>
                   void navigate(orderPath('orderDetails', id))
                 }
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {SubscriptionScenariosPage && (
+        <Route
+          path="/__subscription-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <SubscriptionScenariosPage
+                accountId={currentAccount()}
+                apply={(scenario) => {
+                  if (!session || !currentAccount()) return
+                  setHomeScenario(undefined)
+                  setNavScenario(undefined)
+                  setDoctorScenario(undefined)
+                  setOrderCase(undefined)
+                  setCareScenario({ session, scenario })
+                  void navigate(scenario.path)
+                }}
+                reset={() => {
+                  setCareScenario(undefined)
+                  void navigate(patientRoutes.care.path)
+                }}
               />
             </Suspense>
           }

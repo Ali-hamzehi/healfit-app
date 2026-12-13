@@ -59,6 +59,16 @@ const statePresentation: Record<
     icon: FileText,
     description: 'آموزش هفتهٔ اول در این نسخه هنوز در دسترس نیست.',
   },
+  suspended: {
+    title: 'دوره شما تعلیق شده است',
+    icon: CalendarX,
+    description: 'سوابق مجاز این دوره در حساب شما در دسترس است.',
+  },
+  cancelled: {
+    title: 'دوره شما لغو شده است',
+    icon: CalendarX,
+    description: 'می‌توانید وضعیت دوره را در سوابق اشتراک‌ها ببینید.',
+  },
   near: { title: 'دوره شما رو به پایان است', icon: Timer },
   expired: {
     title: 'دوره شما تمام شد',

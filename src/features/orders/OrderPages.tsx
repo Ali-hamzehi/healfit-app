@@ -1,11 +1,17 @@
 import { useCallback, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
-import { patientRoutes, orderPath, usePatientLinkState } from '@/app/routes'
+import {
+  patientRoutes,
+  orderPath,
+  subscriptionPath,
+  usePatientLinkState,
+} from '@/app/routes'
 import { Alert, EmptyState } from '@/components/feedback/Feedback'
 import { Button, ButtonLink } from '@/components/ui/Actions'
 import { Dialog } from '@/components/ui/Overlays'
 import { useStageQuery } from '@/features/doctors/use-stage-query'
 import type { OrderService, OrderView } from '@/services/orders'
+import type { SubscriptionService } from '@/services/subscriptions'
 import { formatToman } from '@/utils/localization'
 import {
   OrderPaymentNotice,
@@ -81,8 +87,12 @@ export function OrderHistoryPage({ orders, accountId }: OrdersProps) {
 export function OrderDetailsPage({
   orders,
   accountId,
+  subscriptions,
   cancellation = false,
-}: OrdersProps & { cancellation?: boolean }) {
+}: OrdersProps & {
+  cancellation?: boolean
+  subscriptions: SubscriptionService
+}) {
   const [params] = useSearchParams()
   const orderId = params.get('order') ?? ''
   const location = useLocation()
@@ -103,6 +113,11 @@ export function OrderDetailsPage({
     )
 
   const entry = result.data
+  const subscriptionStatus = entry.subscription
+    ? subscriptions
+        .overview(accountId)
+        ?.periods.find(({ id }) => id === entry.subscription?.id)?.status
+    : undefined
   return (
     <div className="hf-orders">
       {location.state?.createdOrderId === entry.order.id && (
@@ -116,7 +131,20 @@ export function OrderDetailsPage({
         />
       )}
       <OrderRecordSummary entry={entry} />
-      <OrderPaymentNotice entry={entry} />
+      <OrderPaymentNotice
+        entry={entry}
+        retry={retry}
+        subscriptionStatus={subscriptionStatus}
+      />
+      {entry.subscription && (
+        <ButtonLink
+          variant="outline"
+          state={origin}
+          to={subscriptionPath('subscriptionDetails', entry.subscription.id)}
+        >
+          مشاهدهٔ اشتراک خریداری‌شده
+        </ButtonLink>
+      )}
       <PurchaseSummary purchase={entry.order.purchase} locked />
       <div className="hf-order-actions">
         <ButtonLink

@@ -14,6 +14,7 @@ type BackDestination =
   | 'home'
   | 'messages'
   | 'account'
+  | 'history'
   | 'care'
   | 'doctors'
   | 'orders'
@@ -48,6 +49,13 @@ export const patientRoutes = {
     public: true,
   },
   care: { path: '/care', title: 'مراقبت من', layout: 'main', section: 'care' },
+  subscriptionDetails: {
+    path: '/care/periods/:subscriptionId',
+    title: 'جزئیات دوره',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'history',
+  },
   messages: {
     path: '/messages',
     title: 'پیام‌ها',
@@ -176,6 +184,13 @@ export const patientRoutes = {
     section: 'care',
     fallback: 'care',
   },
+  medicalConsent: {
+    path: '/care/medical-consent',
+    title: 'رضایت خدمات پزشکی',
+    layout: 'focused',
+    section: 'care',
+    fallback: 'care',
+  },
   nutritionPlan: {
     path: '/care/nutrition-plan',
     title: 'برنامه غذایی',
@@ -257,12 +272,35 @@ export function checkoutPath(
   doctorId: string,
   packageId: string,
   version: string,
+  renewalOfId?: string,
 ) {
   return (
     generatePath(patientRoutes.packageCheckout.path, { doctorId, packageId }) +
     '?' +
-    new URLSearchParams({ version })
+    new URLSearchParams({
+      version,
+      ...(renewalOfId && { renewal: renewalOfId }),
+    })
   )
+}
+
+export function subscriptionPath(
+  destination:
+    | 'subscriptionDetails'
+    | 'renewal'
+    | 'medicalRecord'
+    | 'medicalConsent'
+    | 'nutritionPlan'
+    | 'careConversation',
+  id: string,
+) {
+  return destination === 'subscriptionDetails'
+    ? generatePath(patientRoutes.subscriptionDetails.path, {
+        subscriptionId: id,
+      })
+    : patientRoutes[destination].path +
+        '?' +
+        new URLSearchParams({ subscription: id })
 }
 
 export function referralPath(

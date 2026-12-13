@@ -4,6 +4,7 @@
 @import './app-shell.css';
 @import './authentication.css';
 @import '../features/home/home.css';
+@import '../features/subscriptions/subscriptions.css';
 
 @layer base {
   body {

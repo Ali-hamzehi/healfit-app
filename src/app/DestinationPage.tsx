@@ -6,10 +6,6 @@ import type { PatientRouteId } from './routes'
 type PlaceholderRoute = keyof typeof placeholderDetails
 
 const placeholderDetails = {
-  care: {
-    description: 'نمای مراقبت و جزئیات اشتراک در مرحلهٔ مربوط اضافه می‌شود.',
-    links: ['history'],
-  },
   messages: {
     description: 'این صفحه برای بررسی مسیر پیام‌هاست.',
     links: ['careConversation', 'support'],
@@ -22,10 +18,6 @@ const placeholderDetails = {
     links: ['orders', 'history'],
   },
   notifications: { description: 'فهرست اعلان‌ها در مرحلهٔ مربوط اضافه می‌شود.' },
-  history: {
-    description:
-      'مسیر سوابق اشتراک‌ها مستقل از وضعیت اشتراک فعلی در دسترس است.',
-  },
   support: {
     description: 'فهرست درخواست‌های پشتیبانی در مرحلهٔ مربوط اضافه می‌شود.',
   },
@@ -38,8 +30,9 @@ const placeholderDetails = {
   nutritionPlan: {
     description: 'نمایش و دریافت برنامه غذایی در مرحلهٔ مربوط اضافه می‌شود.',
   },
-  renewal: {
-    description: 'انتخاب و خرید دورهٔ بعد در مرحلهٔ مربوط اضافه می‌شود.',
+  medicalConsent: {
+    description:
+      'ثبت رضایت خدمات پزشکی همراه با پرونده در مرحلهٔ مربوط در دسترس قرار می‌گیرد.',
   },
 } satisfies Record<
   Exclude<
@@ -56,6 +49,10 @@ const placeholderDetails = {
     | 'payment'
     | 'orderDetails'
     | 'cancelOrder'
+    | 'care'
+    | 'history'
+    | 'renewal'
+    | 'subscriptionDetails'
   >,
   { description: string; links?: PatientRouteId[] }
 >

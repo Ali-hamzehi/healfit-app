@@ -16,6 +16,8 @@ import {
   type OrderEntry,
 } from './order-store'
 import { waitForMock } from './mock-request'
+import type { PeriodPlacement } from './mock-subscriptions'
+import type { RecordProgress } from '@/services/subscriptions'
 
 export type MockOrderPolicy = {
   expiration?: (
@@ -23,6 +25,12 @@ export type MockOrderPolicy = {
   ) => string | undefined
   cancellation?: (order: Order, payment: PaymentStatus) => boolean
   hasActiveArea?: (accountId: string, areaId: string) => boolean
+  reservePeriod?: (accountId: string, areaId: string) => PeriodPlacement
+  renewalRecord?: (
+    accountId: string,
+    id: string,
+    areaId: string,
+  ) => RecordProgress | undefined
 }
 
 export const defaultOrderPolicy: MockOrderPolicy = {
@@ -30,7 +38,10 @@ export const defaultOrderPolicy: MockOrderPolicy = {
     payment === 'awaiting-method' || payment === 'unsuccessful',
 }
 
-function snapshot({ doctor, offer }: PublicOffer): PurchaseSnapshot {
+export function snapshotPurchase({
+  doctor,
+  offer,
+}: Pick<PublicOffer, 'doctor' | 'offer'>): PurchaseSnapshot {
   return copyPurchase({
     doctor: {
       id: doctor.id,
@@ -44,6 +55,9 @@ function snapshot({ doctor, offer }: PublicOffer): PurchaseSnapshot {
       name: offer.name,
       days: offer.days,
       autoStartDays: offer.autoStartDays,
+      educationIncluded: offer.educationIncluded,
+      postExpiryContent: offer.postExpiryContent,
+      renewalFollowUp: offer.renewalFollowUp,
       responseWorkingHours: offer.responseWorkingHours,
     },
     price: { amount: offer.basePriceToman, currency: 'TOMAN' },
@@ -79,6 +93,30 @@ export function subscriptionPlacement(
     )
     ? 'queued'
     : 'awaiting-start'
+}
+
+export function reserveOrderPeriod(
+  accountId: string,
+  areaId: string,
+  entries: readonly OrderEntry[],
+  policy: MockOrderPolicy,
+): PeriodPlacement {
+  const reservation = policy.reservePeriod?.(accountId, areaId)
+  if (
+    reservation &&
+    (reservation.kind === 'blocked' ||
+      !policy.hasActiveArea?.(accountId, areaId))
+  )
+    return reservation
+  const placement = subscriptionPlacement(accountId, areaId, entries, policy)
+  const previous = entries.find(
+    ({ subscription }) => subscription?.purchase.doctor.areaId === areaId,
+  )?.subscription
+  return {
+    kind: 'allowed',
+    placement,
+    afterId: placement === 'queued' ? previous?.id : undefined,
+  }
 }
 
 export function createMockOrders({
@@ -155,7 +193,7 @@ export function createMockOrders({
     if (offer.kind !== 'ready') return { kind: offer.kind }
     if (offer.data.eligibility.kind === 'denied') return offer.data.eligibility
     if (offer.data.eligibility.kind !== 'eligible') return { kind: 'forbidden' }
-    const purchase = snapshot(offer.data)
+    const purchase = snapshotPurchase(offer.data)
     if (purchase.package.version !== version)
       return { kind: 'denied', reason: 'version-changed' }
     if (
@@ -165,17 +203,29 @@ export function createMockOrders({
       purchase.package.id !== packageId
     )
       return { kind: 'denied', reason: 'invalid-offer' }
+    if (
+      selection.renewalOfId &&
+      !policy.renewalRecord?.(
+        accountId,
+        selection.renewalOfId,
+        purchase.doctor.areaId,
+      )
+    )
+      return { kind: 'unavailable' }
+    const reservation = reserveOrderPeriod(
+      accountId,
+      purchase.doctor.areaId,
+      store.read(accountId),
+      policy,
+    )
+    if (reservation.kind === 'blocked')
+      return { kind: 'denied', reason: 'subscription-conflict' }
     return {
       kind: 'ready',
       data: {
         selection,
         purchase,
-        placement: subscriptionPlacement(
-          accountId,
-          purchase.doctor.areaId,
-          store.read(accountId),
-          policy,
-        ),
+        placement: reservation.placement,
       },
     }
   }
@@ -193,7 +243,8 @@ export function createMockOrders({
     if (
       purchase.package.id !== selection.packageId ||
       purchase.package.version !== selection.version ||
-      purchase.doctor.id !== selection.doctorId
+      purchase.doctor.id !== selection.doctorId ||
+      previous.order.renewalOfId !== selection.renewalOfId
     )
       return { kind: 'denied', reason: 'terms-changed' }
     return { kind: 'ready', data: view(previous), created: false }
@@ -221,12 +272,15 @@ export function createMockOrders({
       const entries = store.read(accountId)
       const committed = existing(entries, attemptId, reviewed.selection)
       if (committed) return committed
-      const placement = subscriptionPlacement(
+      const reservation = reserveOrderPeriod(
         accountId,
         result.data.purchase.doctor.areaId,
         entries,
         policy,
       )
+      if (reservation.kind === 'blocked')
+        return { kind: 'denied', reason: 'subscription-conflict' }
+      const { placement } = reservation
       if (
         JSON.stringify(result.data.purchase) !==
           JSON.stringify(reviewed.purchase) ||
@@ -241,6 +295,13 @@ export function createMockOrders({
           paymentStatus(entry) !== 'confirmed',
       )
       if (duplicate) {
+        if (
+          JSON.stringify(duplicate.order.purchase) !==
+          JSON.stringify(result.data.purchase)
+        )
+          return { kind: 'denied', reason: 'terms-changed' }
+        if (duplicate.order.renewalOfId !== reviewed.selection.renewalOfId)
+          return { kind: 'denied', reason: 'subscription-conflict' }
         store.write(
           accountId,
           entries.map((entry) =>
@@ -261,6 +322,8 @@ export function createMockOrders({
         purchase: result.data.purchase,
         createdAt: new Date(now()).toISOString(),
         placement,
+        queuedAfterId: reservation.afterId,
+        renewalOfId: reviewed.selection.renewalOfId,
       }
       const expiresAt = policy.expiration?.(order)
       const entry = { order: { ...order, expiresAt }, requestIds: [attemptId] }

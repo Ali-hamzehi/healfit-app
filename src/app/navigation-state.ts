@@ -8,6 +8,7 @@ export type CareNavigationState =
   | 'nearing-expiration'
   | 'expired-only'
   | 'queued-renewal'
+  | 'suspended'
 
 export type NavigationState = Readonly<{
   care: CareNavigationState
@@ -34,6 +35,7 @@ const destinations = {
   'expired-only': 'doctors',
   // This scenario includes the active current period from the handoff.
   'queued-renewal': 'care',
+  suspended: 'care',
 } as const satisfies Record<CareNavigationState, 'care' | 'doctors'>
 
 export function resolveCareDestination(state: CareNavigationState) {
