@@ -129,6 +129,16 @@ export function withSubscriptionHome(
         },
         fromSubscriptions: true,
         medicalConsentRequired: period.record.status === 'consent-required',
+        medicalRequestId: period.record.requestId,
+        record:
+          period.record.id && period.record.required
+            ? {
+                id: period.record.id,
+                status: awaitingRecord ? 'incomplete' : 'submitted',
+                completed: period.record.required.done,
+                total: period.record.required.total,
+              }
+            : undefined,
         doctor: {
           id: period.purchase.doctor.id,
           name: period.purchase.doctor.name,

@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Utensils,
 } from 'lucide-react'
-import { patientRoutes, subscriptionPath } from '@/app/routes'
+import { medicalPath, patientRoutes, subscriptionPath } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
 import { Card, SectionHeader } from '@/components/ui/Surfaces'
 import { Icon } from '@/components/ui/Icon'
@@ -180,10 +180,16 @@ function PendingCare({ period }: { period: SubscriptionView }) {
           <>
             <CareButton
               primary
-              to={subscriptionPath(
-                consent ? 'medicalConsent' : 'medicalRecord',
-                period.id,
-              )}
+              to={
+                period.record.requestId
+                  ? medicalPath('medicalRequest', period.id, {
+                      request: period.record.requestId,
+                    })
+                  : medicalPath(
+                      consent ? 'medicalConsent' : 'medicalIntake',
+                      period.id,
+                    )
+              }
             >
               {period.record.status === 'needs-completion'
                 ? 'تکمیل موارد خواسته‌شده'
@@ -203,6 +209,11 @@ function PendingCare({ period }: { period: SubscriptionView }) {
         )}
         {period.purchase.package.renewalFollowUp && (
           <p>برای این دوره فرم پیگیری کوتاه تعریف شده است.</p>
+        )}
+        {!needsRecord && period.record.required && (
+          <CareButton to={medicalPath('medicalReview', period.id)}>
+            مشاهده وضعیت بررسی پرونده
+          </CareButton>
         )}
       </Card>
       <Card className="hf-care-notice">

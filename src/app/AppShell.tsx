@@ -16,6 +16,8 @@ import {
   orderPath,
   layouts,
   matchPatientRoute,
+  isMedicalRoute,
+  medicalPath,
   packagePath,
   patientRoutes,
   referralPath,
@@ -141,6 +143,10 @@ export function AppShell({
   ])
 
   function goBack() {
+    if (
+      !window.dispatchEvent(new Event('hf:before-back', { cancelable: true }))
+    )
+      return
     const origin: unknown = location.state?.patientOrigin
     if (
       route.fallback &&
@@ -158,6 +164,14 @@ export function AppShell({
       const renewalId = new URLSearchParams(location.search).get('renewal')
       if (route === patientRoutes.packageCheckout && renewalId)
         destination = subscriptionPath('renewal', renewalId)
+      if (
+        route.fallback === 'medicalRecord' ||
+        route.fallback === 'medicalReview'
+      )
+        destination = medicalPath(
+          route.fallback,
+          new URLSearchParams(location.search).get('subscription') ?? undefined,
+        )
       if (route.fallback === 'doctorProfile' && doctorId)
         destination = doctorPath(doctorId)
       if (route.fallback === 'referralStatus')
@@ -182,6 +196,7 @@ export function AppShell({
       data-layout={route.layout}
       data-welcome={welcome || undefined}
       data-has-nav={showNavigation || undefined}
+      data-medical-page={isMedicalRoute(route) || undefined}
       data-care-page={
         route === patientRoutes.care ||
         route === patientRoutes.subscriptionDetails ||

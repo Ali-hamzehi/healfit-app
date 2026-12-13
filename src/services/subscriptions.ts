@@ -14,6 +14,8 @@ export type RecordProgress = Readonly<{
     | 'unavailable'
   id?: string
   completedAt?: string
+  required?: Readonly<{ done: number; total: number }>
+  requestId?: string
 }>
 
 export type PlanPublication = Readonly<{

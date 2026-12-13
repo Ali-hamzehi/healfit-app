@@ -1,6 +1,7 @@
 import {
   isCurrentTreatment,
   type PurchasedSubscription,
+  type RecordProgress,
   type SubscriptionOverview,
   type SubscriptionService,
   type SubscriptionView,
@@ -44,6 +45,7 @@ export function createMockSubscriptions({
   delay = 0,
   online = () => true,
   failOnce = false,
+  medicalProgress,
 }: {
   store: MockOrderStore
   currentAccount: () => string | undefined
@@ -53,6 +55,9 @@ export function createMockSubscriptions({
   delay?: number
   online?: () => boolean
   failOnce?: boolean
+  medicalProgress?: (
+    record: PurchasedSubscription,
+  ) => RecordProgress | undefined
 }): SubscriptionService {
   let failurePending = failOnce
   function overview(owner: string): SubscriptionOverview | undefined {
@@ -94,8 +99,12 @@ export function createMockSubscriptions({
           .length === 1
           ? resolve(previous, visited)
           : undefined
+      const progress = medicalProgress?.(record)
+      const resolvedRecord = progress
+        ? { ...record, activity: { ...record.activity, record: progress } }
+        : record
       const result = projectSubscription(
-        record,
+        resolvedRecord,
         time,
         nearExpiryDays,
         predecessor,

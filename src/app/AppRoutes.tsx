@@ -24,6 +24,8 @@ import { initialNavigationState } from './navigation-state'
 import type { NavigationState } from './navigation-state'
 import {
   authRoutes,
+  isMedicalDestination,
+  isMedicalRoute,
   isOrderRecordRoute,
   matchPatientRoute,
   notFoundRoute,
@@ -96,6 +98,13 @@ import {
 } from '@/features/subscriptions/SubscriptionPages'
 import { isCurrentTreatment } from '@/services/subscriptions'
 import type { SubscriptionScenario } from './development/SubscriptionScenariosPage'
+import type { MedicalScenario } from './development/MedicalScenariosPage'
+import {
+  createBrowserMedicalMemory,
+  createMedicalMemory,
+  readMedicalProgress,
+} from '@/mocks/medical-memory'
+import { createMockMedicalRecords } from '@/mocks/mock-medical-records'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -120,7 +129,15 @@ const LegacyOrderPage = import.meta.env.DEV
 const SubscriptionScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/SubscriptionScenariosPage'))
   : null
+const MedicalScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/MedicalScenariosPage'))
+  : null
 
+const MedicalRoute = lazy(() =>
+  import('@/features/medical-records/MedicalPages').then(
+    ({ MedicalRoute }) => ({ default: MedicalRoute }),
+  ),
+)
 const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
 
 export function AppRoutes({
@@ -167,8 +184,7 @@ export function AppRoutes({
     route === patientRoutes.referralRecommendations ||
     isOrderRecordRoute(route) ||
     route === patientRoutes.renewal ||
-    route === patientRoutes.medicalConsent ||
-    route === patientRoutes.medicalRecord ||
+    isMedicalRoute(route) ||
     route === patientRoutes.nutritionPlan ||
     route === patientRoutes.careConversation
   const intended = intendedPatientPath(
@@ -228,10 +244,27 @@ export function AppRoutes({
     session: string
     scenario: SubscriptionScenario
   }>()
-  const carePreview =
-    import.meta.env.DEV && session && careScenario?.session === session
-      ? careScenario.scenario
+  const [medicalScenario, setMedicalScenario] = useState<{
+    session: string
+    scenario: MedicalScenario
+  }>()
+  const [defaultMedicalMemory] = useState(createBrowserMedicalMemory)
+  const medicalPreview =
+    import.meta.env.DEV && session && medicalScenario?.session === session
+      ? medicalScenario.scenario
       : undefined
+  const medicalVersion = medicalPreview?.consentVersion ?? 'v1'
+  const carePreview =
+    medicalPreview?.care ??
+    (import.meta.env.DEV && session && careScenario?.session === session
+      ? careScenario.scenario
+      : undefined)
+  const medicalMemory = useMemo(
+    () =>
+      medicalPreview?.memory ??
+      (carePreview ? createMedicalMemory() : defaultMedicalMemory),
+    [carePreview, defaultMedicalMemory, medicalPreview],
+  )
   const careClock = carePreview?.now ?? homeSubscriptionClock
   const subscriptions = useMemo(
     () =>
@@ -247,9 +280,53 @@ export function AppRoutes({
             ? carePreview.records
             : subscriptionsFor(owner),
         failOnce: import.meta.env.DEV && carePreview?.networkOnce,
+        medicalProgress: (period) =>
+          readMedicalProgress(medicalMemory, period, medicalVersion),
       }),
-    [accountId, careClock, carePreview, currentAccount, orderStore],
+    [
+      accountId,
+      careClock,
+      carePreview,
+      currentAccount,
+      medicalMemory,
+      medicalVersion,
+      orderStore,
+    ],
   )
+  const medical = useMemo(() => {
+    let injected = false
+    return createMockMedicalRecords({
+      memory: medicalMemory,
+      currentAccount,
+      subscriptions,
+      now: () => careClock,
+      consentVersion: medicalVersion,
+      delay: medicalPreview ? 200 : 120,
+      uploadDelay: medicalPreview ? 1400 : 360,
+      offline: () => !navigator.onLine,
+      profile: (owner) => {
+        const signedIn = service.resolveAccount()
+        return signedIn?.id === owner ? signedIn.profile : undefined
+      },
+      problem: import.meta.env.DEV
+        ? (operation) => {
+            const fault = medicalPreview?.failure
+            if (!injected && fault?.[0] === operation) {
+              injected = true
+              return fault[1]
+            }
+          }
+        : undefined,
+    })
+  }, [
+    careClock,
+    currentAccount,
+    medicalMemory,
+    medicalPreview,
+    medicalVersion,
+    service,
+    subscriptions,
+  ])
   const orderPolicy = useMemo<MockOrderPolicy>(
     () => ({
       ...defaultOrderPolicy,
@@ -369,7 +446,12 @@ export function AppRoutes({
           ?.periods.find(({ id }) => id === detailsId)?.status
       : undefined
   const pageTitle =
-    detailsStatus === 'expired' ? 'دوره شما به پایان رسیده است' : undefined
+    detailsStatus === 'expired'
+      ? 'دوره شما به پایان رسیده است'
+      : route === patientRoutes.medicalRecord &&
+          new URLSearchParams(location.search).has('record')
+        ? 'تکمیل پرونده پزشکی'
+        : undefined
   const careProps = accountId && { accountId, service: subscriptions }
   const renewal = account?.consents.some(
     ({ type, accepted }) => type !== 'marketing' && accepted,
@@ -534,10 +616,22 @@ export function AppRoutes({
                     orders={orders}
                   />
                 )
-              ) : id === 'medicalConsent' ||
-                id === 'medicalRecord' ||
-                id === 'nutritionPlan' ||
-                id === 'careConversation' ? (
+              ) : isMedicalDestination(id) ? (
+                accountId && (
+                  <Suspense
+                    fallback={
+                      <LoadingIndicator label="در حال دریافت اطلاعات پرونده…" />
+                    }
+                  >
+                    <MedicalRoute
+                      key={session}
+                      owner={accountId}
+                      service={medical}
+                      destination={id}
+                    />
+                  </Suspense>
+                )
+              ) : id === 'nutritionPlan' || id === 'careConversation' ? (
                 careProps && (
                   <ClinicalPlaceholder
                     key={session}
@@ -646,6 +740,7 @@ export function AppRoutes({
                 ) => {
                   if (session && !redirect) {
                     setCareScenario(undefined)
+                    setMedicalScenario(undefined)
                     setNavScenario(undefined)
                     setDoctorScenario(undefined)
                     setHomeScenario({
@@ -686,6 +781,7 @@ export function AppRoutes({
                 currentAccount={currentAccount}
                 onPreview={(preview) => {
                   setCareScenario(undefined)
+                  setMedicalScenario(undefined)
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   setDoctorScenario({ session, preview })
@@ -742,11 +838,40 @@ export function AppRoutes({
                   setNavScenario(undefined)
                   setDoctorScenario(undefined)
                   setOrderCase(undefined)
+                  setMedicalScenario(undefined)
                   setCareScenario({ session, scenario })
                   void navigate(scenario.path)
                 }}
                 reset={() => {
                   setCareScenario(undefined)
+                  void navigate(patientRoutes.care.path)
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {MedicalScenariosPage && (
+        <Route
+          path="/__medical-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <MedicalScenariosPage
+                accountId={currentAccount()}
+                apply={(scenario) => {
+                  const owner = currentAccount()
+                  if (!session || !owner) return
+                  setCareScenario(undefined)
+                  setHomeScenario(undefined)
+                  setDoctorScenario(undefined)
+                  setNavScenario(undefined)
+                  setOrderCase(undefined)
+                  setMedicalScenario({ session, scenario })
+                  void navigate(scenario.care.path)
+                  if (scenario.expire) service.expireSession(owner)
+                }}
+                reset={() => {
+                  setMedicalScenario(undefined)
                   void navigate(patientRoutes.care.path)
                 }}
               />

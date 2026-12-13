@@ -274,6 +274,13 @@ for (const state of cases) {
       await expect(
         page.getByRole('main').getByRole('link', { name: 'پزشکان و پکیج‌ها' }),
       ).toBeVisible()
+    } else if (state.id === 'incomplete-record') {
+      await expect(
+        page.getByRole('heading', { name: 'وضعیت پرونده پزشکی' }),
+      ).toBeVisible()
+      await expect(
+        page.getByRole('link', { name: /مدارک پزشکی من/ }),
+      ).toBeVisible()
     } else {
       await expect(
         page.getByRole('heading', { name: 'نمای موقت' }),

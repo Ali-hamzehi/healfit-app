@@ -16,6 +16,8 @@ type BackDestination =
   | 'account'
   | 'history'
   | 'care'
+  | 'medicalRecord'
+  | 'medicalReview'
   | 'doctors'
   | 'orders'
   | 'orderDetails'
@@ -179,8 +181,8 @@ export const patientRoutes = {
   },
   medicalRecord: {
     path: '/care/medical-record',
-    title: 'تکمیل پرونده پزشکی',
-    layout: 'focused',
+    title: 'پرونده پزشکی من',
+    layout: 'internal',
     section: 'care',
     fallback: 'care',
   },
@@ -190,6 +192,41 @@ export const patientRoutes = {
     layout: 'focused',
     section: 'care',
     fallback: 'care',
+  },
+  medicalIntake: {
+    path: '/care/medical-record/intake',
+    title: 'تکمیل پرونده پزشکی',
+    layout: 'focused',
+    section: 'care',
+    fallback: 'medicalRecord',
+  },
+  medicalDocuments: {
+    path: '/care/medical-record/documents',
+    title: 'آزمایش‌ها و مدارک پزشکی',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'medicalRecord',
+  },
+  medicalReview: {
+    path: '/care/medical-record/review',
+    title: 'وضعیت بررسی پرونده',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'medicalRecord',
+  },
+  medicalRequest: {
+    path: '/care/medical-record/requests/:requestId',
+    title: 'درخواست تکمیل پرونده',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'medicalReview',
+  },
+  medicalHistory: {
+    path: '/care/medical-record/history',
+    title: 'سوابق پرونده پزشکی',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'medicalRecord',
   },
   nutritionPlan: {
     path: '/care/nutrition-plan',
@@ -208,6 +245,62 @@ export const patientRoutes = {
 } as const satisfies Record<string, RouteDefinition>
 
 export type PatientRouteId = keyof typeof patientRoutes
+
+export type MedicalDestination =
+  | 'medicalRecord'
+  | 'medicalIntake'
+  | 'medicalDocuments'
+  | 'medicalReview'
+  | 'medicalRequest'
+  | 'medicalHistory'
+
+export const medicalRouteIds = [
+  'medicalRecord',
+  'medicalConsent',
+  'medicalIntake',
+  'medicalDocuments',
+  'medicalReview',
+  'medicalRequest',
+  'medicalHistory',
+] as const
+
+export function isMedicalRoute(route: RouteDefinition) {
+  return medicalRouteIds.some((id) => patientRoutes[id] === route)
+}
+
+export function isMedicalDestination(
+  id: PatientRouteId,
+): id is MedicalDestination | 'medicalConsent' {
+  return medicalRouteIds.some((destination) => destination === id)
+}
+
+export function medicalPath(
+  destination: MedicalDestination | 'medicalConsent',
+  subscription?: string,
+  context?: {
+    assignment?: string
+    section?: string
+    request?: string
+    next?: MedicalDestination
+  },
+) {
+  const query = new URLSearchParams()
+  if (subscription) query.set('subscription', subscription)
+  if (context?.assignment) query.set('assignment', context.assignment)
+  if (context?.section) query.set('section', context.section)
+  if (context?.next) query.set('next', context.next)
+  if (context?.request && destination === 'medicalConsent')
+    query.set('request', context.request)
+  const path =
+    destination === 'medicalRequest'
+      ? context?.request
+        ? generatePath(patientRoutes.medicalRequest.path, {
+            requestId: context.request,
+          })
+        : patientRoutes.medicalReview.path
+      : patientRoutes[destination].path
+  return path + (query.size ? '?' + query : '')
+}
 
 export const authRoutes = {
   mobile: {

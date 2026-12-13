@@ -5,6 +5,7 @@ export type HomeAction = {
   label: string
   route: PatientRouteId
   context?: Record<string, string>
+  requestId?: string
 }
 
 export function homeReferralAction(home: HomeSnapshot): HomeAction | undefined {
@@ -87,10 +88,15 @@ export function homeActions(home: HomeSnapshot) {
     case 'incomplete-record':
       if (home.fromSubscriptions && subscription)
         primary = {
-          label: 'ادامه تکمیل پرونده',
-          route: home.medicalConsentRequired
-            ? 'medicalConsent'
-            : 'medicalRecord',
+          label: home.medicalRequestId
+            ? 'مشاهده درخواست تکمیل'
+            : 'ادامه تکمیل پرونده',
+          route: home.medicalRequestId
+            ? 'medicalRequest'
+            : home.medicalConsentRequired
+              ? 'medicalConsent'
+              : 'medicalIntake',
+          requestId: home.medicalRequestId,
           context: { subscription: subscription.id },
         }
       else if (record?.status === 'incomplete')
@@ -102,7 +108,14 @@ export function homeActions(home: HomeSnapshot) {
       break
     case 'awaiting-plan':
       if (home.fromSubscriptions) {
-        primary = { label: 'پیگیری وضعیت دوره', route: 'care' }
+        primary =
+          home.record?.status === 'submitted' && subscription
+            ? {
+                label: 'مشاهده وضعیت بررسی',
+                route: 'medicalReview',
+                context: { subscription: subscription.id },
+              }
+            : { label: 'پیگیری وضعیت دوره', route: 'care' }
         break
       }
       primary = {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 export function useStageQuery<T extends { kind: string }>(
   load: (signal: AbortSignal) => Promise<T>,
   wait = 0,
+  refreshOnConnection = true,
 ) {
   const [revision, setRevision] = useState(0)
   const [entry, setEntry] = useState<{
@@ -35,6 +36,7 @@ export function useStageQuery<T extends { kind: string }>(
   }, [load, revision, wait])
 
   useEffect(() => {
+    if (!refreshOnConnection) return
     const refresh = () => setRevision((value) => value + 1)
     window.addEventListener('online', refresh)
     window.addEventListener('offline', refresh)
@@ -44,7 +46,7 @@ export function useStageQuery<T extends { kind: string }>(
       window.removeEventListener('offline', refresh)
       window.removeEventListener('pageshow', refresh)
     }
-  }, [])
+  }, [refreshOnConnection])
 
   return { result, retry: () => setRevision((value) => value + 1) }
 }

@@ -15,7 +15,7 @@ function civilDay(timestamp: number): number {
   return part('year') * 10_000 + part('month') * 100 + part('day')
 }
 
-export function parseJalaliBirthDate(input: string, now = Date.now()) {
+export function parseJalaliDate(input: string) {
   const match = /^(\d{1,4})\s*[-/]\s*(\d{1,2})\s*[-/]\s*(\d{1,2})$/.exec(
     normalizeDigits(input).trim(),
   )
@@ -37,8 +37,6 @@ export function parseJalaliBirthDate(input: string, now = Date.now()) {
     const mid = start + Math.floor((end - start) / dayMs / 2) * dayMs
     const candidate = civilDay(mid)
     if (candidate === target) {
-      if (target > civilDay(now))
-        return { error: 'تاریخ تولد نمی‌تواند در آینده باشد.' } as const
       return {
         value: [
           y.padStart(4, '0'),
@@ -51,4 +49,11 @@ export function parseJalaliBirthDate(input: string, now = Date.now()) {
     else end = mid - dayMs
   }
   return { error: 'این تاریخ در تقویم شمسی معتبر نیست.' } as const
+}
+
+export function parseJalaliBirthDate(input: string, now = Date.now()) {
+  const parsed = parseJalaliDate(input)
+  if (parsed.value && Number(parsed.value.replaceAll('-', '')) > civilDay(now))
+    return { error: 'تاریخ تولد نمی‌تواند در آینده باشد.' } as const
+  return parsed
 }

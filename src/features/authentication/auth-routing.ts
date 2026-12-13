@@ -1,6 +1,8 @@
 import { matchPath } from 'react-router-dom'
 import {
   authRoutes,
+  isMedicalRoute,
+  medicalRouteIds,
   isOrderRecordRoute,
   matchPatientRoute,
   patientRoutes,
@@ -18,6 +20,7 @@ export function intendedPatientPath(value: unknown): string {
     /[\\#]/.test(value)
   )
     return patientRoutes.home.path
+
   const [pathname = '', query] = value.split('?')
   const route = matchPatientRoute(pathname)
   const match = matchPath({ path: route.path, caseSensitive: true }, pathname)
@@ -41,12 +44,26 @@ export function intendedPatientPath(value: unknown): string {
         : isOrderRecordRoute(route)
           ? 'order'
           : route === patientRoutes.renewal ||
-              route === patientRoutes.medicalConsent ||
-              route === patientRoutes.medicalRecord ||
               route === patientRoutes.nutritionPlan ||
               route === patientRoutes.careConversation
             ? 'subscription'
             : undefined
+  if (isMedicalRoute(route)) {
+    const values = new URLSearchParams(query)
+    const sanitized = new URLSearchParams()
+    for (const key of ['subscription', 'assignment', 'section', 'request']) {
+      const value = values.get(key)
+      if (value && safeId.test(value)) sanitized.set(key, value)
+    }
+    const next = values.get('next')
+    if (
+      next &&
+      next !== 'medicalConsent' &&
+      medicalRouteIds.some((id) => id === next)
+    )
+      sanitized.set('next', next)
+    return pathname + (sanitized.size ? '?' + sanitized : '')
+  }
   const context = allowed && new URLSearchParams(query).get(allowed)
   if (query !== undefined && !allowed) return patientRoutes.home.path
   const sanitized = new URLSearchParams()

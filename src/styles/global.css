@@ -5,6 +5,7 @@
 @import './authentication.css';
 @import '../features/home/home.css';
 @import '../features/subscriptions/subscriptions.css';
+@import '../features/medical-records/medical-records.css';
 
 @layer base {
   body {

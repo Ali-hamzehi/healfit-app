@@ -24,15 +24,8 @@ const placeholderDetails = {
   careConversation: {
     description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
   },
-  medicalRecord: {
-    description: 'فرم و ادامهٔ تکمیل پرونده پزشکی در مرحلهٔ مربوط اضافه می‌شود.',
-  },
   nutritionPlan: {
     description: 'نمایش و دریافت برنامه غذایی در مرحلهٔ مربوط اضافه می‌شود.',
-  },
-  medicalConsent: {
-    description:
-      'ثبت رضایت خدمات پزشکی همراه با پرونده در مرحلهٔ مربوط در دسترس قرار می‌گیرد.',
   },
 } satisfies Record<
   Exclude<
@@ -53,6 +46,13 @@ const placeholderDetails = {
     | 'history'
     | 'renewal'
     | 'subscriptionDetails'
+    | 'medicalRecord'
+    | 'medicalConsent'
+    | 'medicalIntake'
+    | 'medicalDocuments'
+    | 'medicalReview'
+    | 'medicalRequest'
+    | 'medicalHistory'
   >,
   { description: string; links?: PatientRouteId[] }
 >

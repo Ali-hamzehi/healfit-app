@@ -27,6 +27,7 @@ export default defineConfig({
         'stage-06-production.spec.ts',
         'stage-07-production.spec.ts',
         'stage-08-production.spec.ts',
+        'stage-09-production.spec.ts',
       ],
     },
     {
@@ -57,6 +58,11 @@ export default defineConfig({
     {
       name: 'subscriptions',
       testMatch: 'stage-08-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'medical',
+      testMatch: 'stage-09-scenarios.spec.ts',
       use: { baseURL: devURL },
     },
   ],

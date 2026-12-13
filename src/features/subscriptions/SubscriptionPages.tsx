@@ -27,8 +27,7 @@ import {
 } from './SubscriptionUI'
 
 type Props = { service: SubscriptionService; accountId: string }
-type ClinicalDestination =
-  'medicalConsent' | 'medicalRecord' | 'nutritionPlan' | 'careConversation'
+type ClinicalDestination = 'nutritionPlan' | 'careConversation'
 
 function useCareList({ service, accountId }: Props) {
   const load = useCallback(
@@ -455,20 +454,10 @@ function ClinicalRecordBoundary({
   const { result, retry } = useCareRecord(props, id)
   const period = result?.kind === 'ready' ? result.data : undefined
   const access = period?.access
-  const openForIntake =
-    period &&
-    (period.status === 'awaiting-start' || isCurrentTreatment(period.status)) &&
-    ['consent-required', 'incomplete', 'needs-completion'].includes(
-      period.record.status,
-    )
   const allowed =
-    destination === 'medicalConsent'
-      ? openForIntake && period.record.status === 'consent-required'
-      : destination === 'medicalRecord'
-        ? openForIntake || access?.readMedicalHistory
-        : destination === 'nutritionPlan'
-          ? access?.viewCurrentPlan || access?.readPlanHistory
-          : access?.sendTherapeuticMessage || access?.readConversations
+    destination === 'nutritionPlan'
+      ? access?.viewCurrentPlan || access?.readPlanHistory
+      : access?.sendTherapeuticMessage || access?.readConversations
   if (!allowed)
     return (
       <CareFeedback

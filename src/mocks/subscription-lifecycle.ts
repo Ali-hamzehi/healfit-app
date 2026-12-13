@@ -70,11 +70,10 @@ export function projectSubscription(
   const { days, autoStartDays, educationIncluded, postExpiryContent } =
     purchase.package
   const record = activity?.record ?? { status: 'unavailable' }
-  const incomplete = [
-    'consent-required',
-    'incomplete',
-    'needs-completion',
-  ].includes(record.status)
+  const incomplete =
+    ['consent-required', 'incomplete', 'needs-completion'].includes(
+      record.status,
+    ) && !(record.status === 'needs-completion' && record.completedAt)
   const confirmed = Date.parse(subscription.confirmedAt)
   const deadline = positiveDays(autoStartDays)
     ? confirmed + autoStartDays * subscriptionDay

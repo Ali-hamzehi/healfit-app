@@ -35,6 +35,7 @@ export type HomeSnapshot = Readonly<{
   accountId: string
   fromSubscriptions?: true
   medicalConsentRequired?: boolean
+  medicalRequestId?: string
   state: HomeState
   subscription?: {
     id: string
