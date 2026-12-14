@@ -142,6 +142,7 @@
   }
   .hf-account-edit input[readonly] {
     background: var(--color-neutral-surface);
+    color: var(--color-ink);
     text-align: right;
   }
   .hf-account-goals > legend {

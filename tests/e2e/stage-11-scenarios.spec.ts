@@ -184,7 +184,7 @@ test('distinguishes no snapshot and reconciles a committed clinical message afte
   await expect(bubble.getByText('ارسال‌شده')).toBeVisible()
 })
 
-test('produces the configured system reply and updates Home unread counts after authorized reading', async ({
+test('produces the configured system reply outside working hours', async ({
   page,
 }) => {
   await scenario(page, 'outside')
@@ -196,6 +196,13 @@ test('produces the configured system reply and updates Home unread counts after 
     history(page).getByText('پیام خودکار', { exact: true }),
   ).toBeVisible()
   await capture(page, '11B-automatic-reply-390x844')
+})
+
+test('updates Home unread counts after an authorized clinical read', async ({
+  page,
+}) => {
+  await scenario(page, 'outside')
+  await expect(textBox(page)).toBeVisible()
   await page.goBack()
   await expect(page.getByText(consoleTitle)).toBeVisible()
   await page.getByRole('button', { name: 'پیام ورودی از پزشک نمونه' }).click()

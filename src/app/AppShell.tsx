@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Suspense, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { LoadingIndicator } from '@/components/feedback/Feedback'
 import {
   Outlet,
   matchPath,
@@ -269,12 +270,19 @@ export function AppShell({
         aria-labelledby="patient-page-title"
       >
         <PageContainer className="hf-app-content">
+          {(welcome || route === patientRoutes.home) && (
+            <p className="hf-demo-label">
+              دموی غیر‌بالینی · فقط دادهٔ ساختگی وارد کنید
+            </p>
+          )}
           {systemNotice}
           {route.path !== patientRoutes.home.path &&
             (policy.header === 'main' || policy.header === 'brand') && (
               <PageHeader title={pageTitle ?? route.title} />
             )}
-          <Outlet />
+          <Suspense key={location.pathname} fallback={<LoadingIndicator />}>
+            <Outlet />
+          </Suspense>
         </PageContainer>
       </main>
       {isAuth && !welcome && (

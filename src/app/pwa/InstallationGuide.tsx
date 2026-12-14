@@ -3,8 +3,10 @@ import {
   installationPlatform,
   type InstallationPlatform,
 } from './installation'
+import { Ellipsis, MonitorDown, PlusSquare, Share } from 'lucide-react'
 import { Alert } from '@/components/feedback/Feedback'
 import { Button, ButtonLink } from '@/components/ui/Actions'
+import { Icon } from '@/components/ui/Icon'
 import { patientRoutes } from '../routes'
 import { SystemScreen } from './SystemScreen'
 
@@ -71,25 +73,36 @@ export function InstallationGuide({
                 : 'نصب از مرورگر'}
           </h2>
           {platform === 'ios' ? (
-            <ol>
+            <ol className="hf-install-steps">
               <li>
-                هیلفیت را در Safari باز کنید و منوی اشتراک‌گذاری را بزنید.
+                <Icon icon={Share} /> هیلفیت را در Safari باز کنید و
+                اشتراک‌گذاری را بزنید.
               </li>
               <li>
-                گزینهٔ افزودن به صفحهٔ اصلی (<bdi>Add to Home Screen</bdi>) را
-                پیدا کنید. اگر در فهرست نیست، بخش ویرایش گزینه‌ها را بررسی کنید.
+                <Icon icon={PlusSquare} /> گزینهٔ افزودن به صفحهٔ اصلی (
+                <bdi>Add to Home Screen</bdi>) را پیدا کنید. اگر در فهرست نیست،
+                بخش ویرایش گزینه‌ها را بررسی کنید.
               </li>
               <li>
-                اگر گزینهٔ بازکردن به‌صورت وب‌اپ نمایش داده شد، آن را فعال کنید و
-                افزودن را تأیید کنید.
+                <Icon icon={MonitorDown} /> افزودن را تأیید کنید. اگر گزینهٔ
+                بازکردن به‌صورت وب‌اپ نمایش داده شد، آن را فعال کنید.
               </li>
             </ol>
           ) : (
-            <p>
-              اگر دکمهٔ نصب در این صفحه فعال نیست، در نوار نشانی یا منوی مرورگر
-              دنبال «نصب برنامه» یا «افزودن به صفحهٔ اصلی» بگردید. این گزینه به
-              مرورگر و دستگاه بستگی دارد.
-            </p>
+            <ol className="hf-install-steps">
+              <li>
+                <Icon icon={Ellipsis} /> منوی مرورگر یا گزینهٔ نصب کنار نوار
+                نشانی را باز کنید.
+              </li>
+              <li>
+                <Icon icon={MonitorDown} /> «نصب برنامه» یا «افزودن به صفحهٔ
+                اصلی» را انتخاب کنید.
+              </li>
+              <li>
+                <Icon icon={PlusSquare} /> افزودن را تأیید کنید. نمایش این گزینه
+                به مرورگر و دستگاه بستگی دارد.
+              </li>
+            </ol>
           )}
           {status === 'prompting' && (
             <Alert announce="polite">پنجرهٔ نصب مرورگر باز است.</Alert>

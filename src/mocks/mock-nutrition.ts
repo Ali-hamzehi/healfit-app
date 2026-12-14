@@ -257,7 +257,7 @@ export function createMockNutrition({
         blob,
         filename: 'healfit-sample.' + ext,
         offline: false,
-        syncedAt: new Date(referenceClock()).toISOString(),
+        syncedAt: new Date(now()).toISOString(),
       }
       const view = resolve(scope)
       if (

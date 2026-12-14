@@ -72,7 +72,7 @@ const cases = [
     id: 'unpaid',
     shot: '04-unpaid-390x844',
     heading: 'سفارش منتظر پرداخت است',
-    primary: 'پرداخت',
+    primary: 'مشاهدهٔ سفارش',
     to: '/account/orders/payment?order=HF-140509-0231',
     target: 'جزئیات سفارش و پرداخت',
     secondary: ['لغو', '/account/orders/cancel?order=HF-140509-0231'],
@@ -188,7 +188,7 @@ for (const state of cases) {
     if (state.id === 'payment-review') {
       await expect(page.getByText('HF-140509-0231')).toBeVisible()
       await expect(
-        page.getByRole('link', { name: 'پرداخت', exact: true }),
+        page.getByRole('link', { name: 'مشاهدهٔ سفارش', exact: true }),
       ).toHaveCount(0)
     }
     if (state.id === 'awaiting-plan') {
@@ -511,9 +511,9 @@ test('keeps cancellation at a safe destination and hides it when denied', async 
     ),
   ).toBeVisible()
   await page.goBack()
-  await expect(primary(page)).toHaveText('پرداخت')
+  await expect(primary(page)).toHaveText('مشاهدهٔ سفارش')
   await preview(page, 'unpaid', 'denied-cancellation')
-  await expect(primary(page)).toHaveText('پرداخت')
+  await expect(primary(page)).toHaveText('مشاهدهٔ سفارش')
   await expect(
     page.getByRole('link', { name: 'لغو', exact: true }),
   ).toHaveCount(0)

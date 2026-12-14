@@ -286,7 +286,10 @@ export default function NotificationCenter({
                       <strong>{item.title}</strong>
                       <span>{item.description}</span>
                       <small>
-                        <time dateTime={item.createdAt}>
+                        <time
+                          dateTime={item.createdAt}
+                          title={messageDateTime(item.createdAt)}
+                        >
                           {notificationTime(item.createdAt, now)}
                         </time>
                         {!item.readAt && (

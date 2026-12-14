@@ -162,7 +162,7 @@ export function createMockSubscriptions({
       const current = data.current
       const period =
         current ?? (data.periods.length === 1 ? data.periods[0] : undefined)
-      const verifiedAt = new Date().toISOString()
+      const verifiedAt = new Date(now()).toISOString()
       snapshots.store({
         owner,
         id: owner,

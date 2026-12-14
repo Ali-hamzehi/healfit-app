@@ -71,7 +71,7 @@ export function homeActions(home: HomeSnapshot) {
     case 'unpaid':
       if (order?.status === 'unpaid') {
         const context = { order: order.id }
-        primary = { label: 'پرداخت', route: 'payment', context }
+        primary = { label: 'مشاهدهٔ سفارش', route: 'payment', context }
         if (order.canCancel)
           secondary = { label: 'لغو', route: 'cancelOrder', context }
       }

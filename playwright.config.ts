@@ -90,6 +90,11 @@ export default defineConfig({
       testMatch: 'stage-13-scenarios.spec.ts',
       use: { baseURL: devURL },
     },
+    {
+      name: 'patient-journey',
+      testMatch: 'stage-14-journey.spec.ts',
+      use: { baseURL: devURL },
+    },
   ],
   webServer: [
     {
@@ -100,6 +105,7 @@ export default defineConfig({
     {
       command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${devPort} --strictPort`,
       url: devURL,
+      env: { VITE_HEALFIT_TEST_JOURNEY: '1' },
       reuseExistingServer,
     },
   ],

@@ -34,7 +34,7 @@ export function useMessagingSession({
   authentication,
   subscriptions,
   orders,
-  careClock,
+  careNow,
   scenario,
   publish,
   connectivity,
@@ -46,7 +46,7 @@ export function useMessagingSession({
   authentication: AuthenticationService
   subscriptions: SubscriptionService
   orders: OrderService
-  careClock: number
+  careNow: () => number
   scenario?: MessagingScenario
   publish?: PublishMessageEvent
   connectivity: Connectivity
@@ -66,7 +66,7 @@ export function useMessagingSession({
       )
     }
     const authorized = () => liveSession() && currentAccount() === owner
-    const now = () => scenario?.now() ?? careClock
+    const now = () => scenario?.now() ?? careNow()
     const online = () => connectivity.online() && (scenario?.isOnline() ?? true)
     const events = createMockMessageEvents()
     const common = {
@@ -131,7 +131,7 @@ export function useMessagingSession({
     }
   }, [
     authentication,
-    careClock,
+    careNow,
     connectivity,
     currentAccount,
     orders,

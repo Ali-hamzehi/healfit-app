@@ -50,6 +50,7 @@ const previousHomePeriod: PurchasedSubscription = {
     ...homePeriod.purchase,
     package: {
       ...homePeriod.purchase.package,
+      id: 'demo-package-home-previous',
       name: 'دوره تغذیه ۶۰ روزه',
       days: 60,
     },

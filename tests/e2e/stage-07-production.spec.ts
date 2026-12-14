@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { patientReference } from '../../src/utils/localization'
 import { openReturningSession, requestCode, verifyCode } from './auth-helpers'
 import {
   nav,
@@ -70,7 +71,10 @@ test('neutral review requires explicit confirmation and locks the base price wit
   await stage07Capture(page, '06-order-details-full-390', true)
   await page.getByRole('link', { name: 'سوابق سفارش‌ها' }).click()
   await expect(page.getByRole('link', { name: 'جزئیات سفارش' })).toHaveCount(1)
-  await expect(page.getByText(id, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(patientReference(id), { exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText(id, { exact: true })).toHaveCount(0)
   await expect(
     nav(page).getByRole('link', { name: 'حساب من' }),
   ).toHaveAttribute('aria-current', 'page')
@@ -115,7 +119,9 @@ test('owned order survives reload but cannot be opened after switching accounts'
   const id = await confirmOrder(page)
   const details = history + '/details?order=' + id
   await page.goto(details)
-  await expect(page.getByText(id, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(patientReference(id), { exact: true }),
+  ).toBeVisible()
   await page.goto('/account')
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
   await page.getByRole('button', { name: 'تأیید خروج' }).click()
@@ -128,7 +134,9 @@ test('owned order survives reload but cannot be opened after switching accounts'
   await expect(
     page.getByRole('heading', { name: 'این سفارش در دسترس نیست' }),
   ).toBeVisible()
-  await expect(page.getByText(id, { exact: true })).toHaveCount(0)
+  await expect(
+    page.getByText(patientReference(id), { exact: true }),
+  ).toHaveCount(0)
   await page.goto(history)
   await expect(page.getByText('هنوز سفارشی ثبت نکرده‌اید')).toBeVisible()
 })

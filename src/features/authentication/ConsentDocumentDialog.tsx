@@ -1,4 +1,5 @@
 import { Dialog } from '@/components/ui/Overlays'
+import { consentVersionLabel } from '@/utils/localization'
 
 export type DisplayConsentDocument = {
   title: string
@@ -24,9 +25,7 @@ export function ConsentDocumentDialog({
     >
       {document && (
         <div>
-          <p>
-            نسخهٔ سند <bdi dir="ltr">{document.version}</bdi>
-          </p>
+          <p>{consentVersionLabel(document.version)}</p>
           <p>{document.text}</p>
         </div>
       )}

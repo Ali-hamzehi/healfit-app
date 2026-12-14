@@ -27,6 +27,7 @@ import type {
   TreatmentWindow,
 } from '@/services/subscriptions'
 import { formatJalaliDate, persianNumber } from '@/utils/localization'
+import './subscriptions.css'
 
 export function CareDate({ value }: { value?: string }) {
   return value && Number.isFinite(Date.parse(value)) ? (

@@ -47,6 +47,7 @@ import {
   type SupportTicketView,
 } from '@/services/support-tickets'
 import { messageDate, messageDateTime } from '@/utils/messaging-time'
+import { patientReference } from '@/utils/localization'
 import {
   Composer,
   MessageFeedback,
@@ -359,7 +360,7 @@ function TicketCreateForm({
       {editor.category === 'refund' && (
         <Alert tone="info">درخواست بازپرداخت برای بررسی ثبت می‌شود.</Alert>
       )}
-      {hasOrder && (
+      {hasOrder && order && (
         <Checkbox
           checked={includeOrder}
           disabled={locked || action.busy}
@@ -368,7 +369,8 @@ function TicketCreateForm({
           }
           label={
             <>
-              ارجاع به سفارش <bdi>{order}</bdi> (اختیاری)
+              ارجاع به سفارش <bdi dir="ltr">{patientReference(order)}</bdi>{' '}
+              (اختیاری)
             </>
           }
         />

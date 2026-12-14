@@ -102,6 +102,19 @@
     flex-shrink: 0;
   }
 
+  .hf-system-details .hf-install-steps {
+    display: grid;
+    gap: var(--space-2);
+    list-style: persian;
+    padding-inline-start: var(--space-5);
+  }
+
+  .hf-install-steps svg {
+    display: inline-block;
+    vertical-align: middle;
+    color: var(--color-burgundy);
+  }
+
   .hf-app-shell[data-short-thread] .hf-system-notice {
     display: none;
   }

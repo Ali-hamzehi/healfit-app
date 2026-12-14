@@ -19,7 +19,7 @@ import { AuthError } from '@/features/authentication/AuthFeedback'
 import type { Account, AuthenticationService } from '@/services/authentication'
 import type { MedicalRecordsService } from '@/services/medical-records'
 import { messageDate } from '@/utils/messaging-time'
-import { toPersianDigits } from '@/utils/localization'
+import { consentVersionLabel } from '@/utils/localization'
 import { AccountSupportLink } from './AccountPages'
 
 function DocumentRow({
@@ -31,7 +31,6 @@ function DocumentRow({
   acceptedAt?: string
   onOpen: (document: DisplayConsentDocument) => void
 }) {
-  const version = /v(\d+)$/.exec(document.version)?.[1] ?? document.version
   return (
     <Button
       className="hf-account-row hf-consent-document"
@@ -42,7 +41,7 @@ function DocumentRow({
       <span>
         {document.title}
         <small>
-          نسخه <bdi dir="ltr">{toPersianDigits(version)}</bdi> ·{' '}
+          {consentVersionLabel(document.version)} ·{' '}
           {acceptedAt
             ? 'پذیرفته شده در ' + messageDate(acceptedAt)
             : 'پذیرفته نشده'}
@@ -140,8 +139,7 @@ export function PrivacyPage({
             variant="ghost"
             onClick={() => setDocument(marketingDocument)}
           >
-            مشاهده متن نمونه ·{' '}
-            <bdi dir="ltr">{toPersianDigits(marketingDocument.version)}</bdi>
+            مشاهده متن نمونه · {consentVersionLabel(marketingDocument.version)}
           </Button>
         )}
         {eligible && (

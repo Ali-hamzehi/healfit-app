@@ -398,6 +398,12 @@
   display: block;
 }
 
+@media (max-width: 345px) {
+  .hf-nut-request-detail dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .hf-nut-request-detail [data-explanation] dd {
   white-space: pre-wrap;
 }

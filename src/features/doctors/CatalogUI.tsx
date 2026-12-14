@@ -253,3 +253,4 @@ export function PackagePreviewCard({ entry }: { entry: PublicOffer }) {
     </Card>
   )
 }
+import './doctors.css'

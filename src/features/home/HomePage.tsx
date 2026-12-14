@@ -3,7 +3,7 @@ import { orderPath, usePatientLinkState } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
 import { ButtonLink } from '@/components/ui/Actions'
 import { Card, SectionHeader } from '@/components/ui/Surfaces'
-import { OrderStatusBadge } from '@/features/orders/OrderUI'
+import { OrderStatusBadge } from '@/features/orders/OrderStatusBadge'
 import { formatToman } from '@/utils/localization'
 import type { NavigationState } from '@/app/navigation-state'
 import type { Account } from '@/services/authentication'
@@ -77,7 +77,7 @@ export function HomePage({
         <HomeTechnicalState kind={result?.kind ?? 'loading'} onRetry={retry} />
       )}
       {orderActivity && (
-        <Card className="hf-orders">
+        <Card className="hf-home-order">
           <SectionHeader
             title="آخرین سفارش"
             action={<OrderStatusBadge entry={orderActivity} />}

@@ -15,7 +15,6 @@ import {
 } from '@/mocks/mock-notifications'
 import { createMockMessageEvents } from '@/mocks/message-channel'
 import { seedNotifications } from '@/mocks/notification-fixtures'
-import { homeSubscriptionClock } from '@/mocks/subscription-fixtures'
 
 export type NotificationScenario = {
   seed?: readonly NotificationSeed[]
@@ -32,6 +31,7 @@ export function useNotificationSession({
   scenario,
   events,
   connectivity,
+  careNow,
 }: {
   owner?: string
   session?: string
@@ -39,6 +39,7 @@ export function useNotificationSession({
   scenario?: NotificationScenario
   events: ReturnType<typeof createMockMessageEvents>
   connectivity: Connectivity
+  careNow: () => number
 }) {
   const instance = useMemo(() => {
     const authorized = () => {
@@ -52,19 +53,19 @@ export function useNotificationSession({
       )
     }
     const online = () => connectivity.online() && (scenario?.online?.() ?? true)
-    const now = scenario?.now ?? homeSubscriptionClock
+    const now = () => scenario?.now ?? careNow()
     const store = createMockNotifications({
       owner,
       authorized,
       online,
-      now: () => now,
+      now,
       delay: 145,
       seed: scenario?.seed ?? (owner ? seedNotifications(owner) : []),
       fault: scenario?.fault,
       beforeCommit: scenario?.beforeCommit,
     })
     return { ...store, authorized, online, now }
-  }, [authentication, connectivity, owner, scenario, session])
+  }, [authentication, careNow, connectivity, owner, scenario, session])
 
   const [status, setStatus] = useState<{
     instance: typeof instance

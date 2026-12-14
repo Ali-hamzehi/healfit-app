@@ -1,6 +1,7 @@
 import { Button, ButtonLink } from '@/components/ui/Actions'
 import { Card } from '@/components/ui/Surfaces'
 import type { ConfigurationFixture } from '@/mocks/mock-remote-configuration'
+import { applicationVersion } from '@/services/remote-configuration'
 import { patientRoutes } from '../routes'
 import type { InstallationPreview } from '../pwa/InstallationGuide'
 import { browserNotificationCapability } from '../pwa/installation'
@@ -19,7 +20,10 @@ export type PwaScenario = {
   reconnecting?: boolean
 }
 
-const mandatory = { minimumVersion: '0.14.0', latestVersion: '0.14.0' }
+const nextVersion = applicationVersion.replace(/\d+$/, (patch) =>
+  String(Number(patch) + 1),
+)
+const mandatory = { minimumVersion: nextVersion, latestVersion: nextVersion }
 const maintenance = {
   message: 'بخشی از خدمات برای نگهداری موقتاً متوقف شده است.',
 }

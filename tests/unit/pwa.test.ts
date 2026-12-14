@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { configurationGate, createConnectivity } from '@/services/connectivity'
 import {
+  applicationVersion,
   compareVersions,
   type RemoteConfiguration,
   type RemoteConfigurationService,
@@ -28,6 +29,9 @@ describe('remote policy and connectivity', () => {
 
   it('prioritizes incompatibility over maintenance and keeps a known block during stale configuration', async () => {
     let unavailable = false
+    const nextVersion = applicationVersion.replace(/\d+$/, (patch) =>
+      String(Number(patch) + 1),
+    )
     const connectivity = createConnectivity({
       read: async () =>
         unavailable
@@ -36,8 +40,8 @@ describe('remote policy and connectivity', () => {
               kind: 'ready',
               data: {
                 ...normal,
-                minimumVersion: '0.14.0',
-                latestVersion: '0.14.0',
+                minimumVersion: nextVersion,
+                latestVersion: nextVersion,
                 maintenance: { message: 'متن اعلام‌شده' },
               },
             },

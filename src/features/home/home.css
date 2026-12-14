@@ -1,4 +1,11 @@
 @layer components {
+  .hf-home-order {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+
   .hf-app-main:has(.hf-home) {
     padding-block-start: var(--space-2);
   }

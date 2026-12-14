@@ -217,3 +217,4 @@ function MedicalWorkspace({
     </div>
   )
 }
+import './medical-records.css'

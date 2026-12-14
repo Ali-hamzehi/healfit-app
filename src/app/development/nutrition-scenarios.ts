@@ -99,7 +99,10 @@ export function nutritionScenario(
     scenario === 'auto-started' ? '2026-12-29T07:59:00Z' : issued,
     'initial',
     {
-      validUntil: '2026-12-18T19:00:00Z',
+      validUntil:
+        scenario === 'auto-started'
+          ? '2027-01-05T19:00:00Z'
+          : '2026-12-18T19:00:00Z',
     },
   )
   const current = sampleVersion(

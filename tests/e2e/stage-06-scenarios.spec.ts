@@ -54,6 +54,10 @@ test('two recommendations remain ordered and link to fresh offers; status and Ho
 }) => {
   await registerFreeAccount(page)
   await preview(page, 'sent-two')
+  await expect(page).toHaveURL(
+    /\/doctors\/referral\/recommendations\?referral=/,
+  )
+  const recommendations = page.url()
   const offers = page.locator('.hf-recommendation-card')
   await expect(offers).toHaveCount(2)
   await expect(offers.nth(0)).toContainText('۱٬۲۵۰٬۰۰۰ تومان')
@@ -71,9 +75,15 @@ test('two recommendations remain ordered and link to fresh offers; status and Ho
     .getByRole('link', { name: 'جزئیات دوره تغذیه ۳۰ روزه' })
     .click()
   await expect(page).toHaveURL(new RegExp(packageOne + '$'))
+  await expect(
+    page.getByRole('link', { name: 'ادامهٔ ثبت سفارش' }),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'بازگشت' }).click()
+  await expect(page).toHaveURL(recommendations)
+  await expect(offers.first()).toBeVisible()
   await expect(offers).toHaveCount(2)
   await page.getByRole('button', { name: 'بازگشت' }).click()
+  await expect(page).toHaveURL(/\/doctors\/referral\/status\?referral=/)
   await expect(
     page.getByText('پیشنهاد ارسال شد', { exact: true }),
   ).toBeVisible()

@@ -52,24 +52,9 @@ import {
   MobilePage,
   VerificationPage,
 } from '@/features/authentication/OtpPages'
-import { ProfilePage } from '@/features/authentication/ProfilePage'
-import { ConsentPage } from '@/features/authentication/ConsentPage'
 import { ButtonLink } from '@/components/ui/Actions'
-import { DirectoryPage } from '@/features/doctors/DirectoryPage'
-import { DoctorProfilePage } from '@/features/doctors/DoctorProfilePage'
-import { PackageDetailsPage } from '@/features/doctors/PackageDetailsPage'
-import { ReferralFormPage } from '@/features/doctors/ReferralFormPage'
-import {
-  RecommendationsPage,
-  ReferralStatusPage,
-} from '@/features/doctors/ReferralResultsPage'
 import { withReferralHome } from '@/features/home/referral-home'
 import { withOrderHome } from '@/features/home/order-home'
-import { CheckoutPage } from '@/features/orders/CheckoutPage'
-import {
-  OrderDetailsPage,
-  OrderHistoryPage,
-} from '@/features/orders/OrderPages'
 import { createMockCatalog } from '@/mocks/mock-catalog'
 import { createMockReferral } from '@/mocks/mock-referral'
 import { mockTabStorage } from '@/mocks/mock-request'
@@ -84,8 +69,6 @@ import type { CatalogService, CatalogViewer } from '@/services/catalog'
 import type { ReferralService } from '@/services/referral'
 import type { DoctorPreview } from './development/DoctorScenariosPage'
 import type { DevOrderCase } from './development/mock-payment-outcomes'
-import '@/features/doctors/doctors.css'
-import '@/features/orders/orders.css'
 import {
   createMockSubscriptions,
   periodPlacement,
@@ -96,12 +79,6 @@ import {
   subscriptionsFor,
 } from '@/mocks/subscription-fixtures'
 import { withSubscriptionHome } from '@/features/home/subscription-home'
-import {
-  MyCarePage,
-  RenewalPage,
-  SubscriptionDetailsPage,
-  SubscriptionHistoryPage,
-} from '@/features/subscriptions/SubscriptionPages'
 import { isCurrentTreatment } from '@/services/subscriptions'
 import type { SubscriptionScenario } from './development/subscription-scenarios'
 import type { MedicalScenario } from './development/MedicalScenariosPage'
@@ -137,6 +114,82 @@ import { SystemNotices } from './pwa/SystemNotice'
 import { SystemScreen } from './pwa/SystemScreen'
 import { useServiceWorker } from './pwa/use-service-worker'
 import type { PwaScenario } from './development/PwaScenariosPage'
+
+const ProfilePage = lazy(() =>
+  import('@/features/authentication/ProfilePage').then(({ ProfilePage }) => ({
+    default: ProfilePage,
+  })),
+)
+const ConsentPage = lazy(() =>
+  import('@/features/authentication/ConsentPage').then(({ ConsentPage }) => ({
+    default: ConsentPage,
+  })),
+)
+const DirectoryPage = lazy(() =>
+  import('@/features/doctors/DirectoryPage').then(({ DirectoryPage }) => ({
+    default: DirectoryPage,
+  })),
+)
+const DoctorProfilePage = lazy(() =>
+  import('@/features/doctors/DoctorProfilePage').then(
+    ({ DoctorProfilePage }) => ({ default: DoctorProfilePage }),
+  ),
+)
+const PackageDetailsPage = lazy(() =>
+  import('@/features/doctors/PackageDetailsPage').then(
+    ({ PackageDetailsPage }) => ({ default: PackageDetailsPage }),
+  ),
+)
+const ReferralFormPage = lazy(() =>
+  import('@/features/doctors/ReferralFormPage').then(
+    ({ ReferralFormPage }) => ({ default: ReferralFormPage }),
+  ),
+)
+const RecommendationsPage = lazy(() =>
+  import('@/features/doctors/ReferralResultsPage').then(
+    ({ RecommendationsPage }) => ({ default: RecommendationsPage }),
+  ),
+)
+const ReferralStatusPage = lazy(() =>
+  import('@/features/doctors/ReferralResultsPage').then(
+    ({ ReferralStatusPage }) => ({ default: ReferralStatusPage }),
+  ),
+)
+const CheckoutPage = lazy(() =>
+  import('@/features/orders/CheckoutPage').then(({ CheckoutPage }) => ({
+    default: CheckoutPage,
+  })),
+)
+const OrderHistoryPage = lazy(() =>
+  import('@/features/orders/OrderPages').then(({ OrderHistoryPage }) => ({
+    default: OrderHistoryPage,
+  })),
+)
+const OrderDetailsPage = lazy(() =>
+  import('@/features/orders/OrderPages').then(({ OrderDetailsPage }) => ({
+    default: OrderDetailsPage,
+  })),
+)
+const MyCarePage = lazy(() =>
+  import('@/features/subscriptions/SubscriptionPages').then(
+    ({ MyCarePage }) => ({ default: MyCarePage }),
+  ),
+)
+const RenewalPage = lazy(() =>
+  import('@/features/subscriptions/SubscriptionPages').then(
+    ({ RenewalPage }) => ({ default: RenewalPage }),
+  ),
+)
+const SubscriptionDetailsPage = lazy(() =>
+  import('@/features/subscriptions/SubscriptionPages').then(
+    ({ SubscriptionDetailsPage }) => ({ default: SubscriptionDetailsPage }),
+  ),
+)
+const SubscriptionHistoryPage = lazy(() =>
+  import('@/features/subscriptions/SubscriptionPages').then(
+    ({ SubscriptionHistoryPage }) => ({ default: SubscriptionHistoryPage }),
+  ),
+)
 
 const PwaScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/PwaScenariosPage'))
@@ -468,6 +521,24 @@ export function AppRoutes({
     [carePreview, defaultMedicalMemory, medicalPreview],
   )
   const careClock = carePreview?.now ?? homeSubscriptionClock
+  const [journeyClock] = useState(() => {
+    if (
+      !import.meta.env.DEV ||
+      import.meta.env.VITE_HEALFIT_TEST_JOURNEY !== '1'
+    )
+      return
+    let time: number | undefined
+    return {
+      read: () => time,
+      advance: (at: number) => {
+        time = at
+      },
+    }
+  })
+  const careNow = useCallback(
+    () => journeyClock?.read() ?? careClock,
+    [careClock, journeyClock],
+  )
   const seedSubscriptions = useCallback(
     (owner: string) =>
       carePreview && owner === accountId
@@ -480,7 +551,7 @@ export function AppRoutes({
       createMockSubscriptions({
         store: orderStore,
         currentAccount,
-        now: () => messagingPreview?.now() ?? careClock,
+        now: () => messagingPreview?.now() ?? careNow(),
         nearExpiryDays: fixtureNearExpiryDays,
         delay: 120,
         online: connectivity.online,
@@ -491,7 +562,7 @@ export function AppRoutes({
         nutritionActivity: nutritionMemory.activity,
       }),
     [
-      careClock,
+      careNow,
       connectivity,
       carePreview,
       currentAccount,
@@ -513,7 +584,7 @@ export function AppRoutes({
         subscriptions,
         currentAccount,
         memory: nutritionMemory,
-        now: () => careClock,
+        now: careNow,
         online: () => !nutritionPreview?.offline && connectivity.online(),
         legacyRecord: ({ owner, subscriptionId }) =>
           seedSubscriptions(owner).find(({ id }) => id === subscriptionId),
@@ -525,7 +596,7 @@ export function AppRoutes({
         fault: nutritionPreview?.fault,
       }),
     [
-      careClock,
+      careNow,
       connectivity,
       currentAccount,
       nutritionMemory,
@@ -551,7 +622,7 @@ export function AppRoutes({
       memory: medicalMemory,
       currentAccount,
       subscriptions,
-      now: () => careClock,
+      now: careNow,
       consentVersion: medicalVersion,
       delay: medicalPreview ? 200 : 120,
       uploadDelay: medicalPreview ? 1400 : 360,
@@ -571,7 +642,7 @@ export function AppRoutes({
         : undefined,
     })
   }, [
-    careClock,
+    careNow,
     connectivity,
     currentAccount,
     medicalMemory,
@@ -624,7 +695,7 @@ export function AppRoutes({
       currentAccount,
       store: orderStore,
       policy: orderPolicy,
-      now: () => careClock,
+      now: careNow,
       delay: 120,
       online: connectivity.online,
       creationProblem: import.meta.env.DEV
@@ -642,7 +713,7 @@ export function AppRoutes({
         : undefined,
     })
   }, [
-    careClock,
+    careNow,
     catalog,
     connectivity,
     currentAccount,
@@ -674,7 +745,7 @@ export function AppRoutes({
     authentication: service,
     subscriptions,
     orders,
-    careClock,
+    careNow,
     connectivity,
     scenario: messagingPreview,
     publish: events.publish,
@@ -689,7 +760,50 @@ export function AppRoutes({
         ? noticeScenario?.scenario
         : undefined,
     events,
+    careNow,
   })
+  const staffReply = messaging.clinical.staffReply
+  useEffect(() => {
+    if (!import.meta.env.DEV || !journeyClock) return
+    let active = true
+    let disconnect: (() => void) | undefined
+    void import('./development/patient-journey').then(
+      ({ connectPatientJourney }) => {
+        if (!active) return
+        disconnect = connectPatientJourney({
+          currentAccount,
+          now: careNow,
+          advance: journeyClock.advance,
+          open: (path) => {
+            void navigate(path)
+          },
+          orders: orderStore,
+          policy: orderPolicy,
+          subscriptions,
+          medical: medicalMemory,
+          nutrition: nutritionMemory,
+          publish: events.publish,
+          reply: staffReply,
+        })
+      },
+    )
+    return () => {
+      active = false
+      disconnect?.()
+    }
+  }, [
+    careNow,
+    currentAccount,
+    events,
+    journeyClock,
+    medicalMemory,
+    navigate,
+    nutritionMemory,
+    orderPolicy,
+    orderStore,
+    staffReply,
+    subscriptions,
+  ])
   const preview =
     import.meta.env.DEV && session && homeScenario?.session === session
       ? homeScenario
@@ -1178,7 +1292,7 @@ export function AppRoutes({
                         failure={notifications.failure}
                         loading={notifications.loading}
                         online={notifications.connected}
-                        now={notifications.now}
+                        now={notifications.now()}
                         refresh={notifications.refresh}
                         resolve={async (id, signal) => {
                           const destination = notifications.service.destination(

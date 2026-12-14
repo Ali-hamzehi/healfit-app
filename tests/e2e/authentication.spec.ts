@@ -133,7 +133,7 @@ test('registers a new user through all four screens, documents and mandatory-onl
     exact: true,
   })
   await document.click()
-  await expect(page.getByRole('dialog')).toContainText('demo-terms-v2')
+  await expect(page.getByRole('dialog')).toContainText('نسخهٔ ۲')
   await page.keyboard.press('Escape')
   await expect(document).toBeFocused()
   await expect(terms).not.toBeChecked()
@@ -311,13 +311,19 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
   test('fits all auth forms at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/auth')
+    await expect(page.getByLabel('شماره موبایل', { exact: true })).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
     await expectNoOverflow(page)
     if (width === 1280) await snapshot(page, '08-desktop-1280x844')
     await requestCode(page, '09120000000')
+    await expect(otp(page)).toBeVisible()
     await expectNoOverflow(page)
     if (width === 320) await snapshot(page, '07-narrow-320x844')
     await verifyCode(page)
     await expect(page).toHaveURL(/\/onboarding\/profile$/)
+    await expect(
+      page.getByRole('textbox', { name: 'نام', exact: true }),
+    ).toBeVisible()
     await expectNoOverflow(page)
     if (width === 320) {
       await page.setViewportSize({ width, height: 410 })
@@ -328,6 +334,9 @@ for (const width of [320, 360, 390, 430, 768, 1280]) {
       await page.setViewportSize({ width, height: 844 })
     }
     await completeProfile(page)
+    await expect(
+      page.getByRole('checkbox', { name: /قوانین استفاده/ }),
+    ).toBeVisible()
     await expectNoOverflow(page)
     await expect(
       page.getByRole('button', { name: 'تکمیل ثبت‌نام' }),

@@ -263,4 +263,5 @@ test('production excludes scenarios and app-only controls', async ({
   expect(assets).not.toContain('__pwa-scenarios')
   expect(assets).not.toContain('نمای آزمایشی قابلیت نصب مرورگر')
   expect(assets).not.toContain('رفع محدودیت و ورود دوباره')
+  expect(assets).not.toContain('healfit:stage14-journey')
 })

@@ -157,7 +157,7 @@ test('opens versioned consent text and withdraws marketing with confirmation, ke
   await scenario(page, 'marketing')
   await page.getByRole('button', { name: /^قوانین استفاده/ }).click()
   await expect(page.getByRole('dialog')).toContainText('متن نمونهٔ نمایشی')
-  await expect(page.getByRole('dialog')).toContainText('demo-terms-v2')
+  await expect(page.getByRole('dialog')).toContainText('نسخهٔ ۲')
   await page.keyboard.press('Escape')
   await page
     .getByRole('button', { name: 'لغو رضایت بازاریابی', exact: true })

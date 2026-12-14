@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { patientReference } from '../../src/utils/localization'
 import { registerFreeAccount } from './stage-06-helpers'
 import {
   beginConfirmation,
@@ -61,7 +62,9 @@ test('pending and confirmed outcomes appear in details and Home without represen
   await page.goto('/')
   await expect(page.getByText('پرداخت تأیید شد', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'مشاهدهٔ سفارش' }).click()
-  await expect(page.getByText(id, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(patientReference(id), { exact: true }),
+  ).toBeVisible()
 })
 
 test('unsuccessful and authoritative expired outcomes are displayed separately', async ({

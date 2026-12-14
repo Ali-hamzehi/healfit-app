@@ -15,7 +15,11 @@ import { ProgressBar } from '@/components/ui/Progress'
 import { HeroCard } from '@/components/ui/Surfaces'
 import type { Profile } from '@/services/authentication'
 import type { HomeSnapshot } from '@/services/home'
-import { formatToman, toPersianDigits } from '@/utils/localization'
+import {
+  formatToman,
+  patientReference,
+  toPersianDigits,
+} from '@/utils/localization'
 import { goalNames } from '@/utils/profile-goals'
 import { CommunicationStrip, NutritionPlanPreview } from './ActiveHomeContent'
 import { HomeActionLink } from './HomeActionLink'
@@ -206,11 +210,17 @@ function HomeStateActionCard({
                   </dd>
                 </dl>
               )}
-            <StateReference label="شمارهٔ سفارش" value={order.id} />
+            <StateReference
+              label="شمارهٔ سفارش"
+              value={patientReference(order.id)}
+            />
           </div>
         )}
         {variant === 'payment-review' && order && (
-          <StateReference label="شمارهٔ سفارش" value={order.id} />
+          <StateReference
+            label="شمارهٔ سفارش"
+            value={patientReference(order.id)}
+          />
         )}
         {showIntake && (
           <ProgressBar

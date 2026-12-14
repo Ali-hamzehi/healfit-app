@@ -325,3 +325,4 @@ export function ReferralFormPage({
     </div>
   )
 }
+import './doctors.css'

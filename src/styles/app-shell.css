@@ -253,3 +253,9 @@
     gap: var(--space-1) var(--space-4);
   }
 }
+.hf-demo-label {
+  color: var(--color-burgundy);
+  font-size: var(--text-meta);
+  margin-block: 0 0.5rem;
+  text-align: center;
+}

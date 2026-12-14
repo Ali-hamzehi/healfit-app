@@ -172,6 +172,10 @@ test('shows actual announcement text, dismisses it and blocks the disabled refer
     'راهنمای نصب هیلفیت از بخش حساب من قابل مشاهده است.',
   )
   await expect(notice).toBeVisible()
+  await expect(page.getByRole('heading', { name: /سلام/ })).toBeVisible()
+  await expect(
+    page.getByText('دکتر نیلوفر', { exact: false }).first(),
+  ).toBeVisible()
   await capture(page, 'global-announcement-390x844')
   await page.getByRole('button', { name: 'بستن اطلاعیه' }).click()
   await expect(notice).toHaveCount(0)

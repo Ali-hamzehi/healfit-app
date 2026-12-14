@@ -18,6 +18,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Card, HeroCard, SectionHeader } from '@/components/ui/Surfaces'
 import { BalanceText, CareDate } from '@/features/subscriptions/SubscriptionUI'
 import { useDraftLeaveWarning } from '@/features/medical-records/use-medical-draft'
+import { patientReference } from '@/utils/localization'
 import {
   revisionReasons,
   type NutritionError,
@@ -348,7 +349,7 @@ export function RevisionStatus({
           <div>
             <dt>شناسهٔ درخواست</dt>
             <dd>
-              <bdi>{request.id}</bdi>
+              <bdi dir="ltr">{patientReference(request.id)}</bdi>
             </dd>
           </div>
           <div>

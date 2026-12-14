@@ -9,7 +9,6 @@ import {
 } from '@/components/feedback/Feedback'
 import { Button, ButtonLink } from '@/components/ui/Actions'
 import { Icon } from '@/components/ui/Icon'
-import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Card, HeroCard, SectionHeader } from '@/components/ui/Surfaces'
 import {
   entitlementItems,
@@ -21,9 +20,11 @@ import { patientOrderStatus } from '@/services/orders'
 import {
   formatJalaliDate,
   formatToman,
+  patientReference,
   toPersianDigits,
 } from '@/utils/localization'
 import { orderStatus, paymentText } from './order-copy'
+import { OrderStatusBadge } from './OrderStatusBadge'
 
 export function OrderState({
   kind,
@@ -132,11 +133,6 @@ export function PurchaseSummary({
   )
 }
 
-export function OrderStatusBadge({ entry }: { entry: OrderView }) {
-  const { tone, label } = orderStatus(entry)
-  return <StatusBadge tone={tone}>{label}</StatusBadge>
-}
-
 export function OrderRecordSummary({
   entry,
   title,
@@ -162,7 +158,7 @@ export function OrderRecordSummary({
         <div>
           <dt>شناسهٔ سفارش</dt>
           <dd>
-            <bdi dir="ltr">{order.id}</bdi>
+            <bdi dir="ltr">{patientReference(order.id)}</bdi>
           </dd>
         </div>
         <div>
@@ -259,3 +255,4 @@ export function OrderPaymentNotice({
     </Alert>
   )
 }
+import './orders.css'
