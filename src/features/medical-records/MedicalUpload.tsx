@@ -6,7 +6,7 @@ import {
   LoadingIndicator,
 } from '@/components/feedback/Feedback'
 import { Button } from '@/components/ui/Actions'
-import { FormField, Input, Select } from '@/components/ui/Forms'
+import { FilePicker, FormField, Input, Select } from '@/components/ui/Forms'
 import { Icon } from '@/components/ui/Icon'
 import { BottomSheet, Dialog } from '@/components/ui/Overlays'
 import { Card, SectionHeader } from '@/components/ui/Surfaces'
@@ -18,6 +18,7 @@ import type {
 import { persianNumber, toPersianDigits } from '@/utils/localization'
 import { useStageQuery } from '@/features/doctors/use-stage-query'
 import { medicalFileAccept, prepareMedicalFile } from './document-files'
+import { useDraftLeaveWarning } from './use-medical-draft'
 import {
   HistoricNotice,
   MedicalFeedback,
@@ -38,6 +39,8 @@ const fileErrors = {
   size: 'حجم فایل بیشتر از ۱۰ مگابایت است.',
   processing: 'فایل قابل پردازش نیست.',
 }
+const uploadWarning =
+  'مدرک هنوز بارگذاری نشده است. فایل انتخاب‌شده کنار گذاشته شود؟'
 
 export function MedicalUpload({
   service,
@@ -67,6 +70,7 @@ export function MedicalUpload({
   const inFlight = useRef<AbortController>(null)
   const selection = useRef(0)
   const busy = phase === 'preparing' || phase === 'uploading'
+  useDraftLeaveWarning(open && Boolean(file), uploadWarning)
   useEffect(
     () => () => {
       inFlight.current?.abort()
@@ -77,6 +81,7 @@ export function MedicalUpload({
 
   function reset(newOpen: boolean) {
     if (busy) return
+    if (!newOpen && file && !window.confirm(uploadWarning)) return
     setOpen(newOpen)
     if (!newOpen) {
       setPhase('idle')
@@ -217,25 +222,19 @@ export function MedicalUpload({
             required
           >
             {(control) => (
-              <div className="hf-med-file-picker">
-                <input
-                  {...control}
-                  className="sr-only"
-                  type="file"
-                  accept={medicalFileAccept}
-                  disabled={phase === 'uploading'}
-                  onChange={(event) => void selectFile(event.target.files?.[0])}
-                />
-                <label
-                  className="hf-button"
-                  htmlFor={control.id}
-                  aria-hidden="true"
-                >
-                  <Icon icon={UploadCloud} />
-                  انتخاب فایل
-                </label>
-                <bdi>{file?.name ?? 'فایلی انتخاب نشده است'}</bdi>
-              </div>
+              <FilePicker
+                {...control}
+                accept={medicalFileAccept}
+                disabled={phase === 'uploading'}
+                onChange={(event) => void selectFile(event.target.files?.[0])}
+                caption={file?.name ?? 'فایلی انتخاب نشده است'}
+                label={
+                  <>
+                    <Icon icon={UploadCloud} />
+                    انتخاب فایل
+                  </>
+                }
+              />
             )}
           </FormField>
           {busy && (

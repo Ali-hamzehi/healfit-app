@@ -20,6 +20,7 @@ import type { PeriodPlacement } from './mock-subscriptions'
 import type { RecordProgress } from '@/services/subscriptions'
 
 export type MockOrderPolicy = {
+  purchaseRestriction?: (accountId: string) => 'age-guardian' | undefined
   expiration?: (
     order: Pick<Order, 'accountId' | 'createdAt' | 'purchase'>,
   ) => string | undefined
@@ -190,6 +191,8 @@ export function createMockOrders({
     signal.throwIfAborted()
     const blocked = access(accountId)
     if (blocked) return { kind: blocked }
+    const restriction = policy.purchaseRestriction?.(accountId)
+    if (restriction) return { kind: 'denied', reason: restriction }
     if (offer.kind !== 'ready') return { kind: offer.kind }
     if (offer.data.eligibility.kind === 'denied') return offer.data.eligibility
     if (offer.data.eligibility.kind !== 'eligible') return { kind: 'forbidden' }
@@ -267,6 +270,8 @@ export function createMockOrders({
       signal.throwIfAborted()
       const blocked = access(accountId)
       if (blocked) return { kind: blocked }
+      const restriction = policy.purchaseRestriction?.(accountId)
+      if (restriction) return { kind: 'denied', reason: restriction }
 
       // Re-read after the asynchronous eligibility lookup. Commit has no await.
       const entries = store.read(accountId)

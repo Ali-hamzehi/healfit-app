@@ -35,7 +35,15 @@ export const catalogDoctors = [
       publicLicense: 'نمونه نمایشی',
     },
     bio: 'دکتر مهسا رضایی، متخصص تغذیه بالینی و استادیار است. زمینهٔ فعالیت ایشان تغذیهٔ متناسب با شرایط و سبک زندگی افراد است.',
-    schedule: { days: 'شنبه تا چهارشنبه', hours: '۹ تا ۱۷' },
+    schedule: {
+      days: 'شنبه تا چهارشنبه',
+      hours: '۹ تا ۱۷',
+      windows: [6, 0, 1, 2, 3].map((weekday) => ({
+        weekday,
+        startMinute: 9 * 60,
+        endMinute: 17 * 60,
+      })),
+    },
     education: [
       {
         id: 'demo-content-mahsa-01',

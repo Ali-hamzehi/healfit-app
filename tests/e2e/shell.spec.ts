@@ -333,6 +333,10 @@ test('clears the fixed navigation after scroll, restores history and reflows on 
     .click()
   await page.addStyleTag({ content: 'html { font-size: 200% }' })
   await page.evaluate(() => document.fonts.ready)
+  const historyRegion = page.getByRole('region', { name: 'گفتگوهای قبلی' })
+  await expect(
+    historyRegion.getByRole('link', { name: 'مشاهده گفتگو' }),
+  ).toBeVisible()
   await assertNavigationGeometry(page, 'پزشکان و پکیج‌ها')
 
   const nav = navigation(page)
@@ -354,7 +358,7 @@ test('clears the fixed navigation after scroll, restores history and reflows on 
     .poll(() => page.evaluate(() => window.scrollY))
     .toBeGreaterThan(0)
   const y = await page.evaluate(() => window.scrollY)
-  const card = await page.locator('main .hf-placeholder').boundingBox()
+  const card = await historyRegion.boundingBox()
   const dock = await nav.boundingBox()
   expect(card!.y + card!.height).toBeLessThan(dock!.y)
 

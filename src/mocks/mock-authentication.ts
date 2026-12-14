@@ -16,9 +16,11 @@ import {
   validateProfile,
 } from '@/features/authentication/validation'
 import { normalizeDigits } from '@/utils/localization'
+import { ageAt } from '@/utils/jalali'
 import {
   demoConsentDocuments,
   demoMarketingVersion,
+  demoMarketingDocument,
   fictionalAccount,
   fictionalProfile,
 } from './authentication-fixtures'
@@ -30,7 +32,7 @@ const cooldown = 60_000
 const maxAttempts = 5
 const maxRequests = 3
 
-type SavedAccount = Account & { draft?: Profile }
+type SavedAccount = Account & { draft?: Profile; purchaseBirthDate?: string }
 type SavedSession = { phone: string; expiresAt: number }
 type DemoData = {
   accounts: Record<string, SavedAccount>
@@ -47,6 +49,8 @@ type Options = {
   wait?: () => Promise<void>
   online?: () => boolean
   documents?: readonly ConsentDocument[]
+  documentSource?: () => readonly ConsentDocument[]
+  profileProblem?: () => boolean
 }
 
 const success: AuthResult = { ok: true }
@@ -72,8 +76,13 @@ export function createMockAuthentication({
   wait = async () => {},
   online = () => true,
   documents = demoConsentDocuments,
+  documentSource = () => documents,
+  profileProblem = () => false,
 }: Options = {}): AuthenticationService {
   const data = load(storage)
+  // The legacy fictional onboarding snapshot can survive a reload. Stage 12
+  // mutations stay in mock-server memory, including during later auth writes.
+  const onboardingSnapshots = new Map<string, SavedAccount>()
   let state: AuthState = { kind: 'guest' }
   let active: { view: Challenge; code: string; attempts: number } | undefined
   let revision = 0
@@ -86,7 +95,16 @@ export function createMockAuthentication({
 
   function persist() {
     try {
-      storage?.setItem(storageKey, JSON.stringify(data))
+      storage?.setItem(
+        storageKey,
+        JSON.stringify({
+          ...data,
+          accounts: {
+            ...data.accounts,
+            ...Object.fromEntries(onboardingSnapshots),
+          },
+        }),
+      )
     } catch {
       // Unavailable storage limits draft and session recovery to this load.
     }
@@ -134,22 +152,34 @@ export function createMockAuthentication({
             }
           : undefined,
       consents: complete
-        ? documents.map(({ type, version }) =>
-            record(
-              fixture.id,
-              type,
-              fixture.scenario === 'renewal' && type === 'terms'
-                ? 'demo-terms-v1'
-                : version,
-              true,
-            ),
-          )
+        ? documentSource()
+            .map(({ type, version }) =>
+              record(
+                fixture.id,
+                type,
+                fixture.scenario === 'renewal' && type === 'terms'
+                  ? 'demo-terms-v1'
+                  : version,
+                true,
+              ),
+            )
+            .concat(
+              fixture.scenario === 'complete'
+                ? [record(fixture.id, 'marketing', demoMarketingVersion, true)]
+                : [],
+            )
         : [],
     }
   }
 
   function visibleAccount(account: SavedAccount): Account {
-    return { ...account, profile: { ...(account.draft ?? account.profile) } }
+    return {
+      id: account.id,
+      profileComplete: account.profileComplete,
+      profileRevision: account.profileRevision,
+      profile: { ...(account.draft ?? account.profile) },
+      consents: account.consents.map((item) => ({ ...item })),
+    }
   }
 
   function clearSession(expired = false) {
@@ -284,13 +314,29 @@ export function createMockAuthentication({
   }
 
   function pendingDocuments(account: Account) {
-    return documents.filter(
+    return documentSource().filter(
       ({ type, version }) =>
         !account.consents.some(
           (item) =>
             item.type === type && item.version === version && item.accepted,
         ),
     )
+  }
+
+  function completedAccount(owner: string) {
+    const account = sessionAccount()
+    return account?.id === owner &&
+      account.profileComplete &&
+      mandatoryConsents.every((type) =>
+        documentSource().some((doc) => doc.type === type),
+      ) &&
+      !pendingDocuments(account).length
+      ? account
+      : undefined
+  }
+
+  function marketingConsent(account: Account) {
+    return account.consents.filter(({ type }) => type === 'marketing').at(-1)
   }
 
   return {
@@ -300,6 +346,7 @@ export function createMockAuthentication({
     },
     restoreSession: () => state,
     refreshSession,
+    recheckDocuments: readSession,
     requestOtp(phone, signal) {
       const normalized = normalizeMobile(phone)
       return normalized
@@ -363,7 +410,7 @@ export function createMockAuthentication({
       if (!account.profileComplete) return 'profile'
       if (
         mandatoryConsents.some(
-          (type) => !documents.some((doc) => doc.type === type),
+          (type) => !documentSource().some((doc) => doc.type === type),
         ) ||
         pendingDocuments(account).length
       )
@@ -372,7 +419,8 @@ export function createMockAuthentication({
     },
     saveProfileDraft(profile) {
       const account = sessionAccount()
-      if (!account) return false
+      if (!account || (account.profileComplete && account.consents.length))
+        return false
       data.accounts[account.id] = { ...account, draft: { ...profile } }
       persist()
       return true
@@ -384,6 +432,8 @@ export function createMockAuthentication({
       if (signal?.aborted || started !== revision) return fail('superseded')
       const account = sessionAccount()
       if (!account) return fail('expired-session')
+      if (account.profileComplete && account.consents.length)
+        return fail('invalid-profile')
       const { errors, value } = validateProfile(profile, now())
       if (Object.keys(errors).length) return fail('invalid-profile')
       data.accounts[account.id] = {
@@ -396,7 +446,70 @@ export function createMockAuthentication({
       readSession()
       return success
     },
-    getConsentDocuments: () => documents,
+    registeredMobile(owner) {
+      return completedAccount(owner) ? data.session?.phone : undefined
+    },
+    purchaseBirthDate(owner) {
+      const account = completedAccount(owner)
+      return account?.purchaseBirthDate || account?.profile.birthDate
+    },
+    async updateProfile(owner, profile, expectedRevision, signal) {
+      if (!completedAccount(owner)) return fail('expired-session')
+      const ready = await transport(signal)
+      if (!ready.ok) return ready
+      const account = completedAccount(owner)
+      if (!account) return fail('expired-session')
+      if ((account.profileRevision ?? 0) !== expectedRevision)
+        return fail('profile-conflict')
+      if (profileProblem()) return fail('network')
+      const { errors, value } = validateProfile(profile, now())
+      if (Object.keys(errors).length) return fail('invalid-profile')
+      const priorDate = account.purchaseBirthDate || account.profile.birthDate
+      const priorAge = ageAt(priorDate, now())
+      onboardingSnapshots.set(owner, onboardingSnapshots.get(owner) ?? account)
+      data.accounts[owner] = {
+        ...account,
+        profile: value,
+        profileRevision: expectedRevision + 1,
+        purchaseBirthDate:
+          priorAge !== undefined && priorAge < 18 && priorDate > value.birthDate
+            ? priorDate
+            : undefined,
+      }
+      readSession()
+      return success
+    },
+    marketingEligible(owner) {
+      const account = completedAccount(owner)
+      const current = account && marketingConsent(account)
+      return (
+        current?.accepted === true && current.version === demoMarketingVersion
+      )
+    },
+    marketingDocument(owner) {
+      return completedAccount(owner) ? demoMarketingDocument : undefined
+    },
+    async withdrawMarketing(owner, signal) {
+      if (!completedAccount(owner)) return fail('expired-session')
+      const ready = await transport(signal)
+      if (!ready.ok) return ready
+      const account = completedAccount(owner)
+      if (!account) return fail('expired-session')
+      const current = marketingConsent(account)
+      if (!current?.accepted || current.version !== demoMarketingVersion)
+        return success
+      onboardingSnapshots.set(owner, onboardingSnapshots.get(owner) ?? account)
+      data.accounts[owner] = {
+        ...account,
+        consents: [
+          ...account.consents,
+          record(owner, 'marketing', current.version, false),
+        ],
+      }
+      readSession()
+      return success
+    },
+    getConsentDocuments: documentSource,
     async submitConsents(input, signal) {
       const started = revision
       const ready = await transport(signal)
@@ -409,7 +522,7 @@ export function createMockAuthentication({
         !account.profileComplete ||
         !pending.length ||
         mandatoryConsents.some(
-          (type) => !documents.some((doc) => doc.type === type),
+          (type) => !documentSource().some((doc) => doc.type === type),
         ) ||
         pending.some(({ type, version }) => input.mandatory[type] !== version)
       )
@@ -447,7 +560,9 @@ export function createMockAuthentication({
   }
 }
 
-export function createBrowserAuthentication() {
+export function createBrowserAuthentication(
+  options: Pick<Options, 'profileProblem' | 'documentSource'> = {},
+) {
   let storage: Storage | undefined
   try {
     storage = window.sessionStorage
@@ -455,6 +570,7 @@ export function createBrowserAuthentication() {
     // The prototype still works without reload persistence.
   }
   return createMockAuthentication({
+    ...options,
     storage,
     wait: () => new Promise((resolve) => window.setTimeout(resolve, 280)),
     online: () => navigator.onLine,

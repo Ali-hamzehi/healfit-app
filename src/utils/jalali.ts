@@ -57,3 +57,11 @@ export function parseJalaliBirthDate(input: string, now = Date.now()) {
     return { error: 'تاریخ تولد نمی‌تواند در آینده باشد.' } as const
   return parsed
 }
+
+export function ageAt(birthDate: string, now = Date.now()) {
+  const parsed = parseJalaliBirthDate(birthDate, now)
+  if ('error' in parsed) return undefined
+  return Math.floor(
+    (civilDay(now) - Number(parsed.value.replaceAll('-', ''))) / 10_000,
+  )
+}

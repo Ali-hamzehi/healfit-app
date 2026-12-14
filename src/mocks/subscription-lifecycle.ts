@@ -146,6 +146,11 @@ export function projectSubscription(
               ? 'queued'
               : 'awaiting-start')
   const active = isCurrentTreatment(status)
+  const conversation =
+    activity?.conversation ??
+    (treatment && purchase.entitlements.messaging
+      ? { id: 'clinical-' + subscription.id }
+      : undefined)
   const lastPublication = publications?.find(
     ({ id }) => id === activity?.currentPlanId,
   )
@@ -201,13 +206,13 @@ export function projectSubscription(
     plans: balance(purchase.entitlements.plans, publications, 'initial'),
     revisions,
     latestPlan,
-    conversation: activity?.conversation,
+    conversation,
     access: {
       readMedicalHistory: allowHistorical && Boolean(record.id),
       readPlanHistory:
         allowHistorical &&
         Boolean(publications?.some((plan) => !plan.recalled)),
-      readConversations: allowHistorical && Boolean(activity?.conversation),
+      readConversations: allowHistorical && Boolean(conversation),
       viewCurrentPlan: active && Boolean(latestPlan),
       requestRevision:
         active &&
@@ -219,9 +224,7 @@ export function projectSubscription(
       education,
       generalSupport: true,
       staffReplyUntil:
-        status === 'expired' &&
-        activity?.conversation &&
-        now <= end + 3 * subscriptionDay
+        status === 'expired' && conversation && now <= end + 3 * subscriptionDay
           ? iso(end + 3 * subscriptionDay)
           : undefined,
     },

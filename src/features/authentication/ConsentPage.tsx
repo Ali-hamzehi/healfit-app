@@ -3,7 +3,7 @@ import { ChevronLeft, FileText, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Actions'
 import { Checkbox } from '@/components/ui/Forms'
 import { Icon } from '@/components/ui/Icon'
-import { Dialog } from '@/components/ui/Overlays'
+import { ConsentDocumentDialog } from './ConsentDocumentDialog'
 import {
   mandatoryConsents,
   type Account,
@@ -78,19 +78,10 @@ export function ConsentPage({
           </Button>
         ))}
       </div>
-      <Dialog
-        open={Boolean(document)}
-        onOpenChange={(open) => {
-          if (!open) setOpened(undefined)
-        }}
-        title={document?.title}
-        description="متن نمونهٔ نمایشی"
-      >
-        <p>
-          نسخهٔ سند <bdi dir="ltr">{document?.version}</bdi>
-        </p>
-        <p>{document?.text}</p>
-      </Dialog>
+      <ConsentDocumentDialog
+        document={document}
+        onClose={() => setOpened(undefined)}
+      />
       <form
         className="hf-auth-form"
         noValidate

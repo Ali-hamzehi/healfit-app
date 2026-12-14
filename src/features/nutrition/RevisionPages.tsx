@@ -17,6 +17,7 @@ import { FormField, RadioGroup, Textarea } from '@/components/ui/Forms'
 import { Icon } from '@/components/ui/Icon'
 import { Card, HeroCard, SectionHeader } from '@/components/ui/Surfaces'
 import { BalanceText, CareDate } from '@/features/subscriptions/SubscriptionUI'
+import { useDraftLeaveWarning } from '@/features/medical-records/use-medical-draft'
 import {
   revisionReasons,
   type NutritionError,
@@ -86,20 +87,10 @@ export function RevisionPage({
   )
 
   const dirty = Boolean(reason || explanation)
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: Event) => {
-      if (!window.confirm('تغییرات ارسال نشده‌اند. از صفحه خارج می‌شوید؟'))
-        event.preventDefault()
-    }
-    const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('hf:before-back', warn)
-    window.addEventListener('beforeunload', beforeUnload)
-    return () => {
-      window.removeEventListener('hf:before-back', warn)
-      window.removeEventListener('beforeunload', beforeUnload)
-    }
-  }, [dirty])
+  useDraftLeaveWarning(
+    dirty || checking,
+    'درخواست اصلاح ارسال نشده است. از صفحه خارج می‌شوید؟',
+  )
 
   const data = result?.kind === 'ready' ? result.data : undefined
   const operation = data?.unconfirmed?.operation ?? uncertain
@@ -402,6 +393,9 @@ export function RevisionStatus({
         </Alert>
       )}
       <div className="hf-nut-actions hf-nut-result-actions">
+        {period.access.sendTherapeuticMessage && (
+          <TeamLink subscription={period.id} />
+        )}
         {current?.document.available && (
           <NutritionLink
             destination="nutritionViewer"

@@ -13,6 +13,7 @@ export type PrimaryDestination =
 type BackDestination =
   | 'home'
   | 'messages'
+  | 'support'
   | 'account'
   | 'history'
   | 'care'
@@ -77,6 +78,20 @@ export const patientRoutes = {
     layout: 'main',
     section: 'account',
   },
+  editProfile: {
+    path: '/account/profile',
+    title: 'ویرایش اطلاعات شخصی',
+    layout: 'focused',
+    section: 'account',
+    fallback: 'account',
+  },
+  privacy: {
+    path: '/account/privacy',
+    title: 'حریم خصوصی و رضایت‌نامه‌ها',
+    layout: 'focused',
+    section: 'account',
+    fallback: 'account',
+  },
   notifications: {
     path: '/notifications',
     title: 'اعلان‌ها',
@@ -103,6 +118,20 @@ export const patientRoutes = {
     layout: 'internal',
     section: 'messages',
     fallback: 'messages',
+  },
+  supportCreate: {
+    path: '/messages/support/new',
+    title: 'ثبت درخواست پشتیبانی',
+    layout: 'focused',
+    section: 'messages',
+    fallback: 'support',
+  },
+  supportTicket: {
+    path: '/messages/support/:ticketId',
+    title: 'جزئیات درخواست پشتیبانی',
+    layout: 'focused',
+    section: 'messages',
+    fallback: 'support',
   },
   careConversation: {
     path: '/messages/care',
@@ -267,6 +296,41 @@ export const patientRoutes = {
 } as const satisfies Record<string, RouteDefinition>
 
 export type PatientRouteId = keyof typeof patientRoutes
+
+export const messagingRouteIds = [
+  'messages',
+  'careConversation',
+  'support',
+  'supportCreate',
+  'supportTicket',
+] as const
+export type MessagingDestination = (typeof messagingRouteIds)[number]
+export function isMessagingDestination(
+  id: PatientRouteId,
+): id is MessagingDestination {
+  return messagingRouteIds.some((destination) => destination === id)
+}
+export function isMessagingRoute(route: RouteDefinition) {
+  return messagingRouteIds.some((id) => patientRoutes[id] === route)
+}
+
+export function supportTicketPath(ticketId: string) {
+  return generatePath(patientRoutes.supportTicket.path, { ticketId })
+}
+
+export function supportCreatePath(
+  context: {
+    order?: string
+    category?: 'payment' | 'refund'
+    previous?: string
+  } = {},
+) {
+  const search = new URLSearchParams()
+  if (context.order) search.set('order', context.order)
+  if (context.category) search.set('category', context.category)
+  if (context.previous) search.set('previous', context.previous)
+  return patientRoutes.supportCreate.path + (search.size ? '?' + search : '')
+}
 
 const nutritionRouteIds = [
   'nutritionPlan',

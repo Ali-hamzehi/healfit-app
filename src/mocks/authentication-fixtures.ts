@@ -40,3 +40,8 @@ export const demoConsentDocuments: readonly ConsentDocument[] = [
   },
 ]
 export const demoMarketingVersion = 'demo-marketing-v1'
+export const demoMarketingDocument = {
+  title: 'پیام‌های بازاریابی و پیشنهادها',
+  version: demoMarketingVersion,
+  text: 'در این نمونه، رضایت اختیاری فقط به پیام پیشنهادها و اطلاع‌رسانی بازاریابی مربوط است. تغییر آن روی پیام‌های ضروری حساب، سفارش و خدمات درمانی اثری ندارد.',
+}

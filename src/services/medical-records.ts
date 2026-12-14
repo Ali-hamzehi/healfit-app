@@ -177,6 +177,9 @@ export type UploadInput = Readonly<{
   binding?: DraftTarget & { fieldId: string }
 }>
 export interface MedicalRecordsService {
+  consentStatus(
+    owner: string,
+  ): (ConsentBundle & { acceptance?: MedicalConsent }) | undefined
   consent(
     context: MedicalContext,
     signal: AbortSignal,

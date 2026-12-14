@@ -48,7 +48,14 @@ export type PreparedDocument =
 export async function prepareMedicalFile(
   file: File,
 ): Promise<PreparedDocument> {
-  if (file.size > medicalFileLimit) return { kind: 'size' }
+  return prepareImageOrPdf(file, medicalFileLimit)
+}
+
+export async function prepareImageOrPdf(
+  file: File,
+  limit: number,
+): Promise<PreparedDocument> {
+  if (file.size > limit) return { kind: 'size' }
   const expected = extensions[file.name.split('.').at(-1)?.toLowerCase() ?? '']
   if (!expected || (await inspectDocument(file)) !== expected)
     return { kind: 'type' }
@@ -68,7 +75,7 @@ export async function prepareMedicalFile(
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, expected, 0.9),
       )
-      if (blob && blob.size > medicalFileLimit) return { kind: 'size' }
+      if (blob && blob.size > limit) return { kind: 'size' }
       return blob && blob.type === expected
         ? { kind: 'ready', blob }
         : { kind: 'processing' }

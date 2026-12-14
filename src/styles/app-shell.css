@@ -35,6 +35,15 @@
     );
   }
 
+  .hf-account-shell-curve.hf-brand-curve {
+    position: absolute;
+    inset: 0 auto auto max(0px, calc((100% - 44rem) / 2));
+    inline-size: clamp(4.5rem, 24vw, 8rem);
+    opacity: 1;
+    transform: rotate(180deg);
+    pointer-events: none;
+  }
+
   .hf-app-content {
     display: grid;
     gap: var(--space-3);

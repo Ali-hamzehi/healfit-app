@@ -1,4 +1,5 @@
 import type { PaymentOutcome, PaymentAttempt } from '@/services/orders'
+import type { PublishPatientEvent } from '@/services/message-events'
 import { copyPurchase, type MockOrderStore } from '@/mocks/order-store'
 import {
   defaultOrderPolicy,
@@ -23,6 +24,7 @@ export function simulateOrderPayment({
   now = () => new Date(),
   id = () => crypto.randomUUID(),
   policy = defaultOrderPolicy,
+  publish,
 }: {
   store: MockOrderStore
   accountId: string
@@ -32,6 +34,7 @@ export function simulateOrderPayment({
   now?: () => Date
   id?: () => string
   policy?: MockOrderPolicy
+  publish?: PublishPatientEvent
 }): 'applied' | 'unchanged' | 'unavailable' {
   if (currentAccount() !== accountId) return 'unavailable'
   const entries = store.read(accountId)
@@ -60,6 +63,8 @@ export function simulateOrderPayment({
   )
     return 'unchanged'
   const at = time.toISOString()
+  if (status === 'confirmed' && policy.purchaseRestriction?.(accountId))
+    return 'unavailable'
   const areaId = entry.order.purchase.doctor.areaId
   const reservation = reserveOrderPeriod(accountId, areaId, entries, policy)
   if (status === 'confirmed' && reservation.kind === 'blocked')
@@ -109,5 +114,22 @@ export function simulateOrderPayment({
       item === entry ? { ...entry, paymentAttempt, subscription } : item,
     ),
   )
+  if (status === 'confirmed' || status === 'unsuccessful')
+    publish?.({
+      id: 'payment-outcome:' + attempt.id,
+      at,
+      owner: accountId,
+      targetId: orderId,
+      kind:
+        status === 'confirmed' ? 'payment-confirmed' : 'payment-unsuccessful',
+    })
+  if (subscription)
+    publish?.({
+      id: 'subscription-created:' + subscription.id,
+      at,
+      owner: accountId,
+      targetId: subscription.id,
+      kind: 'subscription-created',
+    })
   return 'applied'
 }

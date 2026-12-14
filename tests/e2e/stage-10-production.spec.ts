@@ -17,6 +17,7 @@ test('protects document viewing through login, denies another account and clears
   await expect(page.locator('canvas:visible')).toBeVisible()
   await page.goto('/account')
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   await expect(page.locator('canvas')).toHaveCount(0)
   await page.goto(viewer)
   await expect(page).toHaveURL(/\/auth$/)

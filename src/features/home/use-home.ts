@@ -56,11 +56,13 @@ export function useHome(
     const disconnect = () => reload(false)
     window.addEventListener('online', reconnect)
     window.addEventListener('offline', disconnect)
+    const unsubscribe = service.subscribe?.(reconnect)
     return () => {
       window.removeEventListener('online', reconnect)
       window.removeEventListener('offline', disconnect)
+      unsubscribe?.()
     }
-  }, [reload])
+  }, [reload, service])
 
   return { result, refreshing, reload }
 }

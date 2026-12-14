@@ -21,6 +21,7 @@ test('protected period deep links survive login and resolve only for their owner
   )
   await page.goto('/account')
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   const other = await page
     .context()
     .browser()!

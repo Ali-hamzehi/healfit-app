@@ -59,7 +59,7 @@ describe('route policy', () => {
     expect(layouts.blocking.bottomNavigation).toBe(false)
   })
 
-  it('shows only a safe placeholder for a direct, focused conversation route', async () => {
+  it('resolves the owned active conversation on a direct, focused route', async () => {
     const service = createMockAuthentication()
     await service.requestOtp('09123456789')
     const state = service.restoreSession()
@@ -72,7 +72,12 @@ describe('route policy', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('heading', { name: 'گفتگوی درمانی' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'نمای موقت' })).toBeTruthy()
+    expect(
+      await screen.findByText('این گفتگو جایگزین اورژانس نیست — ۱۱۵'),
+    ).toBeTruthy()
+    expect(
+      await screen.findByRole('textbox', { name: 'پیام خود را بنویسید…' }),
+    ).toBeTruthy()
     expect(screen.queryByRole('navigation', { name: 'ناوبری اصلی' })).toBeNull()
   })
 

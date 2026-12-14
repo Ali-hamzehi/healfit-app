@@ -16,7 +16,7 @@ import {
   matchPath,
   useNavigate,
 } from 'react-router-dom'
-import { LoadingIndicator } from '@/components/feedback/Feedback'
+import { Alert, LoadingIndicator } from '@/components/feedback/Feedback'
 import type { PDFWorker } from 'pdfjs-dist'
 import { HomePage } from '@/features/home/HomePage'
 import { browserHome } from '@/mocks/mock-home'
@@ -28,6 +28,7 @@ import type { NavigationState } from './navigation-state'
 import {
   authRoutes,
   isMedicalDestination,
+  isMessagingDestination,
   isMedicalRoute,
   isNutritionDestination,
   isNutritionRoute,
@@ -95,14 +96,13 @@ import {
 } from '@/mocks/subscription-fixtures'
 import { withSubscriptionHome } from '@/features/home/subscription-home'
 import {
-  ClinicalPlaceholder,
   MyCarePage,
   RenewalPage,
   SubscriptionDetailsPage,
   SubscriptionHistoryPage,
 } from '@/features/subscriptions/SubscriptionPages'
 import { isCurrentTreatment } from '@/services/subscriptions'
-import type { SubscriptionScenario } from './development/SubscriptionScenariosPage'
+import type { SubscriptionScenario } from './development/subscription-scenarios'
 import type { MedicalScenario } from './development/MedicalScenariosPage'
 import {
   createBrowserMedicalMemory,
@@ -112,7 +112,22 @@ import {
 import { createMockMedicalRecords } from '@/mocks/mock-medical-records'
 import { createNutritionMemory } from '@/mocks/nutrition-memory'
 import { createMockNutrition } from '@/mocks/mock-nutrition'
-import type { NutritionScenario } from './development/NutritionScenariosPage'
+import type { NutritionScenario } from './development/nutrition-scenarios'
+import type { MessagingScenario } from './development/MessagingScenariosPage'
+import { useMessagingSession } from './use-messaging-session'
+import { withClinicalHome } from '@/features/home/messaging-home'
+import { createMockMessageEvents } from '@/mocks/message-channel'
+import {
+  useNotificationSession,
+  type NotificationScenario,
+} from './use-notification-session'
+import { resolveNotificationDestination } from '@/features/notifications/destination'
+import { ageAt } from '@/utils/jalali'
+import { demoConsentDocuments } from '@/mocks/authentication-fixtures'
+import {
+  automaticStartScenarioEvents,
+  nutritionScenarioEvents,
+} from './development/stage-notification-events'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -143,6 +158,31 @@ const MedicalScenariosPage = import.meta.env.DEV
 const NutritionScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/NutritionScenariosPage'))
   : null
+const MessagingScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/MessagingScenariosPage'))
+  : null
+const AccountNotificationScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/AccountNotificationScenariosPage'))
+  : null
+const AccountPage = lazy(() =>
+  import('@/features/account/AccountPages').then(({ AccountPage }) => ({
+    default: AccountPage,
+  })),
+)
+const EditProfilePage = lazy(() =>
+  import('@/features/account/EditProfilePage').then(({ EditProfilePage }) => ({
+    default: EditProfilePage,
+  })),
+)
+const PrivacyPage = lazy(() =>
+  import('@/features/account/PrivacyPage').then(({ PrivacyPage }) => ({
+    default: PrivacyPage,
+  })),
+)
+const NotificationCenter = lazy(
+  () => import('@/features/notifications/NotificationCenter'),
+)
+const MessagingRoute = lazy(() => import('@/features/messaging/MessagingRoute'))
 const NutritionRoute = lazy(() =>
   import('@/features/nutrition/NutritionPages').then(({ NutritionRoute }) => ({
     default: NutritionRoute,
@@ -187,8 +227,46 @@ export function AppRoutes({
     source: HomeService
     navigation?: NavigationState
   }>()
-  const [service] = useState(
-    () => authentication ?? createBrowserAuthentication(),
+  const [{ service, failProfileSave, reviseRegistrationTerms }] = useState(
+    () => {
+      let profileFault = false
+      let consentVersion = false
+      const service =
+        authentication ??
+        createBrowserAuthentication(
+          import.meta.env.DEV
+            ? {
+                profileProblem: () => {
+                  const fault = profileFault
+                  profileFault = false
+                  return fault
+                },
+                documentSource: () =>
+                  consentVersion
+                    ? demoConsentDocuments.map((doc) =>
+                        doc.type === 'terms'
+                          ? {
+                              ...doc,
+                              version: 'demo-terms-v3',
+                              text: doc.text + ' نسخهٔ تازهٔ نمایشی.',
+                            }
+                          : doc,
+                      )
+                    : demoConsentDocuments,
+              }
+            : undefined,
+        )
+      return {
+        service,
+        failProfileSave: () => {
+          profileFault = true
+        },
+        reviseRegistrationTerms: () => {
+          consentVersion = true
+          service.recheckDocuments()
+        },
+      }
+    },
   )
   const state = useAuthState(service)
   const location = useLocation()
@@ -202,6 +280,8 @@ export function AppRoutes({
     route === patientRoutes.renewal ||
     isMedicalRoute(route) ||
     isNutritionRoute(route) ||
+    route === patientRoutes.supportCreate ||
+    route === patientRoutes.support ||
     route === patientRoutes.careConversation
   const intended = intendedPatientPath(
     location.state?.intended ??
@@ -226,12 +306,27 @@ export function AppRoutes({
       ? active.id
       : undefined
   }, [service])
+  const purchaseRestriction = useCallback(
+    (owner: string) => {
+      const age = ageAt(service.purchaseBirthDate(owner) ?? '')
+      return age !== undefined && age < 18
+        ? ('age-guardian' as const)
+        : undefined
+    },
+    [service],
+  )
+  const [events] = useState(createMockMessageEvents)
+  const [noticeScenario, setNoticeScenario] = useState<{
+    session: string
+    scenario: NotificationScenario
+  }>()
   const [defaultCatalog] = useState(
     () =>
       injectedCatalog ??
       createMockCatalog({
         delay: 160,
         problem: () => (navigator.onLine ? undefined : 'offline'),
+        patientRestriction: purchaseRestriction,
       }),
   )
   const [defaultReferral] = useState(
@@ -260,6 +355,14 @@ export function AppRoutes({
     session: string
     scenario: SubscriptionScenario
   }>()
+  const [messagingScenario, setMessagingScenario] = useState<{
+    session: string
+    scenario: MessagingScenario
+  }>()
+  const messagingPreview =
+    import.meta.env.DEV && session && messagingScenario?.session === session
+      ? messagingScenario.scenario
+      : undefined
   const [medicalScenario, setMedicalScenario] = useState<{
     session: string
     scenario: MedicalScenario
@@ -281,6 +384,7 @@ export function AppRoutes({
       : undefined
   const medicalVersion = medicalPreview?.consentVersion ?? 'v1'
   const carePreview =
+    messagingPreview?.care ??
     nutritionPreview?.care ??
     medicalPreview?.care ??
     (import.meta.env.DEV && session && careScenario?.session === session
@@ -305,7 +409,7 @@ export function AppRoutes({
       createMockSubscriptions({
         store: orderStore,
         currentAccount,
-        now: () => careClock,
+        now: () => messagingPreview?.now() ?? careClock,
         nearExpiryDays: fixtureNearExpiryDays,
         delay: 120,
         online: () => navigator.onLine,
@@ -321,6 +425,7 @@ export function AppRoutes({
       currentAccount,
       medicalMemory,
       medicalVersion,
+      messagingPreview,
       orderStore,
       nutritionMemory,
       seedSubscriptions,
@@ -400,6 +505,7 @@ export function AppRoutes({
   const orderPolicy = useMemo<MockOrderPolicy>(
     () => ({
       ...defaultOrderPolicy,
+      purchaseRestriction,
       reservePeriod: (owner, area) =>
         periodPlacement(subscriptions.overview(owner)?.periods ?? [], area),
       renewalRecord: (owner, id, area) => {
@@ -431,7 +537,7 @@ export function AppRoutes({
           orderCase.kind === 'queued',
       }),
     }),
-    [orderCase, subscriptions],
+    [orderCase, purchaseRestriction, subscriptions],
   )
   const orders = useMemo(() => {
     let injected = false
@@ -462,6 +568,40 @@ export function AppRoutes({
     () => (accountId ? { kind: 'patient', accountId } : { kind: 'guest' }),
     [accountId],
   )
+  const patientName = useCallback(
+    () =>
+      service.restoreSession().kind === 'session'
+        ? service.resolveAccount()?.profile.firstName || 'شما'
+        : 'شما',
+    [service],
+  )
+  const messagingOwner =
+    (account &&
+      service.resolveOnboarding(account) === 'complete' &&
+      accountId) ||
+    undefined
+  const messaging = useMessagingSession({
+    owner: messagingOwner,
+    session,
+    patientName,
+    currentAccount,
+    authentication: service,
+    subscriptions,
+    orders,
+    careClock,
+    scenario: messagingPreview,
+    publish: events.publish,
+  })
+  const notifications = useNotificationSession({
+    owner: messagingOwner,
+    session,
+    authentication: service,
+    scenario:
+      import.meta.env.DEV && noticeScenario?.session === session
+        ? noticeScenario?.scenario
+        : undefined,
+    events,
+  })
   const preview =
     import.meta.env.DEV && session && homeScenario?.session === session
       ? homeScenario
@@ -471,13 +611,17 @@ export function AppRoutes({
   const homeSource = preview?.service ?? home
   const homeService = useMemo(() => {
     const base = withReferralHome(homeSource, referral)
-    return withOrderHome(
-      homeSource === browserHome
-        ? withSubscriptionHome(base, subscriptions)
-        : base,
-      orders,
+    return withClinicalHome(
+      withOrderHome(
+        homeSource === browserHome
+          ? withSubscriptionHome(base, subscriptions)
+          : base,
+        orders,
+      ),
+      messaging.clinical.service,
+      homeSource !== browserHome,
     )
-  }, [homeSource, orders, referral, subscriptions])
+  }, [homeSource, messaging.clinical.service, orders, referral, subscriptions])
   const showLegacyOrder =
     import.meta.env.DEV &&
     preview?.legacyOrder &&
@@ -523,6 +667,16 @@ export function AppRoutes({
         ? 'تکمیل پرونده پزشکی'
         : undefined
   const careProps = accountId && { accountId, service: subscriptions }
+  const medicalPeriods =
+    accountId && route === patientRoutes.account
+      ? subscriptions.overview(accountId)
+      : undefined
+  const medicalSubscription =
+    medicalPeriods?.current?.id ??
+    medicalPeriods?.periods.find(
+      ({ access, status }) =>
+        access.readMedicalHistory || status === 'awaiting-start',
+    )?.id
   const renewal = account?.consents.some(
     ({ type, accepted }) => type !== 'marketing' && accepted,
   )
@@ -556,7 +710,10 @@ export function AppRoutes({
               state={
                 state.kind === 'guest' && route.public
                   ? initialNavigationState
-                  : navigation
+                  : navigation && {
+                      ...navigation,
+                      notificationUnreadCount: notifications.snapshot?.unread,
+                    }
               }
               authBack={
                 route === authRoutes.verify ||
@@ -579,11 +736,19 @@ export function AppRoutes({
           path={authRoutes.mobile.path}
           element={
             state.kind === 'guest' ? (
-              <MobilePage
-                service={service}
-                phone={state.phone}
-                expired={state.expired}
-              />
+              <>
+                {messaging.lostUnsent && (
+                  <Alert tone="warning">
+                    نشست پایان یافت. موارد ارسال‌نشده از حافظهٔ این نشست پاک
+                    شدند.
+                  </Alert>
+                )}
+                <MobilePage
+                  service={service}
+                  phone={state.phone}
+                  expired={state.expired}
+                />
+              </>
             ) : null
           }
         />
@@ -629,6 +794,11 @@ export function AppRoutes({
           path={authRoutes.restricted.path}
           element={
             <div className="hf-auth-body">
+              {messaging.lostUnsent && (
+                <Alert tone="warning">
+                  نشست پایان یافت. موارد ارسال‌نشده از حافظهٔ این نشست پاک شدند.
+                </Alert>
+              )}
               <AuthError reason="restricted" />
               <AuthSupport />
               <Button variant="outline" onClick={service.signOut}>
@@ -713,13 +883,19 @@ export function AppRoutes({
                     />
                   </Suspense>
                 )
-              ) : id === 'careConversation' ? (
-                careProps && (
-                  <ClinicalPlaceholder
-                    key={session}
-                    {...careProps}
-                    destination={id}
-                  />
+              ) : isMessagingDestination(id) ? (
+                accountId && (
+                  <Suspense fallback={<LoadingIndicator />}>
+                    <MessagingRoute
+                      key={session}
+                      destination={id}
+                      owner={accountId}
+                      patientName={patientName()}
+                      clinical={messaging.clinical.service}
+                      support={messaging.support.service}
+                      drafts={messaging.drafts}
+                    />
+                  </Suspense>
                 )
               ) : id === 'orders' ? (
                 accountId && (
@@ -771,11 +947,74 @@ export function AppRoutes({
                     catalog={catalog}
                   />
                 )
+              ) : id === 'account' ||
+                id === 'editProfile' ||
+                id === 'privacy' ||
+                id === 'notifications' ? (
+                account && (
+                  <Suspense fallback={<LoadingIndicator />}>
+                    {id === 'account' ? (
+                      <AccountPage
+                        key={session}
+                        account={account}
+                        mobile={service.registeredMobile(account.id)}
+                        medicalSubscription={medicalSubscription}
+                        hasUnsent={messaging.hasUnsent}
+                        onSignOut={messaging.signOut}
+                      />
+                    ) : id === 'editProfile' ? (
+                      <EditProfilePage
+                        key={session}
+                        account={account}
+                        service={service}
+                      />
+                    ) : id === 'privacy' ? (
+                      <PrivacyPage
+                        key={session}
+                        account={account}
+                        service={service}
+                        medical={medical}
+                      />
+                    ) : (
+                      <NotificationCenter
+                        key={session}
+                        owner={account.id}
+                        service={notifications.service}
+                        snapshot={notifications.snapshot}
+                        failure={notifications.failure}
+                        loading={notifications.loading}
+                        online={notifications.connected}
+                        now={notifications.now}
+                        refresh={notifications.refresh}
+                        resolve={async (id, signal) => {
+                          const destination = notifications.service.destination(
+                            account.id,
+                            id,
+                          )
+                          return destination.kind !== 'ready'
+                            ? destination
+                            : resolveNotificationDestination(
+                                account.id,
+                                destination.data,
+                                {
+                                  authorized: notifications.authorized,
+                                  orders,
+                                  subscriptions,
+                                  medical,
+                                  nutrition,
+                                  clinical: messaging.clinical.service,
+                                  support: messaging.support.service,
+                                  referral,
+                                },
+                                signal,
+                              )
+                        }}
+                      />
+                    )}
+                  </Suspense>
+                )
               ) : (
-                <DestinationPage
-                  destination={id}
-                  onSignOut={id === 'account' ? service.signOut : undefined}
-                />
+                <DestinationPage />
               )
             }
           />
@@ -869,6 +1108,20 @@ export function AppRoutes({
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   setDoctorScenario({ session, preview })
+                  const owner = currentAccount()
+                  const latest = owner && preview.referral?.latest(owner)
+                  const notice =
+                    owner &&
+                    latest &&
+                    preview.referral?.notificationFor(owner, latest.id)
+                  if (owner && notice)
+                    events.publish({
+                      id: notice.id,
+                      kind: notice.kind,
+                      owner,
+                      at: new Date(careClock).toISOString(),
+                      targetId: notice.referralId,
+                    })
                   void navigate(preview.path)
                 }}
                 onReset={() => {
@@ -891,6 +1144,7 @@ export function AppRoutes({
                 store={orderStore}
                 policy={orderPolicy}
                 now={() => new Date(careClock)}
+                publish={events.publish}
                 currentAccount={currentAccount}
                 onCheckout={(kind, path) => {
                   const owner = currentAccount()
@@ -918,13 +1172,17 @@ export function AppRoutes({
               <SubscriptionScenariosPage
                 accountId={currentAccount()}
                 apply={(scenario) => {
-                  if (!session || !currentAccount()) return
+                  const owner = currentAccount()
+                  if (!session || !owner) return
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   setDoctorScenario(undefined)
                   setOrderCase(undefined)
                   setMedicalScenario(undefined)
                   setCareScenario({ session, scenario })
+                  automaticStartScenarioEvents(owner, scenario).forEach(
+                    events.publish,
+                  )
                   setNutritionScenario(undefined)
                   void navigate(scenario.path)
                 }}
@@ -946,7 +1204,8 @@ export function AppRoutes({
               <NutritionScenariosPage
                 owner={currentAccount()}
                 onPreview={(scenario) => {
-                  if (!session || !currentAccount()) return
+                  const owner = currentAccount()
+                  if (!session || !owner) return
                   setCareScenario(undefined)
                   setMedicalScenario(undefined)
                   setHomeScenario(undefined)
@@ -954,6 +1213,44 @@ export function AppRoutes({
                   setDoctorScenario(undefined)
                   setOrderCase(undefined)
                   setNutritionScenario({ session, scenario })
+                  nutritionScenarioEvents(owner, scenario).forEach(
+                    events.publish,
+                  )
+                  void navigate(scenario.care.path)
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {MessagingScenariosPage && (
+        <Route
+          path="/__messaging-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <MessagingScenariosPage
+                owner={currentAccount()}
+                preview={messagingPreview}
+                clinical={messaging.clinical}
+                support={messaging.support}
+                subscriptions={subscriptions}
+                apply={(scenario) => {
+                  if (!session || !currentAccount()) return
+                  if (
+                    messaging.hasUnsent() &&
+                    !window.confirm(
+                      'با تغییر سناریو پیش‌نویس‌ها و صف فعلی پاک می‌شوند. ادامه می‌دهید؟',
+                    )
+                  )
+                    return
+                  setCareScenario(undefined)
+                  setMedicalScenario(undefined)
+                  setNutritionScenario(undefined)
+                  setHomeScenario(undefined)
+                  setNavScenario(undefined)
+                  setDoctorScenario(undefined)
+                  setOrderCase(undefined)
+                  setMessagingScenario({ session, scenario })
                   void navigate(scenario.care.path)
                 }}
               />
@@ -977,6 +1274,7 @@ export function AppRoutes({
                   setNavScenario(undefined)
                   setOrderCase(undefined)
                   setMedicalScenario({ session, scenario })
+                  scenario.events?.forEach(events.publish)
                   setNutritionScenario(undefined)
                   void navigate(scenario.care.path)
                   if (scenario.expire) service.expireSession(owner)
@@ -984,6 +1282,82 @@ export function AppRoutes({
                 reset={() => {
                   setMedicalScenario(undefined)
                   void navigate(patientRoutes.care.path)
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {AccountNotificationScenariosPage && (
+        <Route
+          path="/__account-notification-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <AccountNotificationScenariosPage
+                owner={currentAccount()}
+                activePeriod={
+                  accountId
+                    ? subscriptions.overview(accountId)?.current?.id
+                    : undefined
+                }
+                incoming={() => {
+                  if (!accountId) return
+                  const period = subscriptions.overview(accountId)?.current
+                  if (!period) return
+                  const event = {
+                    id: 'stage12-incoming-repeat',
+                    subscription: period.id,
+                    author: period.purchase.doctor.id,
+                    text: 'پاسخ ساختگی برای آزمون اعلان.',
+                  }
+                  messaging.clinical.staffReply(event)
+                  messaging.clinical.staffReply(event)
+                }}
+                apply={async ({
+                  id,
+                  path,
+                  notification,
+                  nutrition: sample,
+                  care,
+                }) => {
+                  const owner = currentAccount()
+                  const current = service.resolveAccount()
+                  if (!owner || !session || !current) return
+                  if (id === 'profile-error') failProfileSave()
+                  if (id === 'incomplete')
+                    await service.updateProfile(
+                      owner,
+                      {
+                        ...current.profile,
+                        lastName: '',
+                        birthDate: '',
+                        gender: '',
+                      },
+                      current.profileRevision ?? 0,
+                    )
+                  if (id === 'marketing-withdrawn')
+                    await service.withdrawMarketing(owner)
+                  if (id === 'new-version') {
+                    reviseRegistrationTerms()
+                  }
+                  if (id === 'switch') {
+                    void navigate(path)
+                    return
+                  }
+                  if (sample) {
+                    setMessagingScenario(undefined)
+                    setCareScenario(undefined)
+                    setMedicalScenario(undefined)
+                    setNutritionScenario({ session, scenario: sample })
+                  }
+                  if (care) {
+                    setMessagingScenario(undefined)
+                    setMedicalScenario(undefined)
+                    setNutritionScenario(undefined)
+                    setCareScenario({ session, scenario: care })
+                  }
+                  setNoticeScenario({ session, scenario: notification })
+                  void navigate(path)
                 }}
               />
             </Suspense>

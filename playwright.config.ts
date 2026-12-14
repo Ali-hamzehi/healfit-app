@@ -29,6 +29,8 @@ export default defineConfig({
         'stage-08-production.spec.ts',
         'stage-09-production.spec.ts',
         'stage-10-production.spec.ts',
+        'stage-11-production.spec.ts',
+        'stage-12-production.spec.ts',
       ],
     },
     {
@@ -69,6 +71,16 @@ export default defineConfig({
     {
       name: 'nutrition',
       testMatch: 'stage-10-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'messaging',
+      testMatch: 'stage-11-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'account-notifications',
+      testMatch: 'stage-12-scenarios.spec.ts',
       use: { baseURL: devURL },
     },
   ],

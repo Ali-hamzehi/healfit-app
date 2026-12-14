@@ -101,6 +101,7 @@ export type HomeResult =
     }
 
 export interface HomeService {
+  subscribe?(listener: () => void): () => void
   navigationFor(accountId: string): NavigationState | undefined
   load(accountId: string, signal: AbortSignal): Promise<HomeResult>
 }

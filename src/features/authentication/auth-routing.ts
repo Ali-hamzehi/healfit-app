@@ -49,6 +49,27 @@ export function intendedPatientPath(value: unknown): string {
               route === patientRoutes.careConversation
             ? 'subscription'
             : undefined
+  if (
+    route === patientRoutes.supportCreate ||
+    route === patientRoutes.support
+  ) {
+    const values = new URLSearchParams(query)
+    const sanitized = new URLSearchParams()
+    if (route === patientRoutes.supportCreate) {
+      for (const key of ['order', 'previous']) {
+        const value = values.get(key)
+        if (value && safeId.test(value)) sanitized.set(key, value)
+      }
+      const category = values.get('category')
+      if (category === 'payment' || category === 'refund')
+        sanitized.set('category', category)
+    } else {
+      const filter = values.get('filter')
+      if (filter === 'active' || filter === 'closed')
+        sanitized.set('filter', filter)
+    }
+    return pathname + (sanitized.size ? '?' + sanitized : '')
+  }
   if (isMedicalRoute(route)) {
     const values = new URLSearchParams(query)
     const sanitized = new URLSearchParams()
@@ -70,6 +91,11 @@ export function intendedPatientPath(value: unknown): string {
   const sanitized = new URLSearchParams()
   if (allowed && context && safeId.test(context))
     sanitized.set(allowed, context)
+  if (route === patientRoutes.careConversation) {
+    const conversation = new URLSearchParams(query).get('conversation')
+    if (conversation && safeId.test(conversation))
+      sanitized.set('conversation', conversation)
+  }
   const renewal =
     route === patientRoutes.packageCheckout &&
     new URLSearchParams(query).get('renewal')

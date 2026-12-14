@@ -282,6 +282,21 @@ export function createMockMedicalRecords({
   }
 
   return {
+    consentStatus(owner) {
+      if (currentAccount() !== owner) return
+      const acceptance = memory.read(owner)?.consents.at(-1)
+      const current = Boolean(
+        acceptance?.version === consentVersion &&
+        documents.every((doc) => acceptance.documents[doc.id] === doc.version),
+      )
+      return {
+        version: consentVersion,
+        documents,
+        acceptance,
+        current,
+        updated: Boolean(acceptance && !current),
+      }
+    },
     async consent(context, signal) {
       await waitForMock(signal, delay)
       const scope = access(context)

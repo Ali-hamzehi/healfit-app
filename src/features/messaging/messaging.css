@@ -1,0 +1,684 @@
+@layer components {
+  .hf-msg-stack,
+  .hf-thread-top,
+  .hf-ticket-list,
+  .hf-history-notice {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+  .hf-msg-stack :is(h2, h3),
+  .hf-thread h2 {
+    font-size: var(--text-section);
+    line-height: 1.48;
+    font-weight: 700;
+  }
+  .hf-msg-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .hf-msg-inline > svg {
+    flex: none;
+  }
+  .hf-msg-dark {
+    color: var(--color-on-dark);
+    background-color: var(--color-charcoal);
+    border-radius: var(--radius-card);
+    padding: var(--space-4);
+  }
+  .hf-msg-dark p,
+  .hf-msg-dark dt {
+    color: var(--color-on-dark-muted);
+  }
+  .hf-msg-dark .hf-status {
+    font-size: var(--text-meta);
+  }
+  .hf-hub-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .hf-hub-curve {
+    position: absolute;
+    z-index: -1;
+    inset: auto auto 0 0;
+    width: 52%;
+    opacity: 0.48;
+    pointer-events: none;
+  }
+  .hf-hub-art {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    left: 0;
+    top: 3rem;
+    width: 33%;
+    height: 8.25rem;
+    background: url('/assets/authentication/nutrition-reference.jpg') 64%
+      center / cover no-repeat;
+    border-end-end-radius: 65%;
+    mask-image: radial-gradient(ellipse at 0% 50%, #000 32%, transparent 76%);
+    opacity: 0.78;
+  }
+  .hf-hub-head,
+  .hf-ticket-card-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .hf-hub-head > *,
+  .hf-ticket-card-main > * {
+    min-inline-size: 0;
+  }
+  .hf-hub-doctor {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    max-inline-size: 72%;
+  }
+  .hf-hub-doctor h3 {
+    font-size: var(--text-name);
+  }
+  .hf-hub-doctor p {
+    line-height: 1.4;
+  }
+  .hf-hub-latest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+    border-top: 1px solid var(--color-border-dark);
+    padding-top: var(--space-2);
+  }
+  .hf-hub-latest p,
+  .hf-ticket-preview p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .hf-hub-latest time {
+    color: var(--color-on-dark-muted);
+    font-size: var(--text-meta);
+  }
+  .hf-unread-label,
+  .hf-ticket-unread {
+    display: inline-flex;
+    background: var(--color-soft-red);
+    color: var(--color-error-text);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
+    font-size: var(--text-meta);
+    font-weight: 700;
+  }
+  .hf-msg-block-link {
+    width: 100%;
+  }
+  .hf-msg-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .hf-msg-support-intro,
+  .hf-hub-empty {
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-border-light);
+  }
+  .hf-msg-support-intro {
+    color: var(--color-burgundy);
+    background: var(--color-soft-red);
+  }
+  .hf-msg-support-intro.hf-msg-stack {
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+  .hf-msg-support-intro p {
+    color: var(--color-ink);
+  }
+  .hf-hub-counts {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+  }
+  .hf-msg-intro-icon {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .hf-hub-history {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+  }
+  .hf-hub-history .hf-hub-head {
+    width: 100%;
+  }
+
+  .hf-app-shell[data-messaging-page] .hf-app-header > .hf-page-header {
+    justify-content: space-between;
+  }
+  .hf-app-shell[data-messaging-page]
+    .hf-app-header
+    > .hf-page-header
+    > .hf-icon-button {
+    order: 1;
+  }
+  .hf-app-shell[data-thread-page] {
+    block-size: var(--hf-visible-height, 100dvh);
+    min-block-size: 30rem;
+  }
+  .hf-app-shell[data-thread-page] .hf-app-main,
+  .hf-app-shell[data-thread-page] .hf-app-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .hf-app-shell[data-thread-page] .hf-app-main {
+    padding-block: var(--space-3)
+      max(var(--space-2), env(safe-area-inset-bottom));
+  }
+  .hf-app-shell[data-short-thread] {
+    min-block-size: 0;
+  }
+  .hf-app-shell[data-short-thread] .hf-header-brand-row {
+    display: none;
+  }
+  .hf-app-shell[data-short-thread] .hf-thread-history-wrap {
+    min-block-size: 1.5rem;
+  }
+  .hf-app-shell[data-short-thread]
+    :is(.hf-conversation-header, .hf-ticket-header) {
+    max-block-size: calc(var(--hf-visible-height) * 0.28);
+    overflow: auto;
+  }
+  .hf-thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    gap: var(--space-2);
+  }
+  .hf-thread-top {
+    gap: var(--space-2);
+  }
+  .hf-conversation-header,
+  .hf-ticket-header {
+    padding: var(--space-3) var(--space-4);
+  }
+  .hf-conversation-grid,
+  .hf-ticket-header dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: var(--space-2);
+    font-size: var(--text-meta);
+  }
+  .hf-conversation-grid {
+    line-height: 1.45;
+  }
+  .hf-conversation-grid > div,
+  .hf-ticket-header dl > div {
+    min-inline-size: 0;
+  }
+  .hf-conversation-grid > div + div,
+  .hf-ticket-header dl > div + div {
+    border-inline-start: 1px solid var(--color-border-dark);
+    padding-inline-start: var(--space-2);
+  }
+  .hf-schedule-grid,
+  .hf-ticket-header dl {
+    border-top: 1px solid var(--color-border-dark);
+    padding-top: var(--space-2);
+    margin-top: var(--space-2);
+  }
+  .hf-ticket-header dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hf-next-response {
+    grid-column: 1 / -1;
+  }
+  .hf-emergency,
+  .hf-offline-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-compact);
+  }
+  .hf-emergency {
+    min-block-size: var(--touch-floor);
+    color: var(--color-error-text);
+    background: var(--color-error-surface);
+    font-weight: 700;
+  }
+  .hf-emergency svg {
+    flex: none;
+  }
+  .hf-offline-label,
+  .hf-reopen-note {
+    background: var(--color-warning-surface);
+    color: var(--color-warning-text);
+    font-size: var(--text-meta);
+  }
+  .hf-thread-history-wrap {
+    display: flex;
+    flex: 1;
+    min-block-size: 5rem;
+    position: relative;
+  }
+  .hf-thread-history {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px var(--space-1) var(--space-2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-control) transparent;
+  }
+  .hf-thread-items {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .hf-message-date {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-neutral-text);
+    font-size: var(--text-meta);
+    justify-content: center;
+    margin: var(--space-2) 0;
+  }
+  .hf-message-date::before,
+  .hf-message-date::after {
+    content: '';
+    height: 1px;
+    background: var(--color-border-light);
+    flex: 1;
+  }
+  .hf-message-date > span {
+    background: var(--color-neutral-surface);
+    padding: 2px var(--space-3);
+    border-radius: var(--radius-pill);
+  }
+  .hf-message-line {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+  .hf-message-line:not([data-author='patient']) {
+    flex-direction: row-reverse;
+  }
+  .hf-msg-symbol {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 50%;
+    color: var(--color-burgundy);
+    background: var(--color-soft-red);
+  }
+  .hf-msg-intro-icon .hf-msg-symbol {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+  .hf-message-bubble {
+    min-inline-size: 0;
+    max-inline-size: min(calc(100% - 2.75rem), 82%);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-compact);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  .hf-message-bubble > strong {
+    display: block;
+  }
+  .hf-message-bubble > p,
+  .hf-draft-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hf-message-bubble > p {
+    text-align: start;
+  }
+  .hf-message-line[data-author='patient'] .hf-message-bubble {
+    background: var(--color-soft-red);
+    border-color: transparent;
+    border-start-start-radius: var(--space-1);
+  }
+  .hf-message-line:is(
+      [data-author='doctor'],
+      [data-author='care-team'],
+      [data-author='support']
+    )
+    .hf-message-bubble {
+    border-start-end-radius: var(--space-1);
+  }
+  .hf-message-line[data-author='system'] {
+    justify-content: center;
+  }
+  .hf-message-line[data-author='system'] .hf-message-bubble {
+    background: var(--color-neutral-surface);
+    color: var(--color-neutral-text);
+  }
+  .hf-message-meta {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    align-items: center;
+    column-gap: var(--space-2);
+  }
+  .hf-message-meta .hf-button {
+    font-size: var(--text-meta);
+    padding: var(--space-1);
+  }
+  .hf-outbox-status[data-phase='failed'],
+  .hf-outbox-status[data-phase='restricted'],
+  .hf-msg-error {
+    color: var(--color-error-text);
+  }
+  .hf-msg-new {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: var(--space-3);
+  }
+  .hf-history-notice {
+    margin-top: var(--space-3);
+    background: var(--color-warning-surface);
+    padding: var(--space-2);
+    border-radius: var(--radius-compact);
+  }
+  .hf-history-notice p + p {
+    margin-top: var(--space-2);
+  }
+  .hf-history-notice .hf-msg-actions {
+    justify-content: center;
+  }
+  .hf-history-notice .hf-alert {
+    padding: var(--space-2);
+    font-size: var(--text-meta);
+  }
+  .hf-readonly-footer,
+  .hf-reopen-note {
+    border-radius: var(--radius-compact);
+    padding: var(--space-2) var(--space-3);
+  }
+  .hf-readonly-footer {
+    background: var(--color-neutral-surface);
+    color: var(--color-neutral-text);
+    text-align: center;
+  }
+  .hf-message-composer {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .hf-composer-row {
+    display: flex;
+    align-items: end;
+    gap: var(--space-1);
+  }
+  .hf-composer-row .hf-textarea {
+    flex: 1;
+    min-inline-size: 0;
+    resize: none;
+    min-block-size: 48px;
+    max-block-size: 7rem;
+    field-sizing: content;
+    border-radius: var(--radius-compact);
+  }
+  .hf-composer-row > .hf-icon-button {
+    flex: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+  }
+  .hf-file-actions {
+    position: relative;
+  }
+  .hf-file-options {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    display: grid;
+    gap: var(--space-1);
+    width: max-content;
+    max-width: 13rem;
+    padding: var(--space-2);
+    border-radius: var(--radius-compact);
+    border: 1px solid var(--color-border-control);
+    background: var(--color-surface);
+  }
+  .hf-pending-file {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-inline-size: 0;
+    background: var(--color-surface);
+    padding: var(--space-2);
+    border-radius: var(--radius-compact);
+  }
+  .hf-pending-file img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+    border-radius: var(--radius-badge);
+  }
+  .hf-file-description {
+    display: inline-flex;
+    align-items: center;
+    text-align: start;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .hf-file-description small {
+    display: block;
+    color: var(--color-muted);
+  }
+  .hf-file-description svg {
+    flex: none;
+  }
+  .hf-msg-file {
+    background: var(--color-canvas);
+    padding: var(--space-2);
+    max-inline-size: 100%;
+    margin-top: var(--space-1);
+  }
+  .hf-msg-preview-image {
+    max-block-size: 55dvh;
+    max-inline-size: 100%;
+    object-fit: contain;
+  }
+
+  .hf-support-availability {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-meta);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-compact);
+    background: var(--color-success-surface);
+    color: var(--color-success-text);
+  }
+  .hf-support-availability svg {
+    flex: none;
+  }
+  .hf-ticket-filters {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .hf-ticket-filters .hf-button {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--touch-floor);
+    border-radius: var(--radius-pill);
+    padding-inline: var(--space-1);
+  }
+  .hf-ticket-card {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-compact);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+    font-weight: 400;
+  }
+  .hf-ticket-card[data-unread='true'] {
+    background: var(--color-canvas);
+    border-color: var(--color-soft-red-pressed);
+  }
+  .hf-ticket-card-main {
+    flex-wrap: nowrap;
+  }
+  .hf-ticket-card-main > div:first-child {
+    flex: 1;
+  }
+  .hf-ticket-card h2 {
+    font-size: var(--text-name);
+  }
+  .hf-ticket-card :is(h2, p) {
+    line-height: 1.45;
+  }
+  .hf-ticket-card .hf-status {
+    font-size: var(--text-meta);
+  }
+  .hf-ticket-card-meta {
+    display: grid;
+    gap: 2px;
+    justify-items: end;
+    text-align: end;
+    max-width: 45%;
+  }
+  .hf-ticket-reference {
+    font-weight: 700;
+  }
+  .hf-ticket-card .hf-ticket-reference {
+    display: inline-flex;
+    color: var(--color-burgundy);
+    background: var(--color-soft-red);
+    border-radius: var(--radius-pill);
+    padding: 2px var(--space-2);
+    font-size: var(--text-meta);
+  }
+  .hf-ticket-preview {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--color-canvas);
+    border-radius: var(--radius-badge);
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-meta);
+  }
+  .hf-ticket-preview > svg {
+    flex: none;
+    color: var(--color-action);
+  }
+  .hf-ticket-preview p {
+    flex: 1;
+  }
+  .hf-ticket-categories legend {
+    background: var(--color-soft-red);
+    color: var(--color-burgundy);
+    width: 100%;
+    border-radius: var(--radius-compact) var(--radius-compact) 0 0;
+    padding: var(--space-2) var(--space-3);
+    margin-block-end: var(--space-2);
+  }
+  .hf-ticket-categories .hf-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .hf-ticket-categories .hf-choice {
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    min-block-size: 5.25rem;
+    padding: var(--space-2);
+    border-radius: var(--radius-compact);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+  .hf-ticket-categories .hf-choice:has([value='complaint']),
+  .hf-ticket-categories .hf-choice:has(:checked) {
+    background: var(--color-soft-red);
+  }
+  .hf-ticket-categories .hf-choice:has(:checked) {
+    border-color: var(--color-action);
+  }
+  .hf-ticket-categories .hf-choice:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .hf-ticket-categories .hf-choice-control {
+    position: absolute;
+    top: var(--space-2);
+    inset-inline-end: var(--space-2);
+  }
+  .hf-ticket-categories .hf-choice > span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+  }
+  .hf-ticket-categories .hf-choice svg {
+    color: var(--color-burgundy);
+  }
+  .hf-ticket-categories .hf-choice small {
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+  .hf-ticket-form .hf-textarea {
+    min-block-size: 6rem;
+  }
+  .hf-ticket-form {
+    gap: var(--space-2);
+  }
+  .hf-support-thread .hf-message-line[data-author='support'] .hf-msg-symbol {
+    background: var(--color-neutral-surface);
+  }
+  .hf-support-thread
+    .hf-message-line[data-author='support']
+    .hf-message-bubble {
+    background: var(--color-canvas);
+  }
+
+  @media (max-width: 345px) {
+    .hf-hub-art {
+      display: none;
+    }
+    .hf-hub-doctor {
+      max-width: 100%;
+    }
+    .hf-hub-latest {
+      grid-template-columns: 1fr;
+    }
+    .hf-msg-dark {
+      padding: var(--space-3);
+    }
+  }
+  @media (max-height: 620px) {
+    .hf-app-shell[data-thread-page] .hf-app-header > .hf-page-header {
+      margin-top: var(--space-1);
+    }
+    .hf-conversation-header,
+    .hf-ticket-header {
+      padding-block: var(--space-2);
+    }
+  }
+}

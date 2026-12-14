@@ -321,6 +321,7 @@ describe('simulated nutrition publication and revision outcome', () => {
     expect(f.memory.read(owner, subscriptionId)?.events).toEqual([
       {
         id: 'publication:' + v1.id,
+        at: v1.publication.at,
         kind: 'first-publication',
         versionId: v1.id,
       },

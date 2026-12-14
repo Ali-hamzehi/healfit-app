@@ -17,6 +17,7 @@ import {
   layouts,
   matchPatientRoute,
   isMedicalRoute,
+  isMessagingRoute,
   medicalPath,
   nutritionPath,
   packagePath,
@@ -43,11 +44,19 @@ export function AppShell({
   const route = matchPatientRoute(location.pathname)
   const policy = layouts[route.layout]
   const showNavigation = policy.bottomNavigation && state !== undefined
+  const hasThread =
+    route === patientRoutes.careConversation ||
+    route === patientRoutes.supportTicket
   const isAuth = route.layout === 'authentication'
   const focusOnEntry =
     isAuth ||
     (navigationType !== 'POP' && location.state?.authTransition === true)
   const welcome = route.path === authRoutes.mobile.path
+  const accountNoticePage =
+    route === patientRoutes.account ||
+    route === patientRoutes.editProfile ||
+    route === patientRoutes.privacy ||
+    route === patientRoutes.notifications
   const shellRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const navRef = useRef<HTMLElement>(null)
@@ -61,6 +70,23 @@ export function AppShell({
       window.history.scrollRestoration = original
     }
   }, [])
+
+  useLayoutEffect(() => {
+    const shell = shellRef.current
+    const viewport = window.visualViewport
+    if (!hasThread || !shell || !viewport) return
+    const resize = () => {
+      shell.style.setProperty('--hf-visible-height', viewport.height + 'px')
+      shell.toggleAttribute('data-short-thread', viewport.height < 480)
+    }
+    resize()
+    viewport.addEventListener('resize', resize)
+    return () => {
+      viewport.removeEventListener('resize', resize)
+      shell.style.removeProperty('--hf-visible-height')
+      shell.removeAttribute('data-short-thread')
+    }
+  }, [hasThread])
 
   useLayoutEffect(() => {
     const shell = shellRef.current
@@ -96,7 +122,9 @@ export function AppShell({
         window.scrollTo(0, savedY)
         restoring =
           window.scrollY < savedY &&
-          route.section === 'doctors' &&
+          (route.section === 'doctors' ||
+            route === patientRoutes.messages ||
+            route === patientRoutes.support) &&
           typeof ResizeObserver !== 'undefined' &&
           Boolean(mainRef.current)
       }
@@ -135,13 +163,7 @@ export function AppShell({
       window.removeEventListener('touchstart', onUserInput)
       window.removeEventListener('keydown', onUserInput)
     }
-  }, [
-    focusOnEntry,
-    location.key,
-    location.pathname,
-    navigationType,
-    route.section,
-  ])
+  }, [focusOnEntry, location.key, location.pathname, navigationType, route])
 
   function goBack() {
     if (
@@ -203,6 +225,9 @@ export function AppShell({
       data-welcome={welcome || undefined}
       data-has-nav={showNavigation || undefined}
       data-medical-page={isMedicalRoute(route) || undefined}
+      data-messaging-page={isMessagingRoute(route) || undefined}
+      data-thread-page={hasThread || undefined}
+      data-account-notice-page={accountNoticePage || undefined}
       data-care-page={
         route === patientRoutes.care ||
         route === patientRoutes.subscriptionDetails ||
@@ -222,6 +247,7 @@ export function AppShell({
         پرش به محتوا
       </a>
       {isAuth && !welcome && <BrandCurve className="hf-auth-corner" />}
+      {accountNoticePage && <BrandCurve className="hf-account-shell-curve" />}
       <PageContainer>
         <AppHeader
           variant={policy.header}

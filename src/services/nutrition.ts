@@ -43,6 +43,7 @@ export type RevisionRequest = RevisionInput &
 
 export type NutritionEvent = Readonly<{
   id: string
+  at?: string
   kind:
     | 'first-publication'
     | 'additional-plan-publication'

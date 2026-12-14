@@ -1,0 +1,206 @@
+@layer components {
+  .hf-account,
+  .hf-account-edit,
+  .hf-account-settings {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .hf-account-edit > fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .hf-account .hf-account-identity {
+    padding: 1rem;
+  }
+  .hf-account:has(.hf-account-identity) {
+    gap: 0.625rem;
+  }
+  .hf-account-identity .hf-hero-content {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .hf-account-person {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+  .hf-account-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-soft-red);
+    color: var(--color-action);
+  }
+  .hf-account-avatar > svg {
+    width: 2rem;
+    height: 2rem;
+  }
+  .hf-account-person-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .hf-account-person-info h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+  .hf-account-person-info p {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  .hf-account-person-info .hf-account-goal {
+    margin-top: 0.375rem;
+    padding-top: 0.375rem;
+    border-top: 1px solid currentColor;
+  }
+  .hf-account-basics {
+    font-size: 0.75rem;
+    opacity: 0.9;
+  }
+  .hf-account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+  .hf-account-grid > *,
+  .hf-account-locked {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 5rem;
+    border-radius: 1.25rem;
+    padding: 0.5rem;
+  }
+  .hf-account-grid svg,
+  .hf-account-row > svg:first-child {
+    color: var(--color-action);
+  }
+  .hf-account.hf-account-privacy,
+  .hf-account
+    :is(
+      .hf-account-grid,
+      .hf-account-settings,
+      .hf-account-actions,
+      .hf-account-fields
+    ) {
+    --hf-outline: var(--color-border-control);
+    --hf-action-text: var(--color-ink);
+  }
+  .hf-account .hf-account-identity > .hf-brand-curve {
+    inset-inline: 0 auto;
+    transform: none;
+    opacity: 0.8;
+  }
+  .hf-account-locked {
+    border: 1px solid var(--color-border-light);
+    color: var(--color-muted);
+  }
+  .hf-account-settings {
+    gap: 0.25rem;
+  }
+  .hf-account-row.hf-button {
+    min-height: 2.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+    justify-content: start;
+    background: var(--color-surface);
+  }
+  .hf-account-row > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .hf-account-row small,
+  .hf-account-consent-date {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .hf-account-actions,
+  .hf-account-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .hf-account-actions > *,
+  .hf-account-fields > *,
+  .hf-account-goals > * {
+    min-width: 0;
+  }
+  .hf-account-fields .hf-birth-trigger {
+    white-space: normal;
+    gap: 0.25rem;
+  }
+  .hf-account-edit input[readonly] {
+    background: var(--color-neutral-surface);
+    text-align: right;
+  }
+  .hf-account-goals > legend {
+    background: var(--color-soft-red);
+    padding: 0.5rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    color: var(--color-action);
+  }
+  .hf-account-goals.hf-auth-goals .hf-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .hf-account-goals {
+    --hf-auth-control-border: var(--color-border-control);
+  }
+  .hf-account-goals.hf-auth-goals .hf-choice {
+    min-block-size: 3.375rem;
+    padding: 0.25rem 0.5rem;
+  }
+  .hf-account-goals.hf-auth-goals .hf-choice span {
+    gap: 0.125rem;
+  }
+  .hf-account-privacy > section {
+    background: var(--color-soft-red);
+    border-radius: 1.25rem;
+    padding: 0.625rem;
+    display: grid;
+    gap: 0.375rem;
+  }
+  .hf-account-privacy h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-action);
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .hf-account-privacy section > p {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .hf-account-help {
+    background: var(--color-surface);
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+  }
+  .hf-account-withdraw {
+    --hf-outline: var(--color-action);
+    --hf-action-text: var(--color-action);
+  }
+  .hf-account-text-button {
+    justify-self: start;
+    font-size: 0.8125rem;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 340px) {
+    .hf-account-fields {
+      grid-template-columns: 1fr;
+    }
+  }
+}

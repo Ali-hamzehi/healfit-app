@@ -301,6 +301,7 @@ test('recovers from SMS errors, permits phone correction and can sign out', asyn
   await verifyCode(page)
   await primaryNav(page).getByRole('link', { name: 'حساب من' }).click()
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   await page.reload()
   await expect(page).toHaveURL(/\/auth$/)
   await expect(primaryNav(page)).toHaveCount(0)

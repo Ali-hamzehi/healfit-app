@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import {
   patientRoutes,
+  supportCreatePath,
   orderPath,
   subscriptionPath,
   usePatientLinkState,
@@ -153,6 +154,19 @@ export function OrderDetailsPage({
           to={patientRoutes.orders.path}
         >
           سوابق سفارش‌ها
+        </ButtonLink>
+        <ButtonLink
+          variant="outline"
+          state={origin}
+          to={supportCreatePath({
+            category:
+              entry.payment.status === 'confirmed' ? 'refund' : 'payment',
+            order: entry.order.id,
+          })}
+        >
+          {entry.payment.status === 'confirmed'
+            ? 'پشتیبانی بازپرداخت سفارش'
+            : 'پشتیبانی پرداخت سفارش'}
         </ButtonLink>
         {entry.canCancel && !cancellation && (
           <ButtonLink

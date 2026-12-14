@@ -129,7 +129,12 @@ test('08D keeps eligible history readable and patient messaging closed', async (
   await capture(page, '08D-expired-390x844')
   await capture(page, '08D-expired-full-390', true)
   await page.getByRole('link', { name: 'گفتگوهای قبلی' }).click()
-  await expect(page.getByText('گفتگوهای قبلی فقط خواندنی هستند')).toBeVisible()
+  await expect(
+    page.getByText('ارسال پیام جدید در این گفتگو امکان‌پذیر نیست.'),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'تاریخچهٔ پیام‌ها' }),
+  ).toBeVisible()
   await expect(page.getByRole('button', { name: /ارسال/ })).toHaveCount(0)
   await page.goBack()
   await page.getByRole('link', { name: 'برنامه‌های غذایی قبلی' }).click()

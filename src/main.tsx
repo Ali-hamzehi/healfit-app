@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import '@fontsource-variable/vazirmatn'
 import { AppRoutes } from '@/app/AppRoutes'
 import '@/styles/global.css'
@@ -11,10 +11,12 @@ if (!root) {
   throw new Error('Missing application root element')
 }
 
+const router = createBrowserRouter([{ path: '*', element: <AppRoutes /> }], {
+  basename: import.meta.env.BASE_URL,
+})
+
 createRoot(root).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AppRoutes />
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

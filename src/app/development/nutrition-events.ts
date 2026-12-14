@@ -68,6 +68,7 @@ export function publishNutrition(
   const events: NutritionEvent[] = [
     {
       id: 'publication:' + version.id,
+      at: version.publication.at,
       kind:
         kind === 'initial'
           ? initialPlans.length
@@ -85,6 +86,7 @@ export function publishNutrition(
     )
     events.push({
       id: 'revision-published:' + request.id + ':' + version.id,
+      at: version.publication.at,
       kind: 'revision-published',
       versionId: version.id,
       requestId: request.id,
@@ -110,6 +112,7 @@ export function recallNutrition(
   owner: string,
   period: string,
   versionId: string,
+  now?: number,
 ) {
   const data = memory.read(owner, period)
   if (
@@ -125,7 +128,12 @@ export function recallNutrition(
       data.currentVersionId === versionId ? null : data.currentVersionId,
     events: [
       ...data.events,
-      { id: 'recall:' + versionId, kind: 'recall', versionId },
+      {
+        id: 'recall:' + versionId,
+        kind: 'recall',
+        versionId,
+        at: now === undefined ? undefined : new Date(now).toISOString(),
+      },
     ],
   })
   return true

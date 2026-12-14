@@ -87,6 +87,27 @@ export function Textarea({
   )
 }
 
+export function FilePicker({
+  id,
+  label,
+  caption,
+  ...props
+}: Omit<ComponentPropsWithRef<'input'>, 'type' | 'children' | 'id'> & {
+  id: string
+  label: ReactNode
+  caption?: string
+}) {
+  return (
+    <div className="hf-med-file-picker">
+      <input {...props} id={id} type="file" className="sr-only" />
+      <label className="hf-button" htmlFor={id} aria-hidden="true">
+        {label}
+      </label>
+      {caption && <bdi>{caption}</bdi>}
+    </div>
+  )
+}
+
 export function Select({
   className = '',
   children,

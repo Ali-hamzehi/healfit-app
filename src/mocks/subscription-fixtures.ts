@@ -40,8 +40,30 @@ const homePeriod: PurchasedSubscription = {
   },
 }
 
+const previousHomePeriod: PurchasedSubscription = {
+  ...homePeriod,
+  id: 'demo-sub-home-history',
+  orderId: 'demo-home-purchase-history',
+  confirmedAt: '2026-10-08T11:30:00Z',
+  createdAt: '2026-10-08T11:30:00Z',
+  purchase: {
+    ...homePeriod.purchase,
+    package: {
+      ...homePeriod.purchase.package,
+      name: 'دوره تغذیه ۶۰ روزه',
+      days: 60,
+    },
+  },
+  activity: {
+    record: { status: 'unavailable' },
+    startAt: '2026-10-09T20:30:00Z',
+    expiresAt: '2026-12-08T20:30:00Z',
+    conversation: { id: 'demo-conv-home-history' },
+  },
+}
+
 export function subscriptionsFor(
   ownerId: string,
 ): readonly PurchasedSubscription[] {
-  return ownerId === owner ? [homePeriod] : []
+  return ownerId === owner ? [homePeriod, previousHomePeriod] : []
 }

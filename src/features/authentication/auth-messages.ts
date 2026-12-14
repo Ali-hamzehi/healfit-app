@@ -15,4 +15,5 @@ export const authMessages: Record<AuthFailure, string> = {
   restricted: 'حساب محدود شده؛ با پشتیبانی تماس بگیرید',
   'invalid-profile': 'اطلاعات لازم را کامل کنید.',
   'invalid-consent': 'ثبت پذیرش انجام نشد. دوباره تلاش کنید.',
+  'profile-conflict': 'اطلاعات حساب تغییر کرده است. نسخهٔ تازه را بررسی کنید.',
 }

@@ -20,6 +20,7 @@ import {
   simulateOrderPayment,
   type DevOrderCase,
 } from './mock-payment-outcomes'
+import type { PublishPatientEvent } from '@/services/message-events'
 
 const cases: Record<DevOrderCase, string> = {
   ordinary: 'ثبت عادی سفارش',
@@ -39,6 +40,7 @@ export default function OrderScenariosPage({
   onCheckout,
   onOpenOrder,
   now,
+  publish,
 }: {
   accountId?: string
   orders: OrderService
@@ -48,6 +50,7 @@ export default function OrderScenariosPage({
   onCheckout: (scenario: DevOrderCase, path: string) => void
   onOpenOrder: (id: string) => void
   now: () => Date
+  publish: PublishPatientEvent
 }) {
   const [scenario, setScenario] = useState<DevOrderCase>('ordinary')
   const [selected, setSelected] = useState('')
@@ -179,6 +182,7 @@ export default function OrderScenariosPage({
                       orderId: selected,
                       status,
                       now,
+                      publish,
                     })
                     if (result === 'unavailable') setIssue(true)
                     else onOpenOrder(selected)

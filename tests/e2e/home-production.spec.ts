@@ -25,6 +25,7 @@ test('logout and new onboarding isolate Home data across accounts at narrow widt
   await expect(page.getByText('دکتر نیلوفر احمدی')).toBeVisible()
   await page.getByRole('link', { name: 'حساب من', exact: true }).click()
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   await expect(page).toHaveURL(/\/auth$/)
   await expect(page.getByText('دکتر نیلوفر احمدی')).toHaveCount(0)
   await page.goto('/')

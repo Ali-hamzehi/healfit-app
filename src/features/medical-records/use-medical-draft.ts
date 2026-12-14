@@ -92,45 +92,50 @@ export function useMedicalDraft({
   return { values, change, persist, status, dirty, ack }
 }
 
-export function useDraftLeaveWarning(dirty: boolean, enabled = true) {
+export function useDraftLeaveWarning(
+  dirty: boolean,
+  message = 'تغییرات پرونده هنوز ذخیره نشده است. خروج، تغییرات تأییدنشده را از بین می‌برد.',
+) {
   useEffect(() => {
-    if (!dirty || !enabled) return
-    const message =
-      'تغییرات پرونده هنوز ذخیره نشده است. خروج، تغییرات تأییدنشده را از بین می‌برد.'
+    if (!dirty) return
     const beforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ''
     }
     const beforeRoute = (event: Event) => {
-      if (!window.confirm(message)) event.preventDefault()
+      if (!event.defaultPrevented && !window.confirm(message))
+        event.preventDefault()
     }
     const beforeLink = (event: MouseEvent) => {
       if (
+        !event.defaultPrevented &&
         event.target instanceof Element &&
         event.target.closest('a[href^="/"]')
       )
         beforeRoute(event)
     }
     const originalIndex = window.history.state?.idx as number | undefined
-    const beforePop = () => {
+    const beforePop = (event: PopStateEvent) => {
       const index = window.history.state?.idx as number | undefined
       if (
         originalIndex !== undefined &&
         index !== undefined &&
         index !== originalIndex &&
         !window.confirm(message)
-      )
+      ) {
+        event.stopImmediatePropagation()
         window.history.go(originalIndex - index)
+      }
     }
     window.addEventListener('beforeunload', beforeUnload)
     window.addEventListener('hf:before-back', beforeRoute)
-    window.addEventListener('popstate', beforePop)
+    window.addEventListener('popstate', beforePop, true)
     document.addEventListener('click', beforeLink, true)
     return () => {
       window.removeEventListener('beforeunload', beforeUnload)
       window.removeEventListener('hf:before-back', beforeRoute)
-      window.removeEventListener('popstate', beforePop)
+      window.removeEventListener('popstate', beforePop, true)
       document.removeEventListener('click', beforeLink, true)
     }
-  }, [dirty, enabled])
+  }, [dirty, message])
 }

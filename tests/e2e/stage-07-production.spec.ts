@@ -118,6 +118,7 @@ test('owned order survives reload but cannot be opened after switching accounts'
   await expect(page.getByText(id, { exact: true })).toBeVisible()
   await page.goto('/account')
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   await expect(page).toHaveURL(/\/auth$/)
   await page.goto(details)
   await expect(page).toHaveURL(/\/auth$/)

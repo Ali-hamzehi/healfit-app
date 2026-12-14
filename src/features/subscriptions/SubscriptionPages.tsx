@@ -5,7 +5,6 @@ import { checkoutPath, patientRoutes, subscriptionPath } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
 import { Icon } from '@/components/ui/Icon'
 import { Card, HeroCard, SectionHeader } from '@/components/ui/Surfaces'
-import { DestinationPage } from '@/app/DestinationPage'
 import { denialText } from '@/features/doctors/catalog-content'
 import { useStageQuery } from '@/features/doctors/use-stage-query'
 import type { CatalogService } from '@/services/catalog'
@@ -27,7 +26,6 @@ import {
 } from './SubscriptionUI'
 
 type Props = { service: SubscriptionService; accountId: string }
-type ClinicalDestination = 'careConversation'
 
 function useCareList({ service, accountId }: Props) {
   const load = useCallback(
@@ -448,48 +446,5 @@ export function RenewalPage(props: RenewalProps) {
         />
       )}
     </div>
-  )
-}
-
-function ClinicalRecordBoundary({
-  destination,
-  id,
-  ...props
-}: Props & { destination: ClinicalDestination; id: string }) {
-  const { result, retry } = useCareRecord(props, id)
-  const period = result?.kind === 'ready' ? result.data : undefined
-  const access = period?.access
-  const allowed = access?.sendTherapeuticMessage || access?.readConversations
-  if (!allowed)
-    return (
-      <CareFeedback
-        kind={result?.kind === 'ready' ? 'unavailable' : result?.kind}
-        retry={retry}
-        empty="این خدمت برای دورهٔ انتخاب‌شده در دسترس نیست"
-        action={historyAction}
-      />
-    )
-  return (
-    <div className="hf-care">
-      {!access?.sendTherapeuticMessage && (
-        <Alert title="گفتگوهای قبلی فقط خواندنی هستند">
-          ارسال پیام درمانی جدید برای این دوره بسته است.
-        </Alert>
-      )}
-      <DestinationPage destination={destination} />
-    </div>
-  )
-}
-
-export function ClinicalPlaceholder({
-  destination,
-  ...props
-}: Props & { destination: ClinicalDestination }) {
-  const [params] = useSearchParams()
-  const id = params.get('subscription')
-  return id ? (
-    <ClinicalRecordBoundary {...props} destination={destination} id={id} />
-  ) : (
-    <DestinationPage destination={destination} />
   )
 }

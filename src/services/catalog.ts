@@ -16,7 +16,17 @@ export type Doctor = Readonly<{
     publicLicense?: string
   }
   bio?: string
-  schedule?: { days: string; hours: string; responseWorkingHours?: number }
+  schedule?: {
+    days: string
+    hours: string
+    responseWorkingHours?: number
+    windows?: readonly {
+      weekday: number
+      startMinute: number
+      endMinute: number
+    }[]
+    leave?: readonly { startAt: string; endAt: string }[]
+  }
   education?: readonly {
     id: string
     title: string

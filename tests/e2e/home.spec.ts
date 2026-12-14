@@ -469,13 +469,19 @@ test('preserves the plan and conversation IDs, navigation history and unread sta
   await expect(nav(page)).toHaveCount(0)
   await page.getByRole('button', { name: 'بازگشت' }).click()
   await page.getByRole('button', { name: 'بازگشت' }).click()
+  await expect(page.getByText('۲ پیام خوانده‌نشده')).toBeVisible()
   await team(page).click()
   await expect(page).toHaveURL(
     /\/messages\/care\?conversation=demo-conv-01&subscription=demo-sub-01$/,
   )
-  await expect(page.getByRole('heading', { name: 'نمای موقت' })).toBeVisible()
+  await expect(
+    page.getByText('این گفتگو جایگزین اورژانس نیست — ۱۱۵'),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('textbox', { name: 'پیام خود را بنویسید…' }),
+  ).toBeVisible()
   await page.goBack()
-  await expect(page.getByText('۲ پیام خوانده‌نشده')).toBeVisible()
+  await expect(page.getByText('پیام خوانده‌نشده‌ای ندارید')).toBeVisible()
 })
 
 test('links to authorized expiry history and leaves general support reachable', async ({

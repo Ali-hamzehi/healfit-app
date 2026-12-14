@@ -1,90 +1,12 @@
-import { Button, TextLink } from '@/components/ui/Actions'
 import { Card } from '@/components/ui/Surfaces'
-import { patientRoutes, usePatientLinkState } from './routes'
-import type { NutritionDestination, PatientRouteId } from './routes'
 
-type PlaceholderRoute = keyof typeof placeholderDetails
-
-const placeholderDetails = {
-  messages: {
-    description: 'این صفحه برای بررسی مسیر پیام‌هاست.',
-    links: ['careConversation', 'support'],
-  },
-  education: {
-    description: 'طراحی بصری بخش آموزش به مرحلهٔ بعدی طراحی موکول شده است.',
-  },
-  account: {
-    description: 'این صفحه برای بررسی مسیرهای حساب من است.',
-    links: ['orders', 'history'],
-  },
-  notifications: { description: 'فهرست اعلان‌ها در مرحلهٔ مربوط اضافه می‌شود.' },
-  support: {
-    description: 'فهرست درخواست‌های پشتیبانی در مرحلهٔ مربوط اضافه می‌شود.',
-  },
-  careConversation: {
-    description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
-  },
-} satisfies Record<
-  Exclude<
-    PatientRouteId,
-    | 'home'
-    | 'doctors'
-    | 'doctorProfile'
-    | 'packageDetails'
-    | 'packageCheckout'
-    | 'doctorReferral'
-    | 'referralStatus'
-    | 'referralRecommendations'
-    | 'orders'
-    | 'payment'
-    | 'orderDetails'
-    | 'cancelOrder'
-    | 'care'
-    | 'history'
-    | 'renewal'
-    | 'subscriptionDetails'
-    | 'medicalRecord'
-    | 'medicalConsent'
-    | 'medicalIntake'
-    | 'medicalDocuments'
-    | 'medicalReview'
-    | 'medicalRequest'
-    | 'medicalHistory'
-    | NutritionDestination
-  >,
-  { description: string; links?: PatientRouteId[] }
->
-
-export function DestinationPage({
-  destination,
-  onSignOut,
-}: {
-  destination: PlaceholderRoute
-  onSignOut?: () => void
-}) {
-  const state = usePatientLinkState()
-  const details = placeholderDetails[destination]
-
+export function DestinationPage() {
   return (
     <Card className="hf-placeholder">
       <h2 className="text-section">نمای موقت</h2>
-      <p className="text-body text-muted">{details.description}</p>
-      {'links' in details && (
-        <ul className="hf-placeholder-links">
-          {details.links.map((id) => (
-            <li key={id}>
-              <TextLink to={patientRoutes[id].path} state={state}>
-                {patientRoutes[id].title}
-              </TextLink>
-            </li>
-          ))}
-        </ul>
-      )}
-      {onSignOut && (
-        <Button variant="outline" onClick={onSignOut}>
-          خروج از حساب
-        </Button>
-      )}
+      <p className="text-body text-muted">
+        طراحی بصری بخش آموزش به مرحلهٔ بعدی طراحی موکول شده است.
+      </p>
     </Card>
   )
 }

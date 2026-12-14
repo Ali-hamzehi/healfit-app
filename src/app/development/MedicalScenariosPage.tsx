@@ -27,7 +27,7 @@ import type {
 } from '@/services/medical-records'
 import type { PurchasedSubscription } from '@/services/subscriptions'
 import { fieldValue, fieldsOf } from '@/features/medical-records/form-values'
-import type { SubscriptionScenario } from './SubscriptionScenariosPage'
+import type { SubscriptionScenario } from './subscription-scenarios'
 
 const scenarios = {
   consent: 'رضایت ثبت‌نشده',
@@ -63,6 +63,7 @@ export type MedicalScenario = {
   failure?: readonly [MedicalMockOperation, MedicalMockFailure]
   care: SubscriptionScenario
   expire?: true
+  events?: readonly import('@/services/message-events').PatientEvent[]
 }
 
 function consent(owner: string, version: string): MedicalConsent {
@@ -333,6 +334,28 @@ function makeScenario(owner: string, scenario: ScenarioId): MedicalScenario {
     care: { now, records: [period], path },
     failure: problems[scenario],
     expire: scenario === 'expired-session' ? true : undefined,
+    events: request
+      ? [
+          {
+            id: 'medical-completion:' + request.id,
+            kind: 'medical-completion',
+            owner,
+            at: request.at,
+            targetId: request.id,
+            subscriptionId,
+          },
+        ]
+      : status === 'approved'
+        ? [
+            {
+              id: 'medical-approved:' + id,
+              kind: 'medical-approved',
+              owner,
+              at: requestedAt,
+              targetId: subscriptionId,
+            },
+          ]
+        : undefined,
   }
 }
 

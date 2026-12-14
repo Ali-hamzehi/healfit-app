@@ -222,6 +222,7 @@ test('free account submits once, reopens from Home, survives reload and is isola
   await expect(page).toHaveURL(requestUrl.toString())
   await nav(page).getByRole('link', { name: 'حساب من' }).click()
   await page.getByRole('button', { name: 'خروج از حساب' }).click()
+  await page.getByRole('button', { name: 'تأیید خروج' }).click()
   await expect(page).toHaveURL(/\/auth$/)
   await requestCode(page, '09123456789')
   await verifyCode(page)

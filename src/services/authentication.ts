@@ -47,6 +47,7 @@ export type ConsentInput = {
 
 export type Account = {
   id: string
+  profileRevision?: number
   profile: Profile
   profileComplete: boolean
   consents: readonly ConsentRecord[]
@@ -81,6 +82,7 @@ export type AuthFailure =
   | 'restricted'
   | 'invalid-profile'
   | 'invalid-consent'
+  | 'profile-conflict'
 export type AuthResult =
   { ok: true } | { ok: false; reason: AuthFailure; retryAt?: number }
 
@@ -88,6 +90,7 @@ export interface AuthenticationService {
   subscribe(listener: () => void): () => void
   restoreSession(): AuthState
   refreshSession(): void
+  recheckDocuments(): void
   requestOtp(phone: string, signal?: AbortSignal): Promise<AuthResult>
   resendOtp(challengeId: number, signal?: AbortSignal): Promise<AuthResult>
   verifyOtp(
@@ -103,6 +106,17 @@ export interface AuthenticationService {
     profile: Profile,
     signal?: AbortSignal,
   ): Promise<AuthResult>
+  registeredMobile(owner: string): string | undefined
+  purchaseBirthDate(owner: string): string | undefined
+  updateProfile(
+    owner: string,
+    profile: Profile,
+    expectedRevision: number,
+    signal?: AbortSignal,
+  ): Promise<AuthResult>
+  withdrawMarketing(owner: string, signal?: AbortSignal): Promise<AuthResult>
+  marketingEligible(owner: string): boolean
+  marketingDocument(owner: string): Omit<ConsentDocument, 'type'> | undefined
   getConsentDocuments(): readonly ConsentDocument[]
   submitConsents(
     consents: ConsentInput,

@@ -57,12 +57,51 @@ const genderOptions = [
 ]
 const birthParts = ['سال', 'ماه', 'روز']
 
-function BirthDateEntry({
+export function ProfileGoalEntry({
+  value,
+  onChange,
+  error,
+  accountEdit,
+}: {
+  value: Profile['goal']
+  onChange: (value: Profile['goal']) => void
+  error?: string
+  accountEdit?: boolean
+}) {
+  return (
+    <>
+      <RadioGroup
+        id="profile-goal"
+        legend={
+          accountEdit ? 'هدف اصلی شما از همراهی با هیلفیت چیست؟' : 'هدف اصلی'
+        }
+        required
+        className={
+          accountEdit ? 'hf-auth-goals hf-account-goals' : 'hf-auth-goals'
+        }
+        value={value}
+        options={goalOptions}
+        onValueChange={(selected) => onChange(selected as Profile['goal'])}
+        aria-invalid={Boolean(error) || undefined}
+        aria-describedby={error ? 'profile-goal-error' : undefined}
+      />
+      {error && (
+        <p id="profile-goal-error" className="hf-field-error" role="alert">
+          {error}
+        </p>
+      )}
+    </>
+  )
+}
+
+export function BirthDateEntry({
+  label = 'تاریخ تولد',
   value,
   error,
   disabled,
   onChange,
 }: {
+  label?: string
   value: string
   error?: string
   disabled: boolean
@@ -73,7 +112,7 @@ function BirthDateEntry({
   const [message, setMessage] = useState<string>()
   return (
     <>
-      <FormField label="تاریخ تولد" error={error}>
+      <FormField label={label} error={error}>
         {(field) => (
           <Button
             {...field}
@@ -262,22 +301,11 @@ export function ProfilePage({
             disabled={action.pending}
             onChange={(value) => change('birthDate', value)}
           />
-          <RadioGroup
-            id="profile-goal"
-            legend="هدف اصلی"
-            required
-            className="hf-auth-goals"
+          <ProfileGoalEntry
             value={profile.goal}
-            options={goalOptions}
-            onValueChange={(value) => change('goal', value as Profile['goal'])}
-            aria-invalid={Boolean(errors.goal) || undefined}
-            aria-describedby={errors.goal ? 'profile-goal-error' : undefined}
+            onChange={(value) => change('goal', value)}
+            error={errors.goal}
           />
-          {errors.goal && (
-            <p id="profile-goal-error" className="hf-field-error" role="alert">
-              {errors.goal}
-            </p>
-          )}
         </fieldset>
         <AuthError reason={action.error?.reason} />
         <Button
