@@ -375,6 +375,7 @@ test('supports a visible keyboard skip link and primary navigation focus', async
   page,
 }) => {
   await page.goto('/')
+  await expect(page.getByRole('main')).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'پرش به محتوا' })).toBeFocused()
   await page.keyboard.press('Enter')

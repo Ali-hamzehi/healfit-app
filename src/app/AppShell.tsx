@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import {
   Outlet,
   matchPath,
@@ -32,11 +33,13 @@ export function AppShell({
   authBack,
   authTitle,
   pageTitle,
+  systemNotice,
 }: {
   state?: NavigationState
   authBack?: () => void
   authTitle?: string
   pageTitle?: string
+  systemNotice?: ReactNode
 }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -266,6 +269,7 @@ export function AppShell({
         aria-labelledby="patient-page-title"
       >
         <PageContainer className="hf-app-content">
+          {systemNotice}
           {route.path !== patientRoutes.home.path &&
             (policy.header === 'main' || policy.header === 'brand') && (
               <PageHeader title={pageTitle ?? route.title} />

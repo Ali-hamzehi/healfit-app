@@ -73,6 +73,7 @@ export type HomeSnapshot = Readonly<{
   canViewHistory: boolean
   referralId?: string
   referralStatus?: ReferralStatus
+  recommendationsEnabled?: boolean
   firstWeekEducationId?: string
 }>
 

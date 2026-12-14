@@ -214,6 +214,7 @@ it('aborts the old account load and ignores a late result after logout and accou
       <AppRoutes authentication={auth} home={home} />
     </MemoryRouter>,
   )
+  await waitFor(() => expect(oldSignal).toBeDefined())
   expect(screen.getByRole('status').textContent).toContain('در حال بارگذاری')
 
   act(() => auth.signOut())

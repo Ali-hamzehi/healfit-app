@@ -1,9 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { createMessagingDrafts } from '@/features/messaging/messaging-drafts'
 import { fictionalAccounts } from '@/mocks/authentication-fixtures'
 import { catalogDoctors } from '@/mocks/catalog-fixtures'
 import { createMockMessageEvents } from '@/mocks/message-channel'
-import { createMockClinicalMessaging } from '@/mocks/mock-clinical-messaging'
+import {
+  createClinicalMockRecords,
+  createMockClinicalMessaging,
+} from '@/mocks/mock-clinical-messaging'
+import type { Connectivity } from '@/services/connectivity'
 import { createMockSupportTickets } from '@/mocks/mock-support-tickets'
 import { seedSupportTickets } from '@/mocks/support-fixtures'
 import type { AuthenticationService } from '@/services/authentication'
@@ -27,6 +37,7 @@ export function useMessagingSession({
   careClock,
   scenario,
   publish,
+  connectivity,
 }: {
   owner?: string
   session?: string
@@ -38,21 +49,25 @@ export function useMessagingSession({
   careClock: number
   scenario?: MessagingScenario
   publish?: PublishMessageEvent
+  connectivity: Connectivity
 }) {
+  const [records] = useState(createClinicalMockRecords)
   const messaging = useMemo(() => {
     let disposed = false
-    const authorized = () => {
+    const liveSession = () => {
+      authentication.refreshSession()
       const current = authentication.restoreSession()
       return (
         !disposed &&
         owner !== undefined &&
-        currentAccount() === owner &&
         current.kind === 'session' &&
-        current.account.id + ':' + current.expiresAt === session
+        current.account.id + ':' + current.expiresAt === session &&
+        authentication.resolveOnboarding(current.account) === 'complete'
       )
     }
+    const authorized = () => liveSession() && currentAccount() === owner
     const now = () => scenario?.now() ?? careClock
-    const online = () => navigator.onLine && (scenario?.isOnline() ?? true)
+    const online = () => connectivity.online() && (scenario?.isOnline() ?? true)
     const events = createMockMessageEvents()
     const common = {
       owner,
@@ -68,6 +83,11 @@ export function useMessagingSession({
     const clinical = createMockClinicalMessaging({
       ...common,
       subscriptions,
+      records: scenario ? undefined : records,
+      revalidate: async (account, signal) =>
+        authorized() &&
+        (await subscriptions.list(account, signal)).kind === 'ready' &&
+        authorized(),
       patientName,
       scheduleFor: (doctor) =>
         (catalogDoctors as readonly Doctor[]).find(({ id }) => id === doctor)
@@ -99,6 +119,7 @@ export function useMessagingSession({
       drafts,
       events,
       authorized,
+      liveSession,
       hasUnsent: () => clinical.hasUnsent() || drafts.hasUnsent(),
       close() {
         disposed = true
@@ -111,11 +132,13 @@ export function useMessagingSession({
   }, [
     authentication,
     careClock,
+    connectivity,
     currentAccount,
     orders,
     owner,
     patientName,
     publish,
+    records,
     scenario,
     session,
     subscriptions,
@@ -133,27 +156,23 @@ export function useMessagingSession({
       event.returnValue = ''
     }
     const unsubscribe = authentication.subscribe(() => {
-      if (messaging.authorized()) return
+      if (messaging.liveSession()) return
       if (!discardConfirmed.current && messaging.hasUnsent())
         setLostUnsent(true)
       messaging.close()
     })
-    window.addEventListener('online', connection)
-    window.addEventListener('offline', connection)
-    window.addEventListener('pageshow', connection)
+    const stopConnection = connectivity.subscribe(connection)
     window.addEventListener('beforeunload', leave)
     return () => {
       mounted.current = undefined
       unsubscribe()
-      window.removeEventListener('online', connection)
-      window.removeEventListener('offline', connection)
-      window.removeEventListener('pageshow', connection)
+      stopConnection()
       window.removeEventListener('beforeunload', leave)
       queueMicrotask(() => {
         if (mounted.current !== messaging) messaging.close()
       })
     }
-  }, [authentication, messaging])
+  }, [authentication, connectivity, messaging])
   function signOut() {
     discardConfirmed.current = true
     setLostUnsent(false)
@@ -163,5 +182,14 @@ export function useMessagingSession({
       discardConfirmed.current = false
     }
   }
-  return { ...messaging, signOut, lostUnsent: !session && lostUnsent }
+  const synchronizing = useSyncExternalStore(
+    messaging.clinical.service.subscribe,
+    messaging.clinical.isSynchronizing,
+  )
+  return {
+    ...messaging,
+    signOut,
+    lostUnsent: !session && lostUnsent,
+    synchronizing,
+  }
 }

@@ -31,6 +31,8 @@ export default defineConfig({
         'stage-10-production.spec.ts',
         'stage-11-production.spec.ts',
         'stage-12-production.spec.ts',
+        'stage-13-production.spec.ts',
+        'stage-13-worker.spec.ts',
       ],
     },
     {
@@ -81,6 +83,11 @@ export default defineConfig({
     {
       name: 'account-notifications',
       testMatch: 'stage-12-scenarios.spec.ts',
+      use: { baseURL: devURL },
+    },
+    {
+      name: 'pwa-scenarios',
+      testMatch: 'stage-13-scenarios.spec.ts',
       use: { baseURL: devURL },
     },
   ],

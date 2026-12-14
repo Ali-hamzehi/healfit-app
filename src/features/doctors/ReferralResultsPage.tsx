@@ -46,7 +46,11 @@ const statusCopy: Record<
 }
 
 type ReferralProps = { accountId: string; service: ReferralService }
-export function ReferralStatusPage({ accountId, service }: ReferralProps) {
+export function ReferralStatusPage({
+  accountId,
+  service,
+  recommendationsEnabled = true,
+}: ReferralProps & { recommendationsEnabled?: boolean }) {
   const [params] = useSearchParams()
   const referralId = params.get('referral')
   const origin = usePatientLinkState()
@@ -66,6 +70,8 @@ export function ReferralStatusPage({ accountId, service }: ReferralProps) {
     )
   const request = result.data
   const copy = statusCopy[request.status]
+  const showRecommendations =
+    request.status === 'sent' && recommendationsEnabled
   return (
     <div className="hf-stage hf-referral-status">
       <HeroCard className="hf-referral-status-hero" curve="subscription">
@@ -78,7 +84,11 @@ export function ReferralStatusPage({ accountId, service }: ReferralProps) {
           {copy.label}
         </StatusBadge>
         <h2>{copy.title}</h2>
-        <p>{copy.info}</p>
+        <p>
+          {request.status === 'sent' && !recommendationsEnabled
+            ? 'مشاهدهٔ پیشنهادها موقتاً در دسترس نیست.'
+            : copy.info}
+        </p>
         <p className="hf-referral-id">
           شناسهٔ درخواست <bdi>{request.id}</bdi>
         </p>
@@ -89,7 +99,7 @@ export function ReferralStatusPage({ accountId, service }: ReferralProps) {
           {request.responseLabel ?? 'زمان پاسخ هنوز اعلام نشده است.'}
         </p>
       )}
-      {request.status === 'sent' && (
+      {showRecommendations && (
         <ButtonLink
           state={origin}
           to={referralPath('referralRecommendations', request.id)}
@@ -98,7 +108,7 @@ export function ReferralStatusPage({ accountId, service }: ReferralProps) {
         </ButtonLink>
       )}
       <ButtonLink
-        variant={request.status === 'sent' ? 'outline' : 'primary'}
+        variant={showRecommendations ? 'outline' : 'primary'}
         to={patientRoutes.home.path}
       >
         بازگشت به خانه <Icon icon={House} size={20} />

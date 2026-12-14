@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { AuthenticationService } from '@/services/authentication'
+import type { Connectivity } from '@/services/connectivity'
 import type { NotificationFailure } from '@/services/notifications'
 import {
   createMockNotifications,
@@ -30,12 +31,14 @@ export function useNotificationSession({
   authentication,
   scenario,
   events,
+  connectivity,
 }: {
   owner?: string
   session?: string
   authentication: AuthenticationService
   scenario?: NotificationScenario
   events: ReturnType<typeof createMockMessageEvents>
+  connectivity: Connectivity
 }) {
   const instance = useMemo(() => {
     const authorized = () => {
@@ -48,7 +51,7 @@ export function useNotificationSession({
         authentication.resolveOnboarding(state.account) === 'complete'
       )
     }
-    const online = () => navigator.onLine && (scenario?.online?.() ?? true)
+    const online = () => connectivity.online() && (scenario?.online?.() ?? true)
     const now = scenario?.now ?? homeSubscriptionClock
     const store = createMockNotifications({
       owner,
@@ -61,7 +64,7 @@ export function useNotificationSession({
       beforeCommit: scenario?.beforeCommit,
     })
     return { ...store, authorized, online, now }
-  }, [authentication, owner, scenario, session])
+  }, [authentication, connectivity, owner, scenario, session])
 
   const [status, setStatus] = useState<{
     instance: typeof instance
@@ -110,23 +113,19 @@ export function useNotificationSession({
       if (owner) events.clear()
       instance.close()
     })
-    window.addEventListener('online', refresh)
-    window.addEventListener('offline', refresh)
-    window.addEventListener('pageshow', refresh)
+    const stopConnection = connectivity.subscribe(refresh)
     refresh()
     return () => {
       mounted.current = undefined
       active.current?.abort()
       stopEvents()
       stopAuth()
-      window.removeEventListener('online', refresh)
-      window.removeEventListener('offline', refresh)
-      window.removeEventListener('pageshow', refresh)
+      stopConnection()
       queueMicrotask(() => {
         if (mounted.current !== instance) instance.close()
       })
     }
-  }, [authentication, events, instance, owner, refresh])
+  }, [authentication, connectivity, events, instance, owner, refresh])
   const snapshot = useSyncExternalStore(instance.service.subscribe, () =>
     owner ? instance.service.snapshot(owner) : undefined,
   )

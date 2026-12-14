@@ -10,12 +10,11 @@ export type HomeAction = {
 
 export function homeReferralAction(home: HomeSnapshot): HomeAction | undefined {
   if (!home.referralId) return
+  const showRecommendations =
+    home.referralStatus === 'sent' && home.recommendationsEnabled !== false
   return {
-    label: home.referralStatus === 'sent' ? 'مشاهده پیشنهادها' : 'مشاهده وضعیت',
-    route:
-      home.referralStatus === 'sent'
-        ? 'referralRecommendations'
-        : 'referralStatus',
+    label: showRecommendations ? 'مشاهده پیشنهادها' : 'مشاهده وضعیت',
+    route: showRecommendations ? 'referralRecommendations' : 'referralStatus',
     context: { referral: home.referralId },
   }
 }

@@ -85,9 +85,7 @@ export function AccountPage({
   hasUnsent: () => boolean
   onSignOut: () => void
 }) {
-  const [dialog, setDialog] = useState<
-    'mobile' | 'logout' | 'install' | 'about'
-  >()
+  const [dialog, setDialog] = useState<'mobile' | 'logout' | 'about'>()
   const [unsent, setUnsent] = useState(false)
   const origin = usePatientLinkState()
   const location = useLocation()
@@ -202,10 +200,18 @@ export function AccountPage({
           <span>حریم خصوصی و رضایت‌نامه‌ها</span>
           <Icon icon={ChevronLeft} />
         </ButtonLink>
+        <ButtonLink
+          variant="outline"
+          className="hf-account-row"
+          to={patientRoutes.installation.path}
+        >
+          <Icon icon={Download} />
+          <span>راهنمای نصب هیلفیت</span>
+          <Icon icon={ChevronLeft} />
+        </ButtonLink>
         {(
           [
             ['mobile', 'تغییر شماره موبایل', Phone],
-            ['install', 'راهنمای نصب هیلفیت', Download],
             ['about', 'درباره هیلفیت', Info],
           ] as const
         ).map(([name, label, icon]) => (
@@ -268,16 +274,15 @@ export function AccountPage({
         </div>
       </BottomSheet>
       <Dialog
-        open={dialog === 'install' || dialog === 'about'}
+        open={dialog === 'about'}
         onOpenChange={(open) => {
           if (!open) setDialog(undefined)
         }}
-        title={dialog === 'install' ? 'راهنمای نصب هیلفیت' : 'درباره هیلفیت'}
+        title="درباره هیلفیت"
       >
         <p>
-          {dialog === 'install'
-            ? 'می‌توانید از هیلفیت در مرورگر استفاده کنید. دسترسی به گزینهٔ نصب به مرورگر و دستگاه شما بستگی دارد.'
-            : 'هیلفیت برای دسترسی به خدمات تغذیه، پیگیری دوره و ارتباط با تیم درمان طراحی شده است. این نسخه با داده‌های ساختگی اجرا می‌شود.'}
+          هیلفیت برای دسترسی به خدمات تغذیه، پیگیری دوره و ارتباط با تیم درمان
+          طراحی شده است. این نسخه با داده‌های ساختگی اجرا می‌شود.
         </p>
       </Dialog>
     </div>

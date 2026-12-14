@@ -20,7 +20,7 @@ it('renders the Persian Home for the authenticated returning account', async () 
     </MemoryRouter>,
   )
 
-  const main = within(screen.getByRole('main'))
+  const main = within(await screen.findByRole('main', { name: 'سلام، سارا' }))
   expect(
     main.getByRole('heading', { name: 'سلام، سارا', level: 1 }),
   ).toBeInstanceOf(HTMLHeadingElement)

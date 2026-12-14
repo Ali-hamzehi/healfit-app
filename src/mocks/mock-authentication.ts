@@ -2,6 +2,7 @@ import {
   emptyProfile,
   mandatoryConsents,
   type Account,
+  type AccountRestriction,
   type AuthenticationService,
   type AuthFailure,
   type AuthResult,
@@ -24,8 +25,10 @@ import {
   fictionalAccount,
   fictionalProfile,
 } from './authentication-fixtures'
+import { browserConnectionHint } from '@/services/connectivity'
 
 const storageKey = 'healfit:fictional-auth:v1'
+const invalidationKey = 'healfit:auth-invalidation'
 const requestWindow = 600_000
 const validity = 120_000
 const cooldown = 60_000
@@ -51,6 +54,7 @@ type Options = {
   documents?: readonly ConsentDocument[]
   documentSource?: () => readonly ConsentDocument[]
   profileProblem?: () => boolean
+  restriction?: (phone: string) => AccountRestriction | undefined
 }
 
 const success: AuthResult = { ok: true }
@@ -78,6 +82,7 @@ export function createMockAuthentication({
   documents = demoConsentDocuments,
   documentSource = () => documents,
   profileProblem = () => false,
+  restriction = () => undefined,
 }: Options = {}): AuthenticationService {
   const data = load(storage)
   // The legacy fictional onboarding snapshot can survive a reload. Stage 12
@@ -195,11 +200,18 @@ export function createMockAuthentication({
   function readSession() {
     const session = data.session
     const phone = data.restrictedPhone ?? session?.phone
-    if (phone && fictionalAccount(phone)?.scenario === 'restricted') {
+    const policy = phone && restrictionFor(phone)
+    if (phone && policy) {
+      revision++
+      active = undefined
       delete data.session
       data.restrictedPhone = phone
       persist()
-      publish({ kind: 'restricted', phone })
+      publish({ kind: 'restricted', restriction: policy })
+      return
+    }
+    if (data.restrictedPhone) {
+      clearSession()
       return
     }
     if (!session) return
@@ -221,8 +233,26 @@ export function createMockAuthentication({
 
   readSession()
 
+  function restrictionFor(phone: string) {
+    return (
+      restriction(phone) ??
+      (fictionalAccount(phone)?.scenario === 'restricted' ? {} : undefined)
+    )
+  }
+
   function refreshSession() {
-    if (state.kind === 'session' && state.expiresAt <= now()) readSession()
+    if (
+      state.kind === 'session' &&
+      (state.expiresAt <= now() ||
+        (data.session && restrictionFor(data.session.phone)))
+    )
+      readSession()
+    else if (
+      state.kind === 'restricted' &&
+      data.restrictedPhone &&
+      !restrictionFor(data.restrictedPhone)
+    )
+      clearSession()
   }
 
   async function transport(signal?: AbortSignal): Promise<AuthResult> {
@@ -380,7 +410,7 @@ export function createMockAuthentication({
       active = undefined
       revision++
       const fixture = fictionalAccount(phone)
-      if (!fixture || fixture.scenario === 'restricted') {
+      if (!fixture || restrictionFor(phone)) {
         data.restrictedPhone = phone
         readSession()
         return fail('restricted')
@@ -561,7 +591,10 @@ export function createMockAuthentication({
 }
 
 export function createBrowserAuthentication(
-  options: Pick<Options, 'profileProblem' | 'documentSource'> = {},
+  options: Pick<
+    Options,
+    'profileProblem' | 'documentSource' | 'restriction' | 'online'
+  > = {},
 ) {
   let storage: Storage | undefined
   try {
@@ -569,10 +602,72 @@ export function createBrowserAuthentication(
   } catch {
     // The prototype still works without reload persistence.
   }
-  return createMockAuthentication({
+  const marker = () => {
+    try {
+      return window.localStorage.getItem(invalidationKey)
+    } catch {
+      return null
+    }
+  }
+  let generation = marker()
+  // Only fictional onboarding may be restored after a reload. A cold offline
+  // load or an invalidated cloned tab cannot restore the stored demo session.
+  try {
+    if (
+      !browserConnectionHint() ||
+      (generation && storage?.getItem(invalidationKey) !== generation)
+    ) {
+      const saved = load(storage)
+      delete saved.session
+      delete saved.restrictedPhone
+      storage?.setItem(storageKey, JSON.stringify(saved))
+    }
+    if (generation) storage?.setItem(invalidationKey, generation)
+  } catch {
+    storage = undefined
+  }
+  const service = createMockAuthentication({
+    online: browserConnectionHint,
     ...options,
     storage,
     wait: () => new Promise((resolve) => window.setTimeout(resolve, 280)),
-    online: () => navigator.onLine,
   })
+  return {
+    ...service,
+    signOut() {
+      service.signOut()
+      try {
+        generation = crypto.randomUUID()
+        window.localStorage.setItem(invalidationKey, generation)
+        storage?.setItem(invalidationKey, generation)
+      } catch {
+        // The current tab was already cleared.
+      }
+    },
+    watchInvalidation() {
+      const invalidate = () => {
+        const latest = marker()
+        if (!latest || latest === generation) return
+        generation = latest
+        service.signOut()
+        try {
+          storage?.setItem(invalidationKey, latest)
+        } catch {
+          /* Memory already cleared. */
+        }
+      }
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === invalidationKey) invalidate()
+      }
+      window.addEventListener('storage', onStorage)
+      window.addEventListener('pageshow', invalidate)
+      window.addEventListener('focus', invalidate)
+      invalidate()
+      return () => {
+        window.removeEventListener('storage', onStorage)
+        window.removeEventListener('pageshow', invalidate)
+        window.removeEventListener('focus', invalidate)
+      }
+    },
+  } satisfies AuthenticationService
 }

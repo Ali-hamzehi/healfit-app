@@ -60,6 +60,8 @@ describe('route policy', () => {
   })
 
   it('resolves the owned active conversation on a direct, focused route', async () => {
+    // Warm Vitest's module transform separately from the route assertions.
+    await import('@/features/messaging/MessagingRoute')
     const service = createMockAuthentication()
     await service.requestOtp('09123456789')
     const state = service.restoreSession()
@@ -71,7 +73,9 @@ describe('route policy', () => {
         <AppRoutes authentication={service} />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('heading', { name: 'گفتگوی درمانی' })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', { name: 'گفتگوی درمانی' }),
+    ).toBeTruthy()
     expect(
       await screen.findByText('این گفتگو جایگزین اورژانس نیست — ۱۱۵'),
     ).toBeTruthy()

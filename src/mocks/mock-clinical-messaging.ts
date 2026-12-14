@@ -24,11 +24,22 @@ import {
 import { createMessageChannel } from './message-channel'
 import { waitForMock } from './mock-request'
 import { validateClinicalAttachment } from '@/utils/messaging-files'
+import { createSessionSnapshots } from '@/services/private-offline'
 
 type Thread = {
   id: string
   messages: ClinicalMessage[]
   files: Map<string, Blob>
+}
+type QueueEntry = PendingClinicalMessage & { conversationId: string }
+
+export function createClinicalMockRecords() {
+  const accounts = new Map<string, Map<string, Thread>>()
+  return (owner: string) => {
+    const records = accounts.get(owner) ?? new Map<string, Thread>()
+    accounts.set(owner, records)
+    return records
+  }
 }
 type StaffEvent = {
   id: string
@@ -50,6 +61,8 @@ export function createMockClinicalMessaging({
   sendProblem,
   readProblem,
   publish,
+  records,
+  revalidate,
 }: {
   owner?: string
   authorized: () => boolean
@@ -62,10 +75,14 @@ export function createMockClinicalMessaging({
   sendProblem?: () => 'network' | 'uncertain' | undefined
   readProblem?: () => boolean
   publish?: PublishMessageEvent
+  records?: ReturnType<typeof createClinicalMockRecords>
+  revalidate?: (owner: string, signal: AbortSignal) => Promise<boolean>
 }) {
-  const threads = new Map<string, Thread>()
-  const snapshots = new Map<string, ClinicalConversation>()
-  const outbox = new Map<string, PendingClinicalMessage>()
+  const threads = (owner && records?.(owner)) || new Map<string, Thread>()
+  const snapshots = createSessionSnapshots<
+    Omit<ClinicalConversation, 'period'>
+  >('clinical-thread', () => (authorized() ? owner : undefined))
+  const outbox = new Map<string, QueueEntry>()
   const channel = createMessageChannel()
   const patient = (): ClinicalAuthor => ({
     id: owner ?? '',
@@ -74,6 +91,8 @@ export function createMockClinicalMessaging({
   })
   let generation = 0
   let draining = false
+  let delivery: AbortController | undefined
+  let reconnectPending = false
 
   const iso = () => new Date(now()).toISOString()
   const owns = (accountId: string) => owner === accountId && authorized()
@@ -161,12 +180,12 @@ export function createMockClinicalMessaging({
     })
   }
 
-  function send(entry: PendingClinicalMessage, epoch: number) {
+  function send(entry: QueueEntry, epoch: number) {
     if (!owner || !owns(owner) || epoch !== generation) return
     const period = periodFor(owner, entry.subscription)
     const current = outbox.get(entry.clientId)
     if (!current) return
-    if (!period) {
+    if (!period || period.conversation?.id !== entry.conversationId) {
       outbox.set(entry.clientId, { ...current, phase: 'restricted' })
       return
     }
@@ -228,48 +247,90 @@ export function createMockClinicalMessaging({
   }
 
   async function drain() {
-    if (draining || !online() || !owner || !owns(owner)) return
+    if (
+      draining ||
+      !online() ||
+      !owner ||
+      !owns(owner) ||
+      ![...outbox.values()].some(({ phase }) => phase === 'queued')
+    )
+      return
     const epoch = generation
     draining = true
+    const request = new AbortController()
+    delivery = request
+    channel.changed()
     try {
-      while (online() && owns(owner) && generation === epoch) {
+      if (revalidate && !(await revalidate(owner, request.signal))) return
+      while (
+        !request.signal.aborted &&
+        online() &&
+        owns(owner) &&
+        generation === epoch
+      ) {
         const entry = [...outbox.values()].find(
           ({ phase }) => phase === 'queued',
         )
         if (!entry) break
         outbox.set(entry.clientId, { ...entry, phase: 'sending' })
         channel.changed()
-        await waitForMock(new AbortController().signal, delay)
+        await waitForMock(request.signal, delay)
         if (!owns(owner) || generation !== epoch) break
         const valid =
           !entry.attachment ||
           (await validateClinicalAttachment(entry.attachment))
-        if (generation !== epoch || !owns(owner)) break
+        if (request.signal.aborted || generation !== epoch || !owns(owner))
+          break
         if (valid) send(entry, epoch)
         else outbox.set(entry.clientId, { ...entry, phase: 'failed' })
         if (generation === epoch) channel.changed()
       }
+    } catch {
+      // The finalizer retains any unacknowledged in-flight entry.
     } finally {
       draining = false
+      if (delivery === request) delivery = undefined
+      if (generation === epoch) {
+        for (const [id, entry] of outbox)
+          if (entry.phase === 'sending')
+            outbox.set(id, {
+              ...entry,
+              phase: request.signal.aborted ? 'queued' : 'failed',
+            })
+        channel.changed()
+      }
+      if (reconnectPending) {
+        reconnectPending = false
+        reconnect()
+      }
     }
   }
 
   function reconnect() {
-    if (!owner || !owns(owner)) return
-    if (online()) {
-      for (const [id, entry] of outbox) {
-        if (entry.phase === 'uncertain')
-          outbox.set(id, { ...entry, phase: 'queued' })
-      }
+    if (!owner) return
+    if (!online() || !owns(owner)) {
+      delivery?.abort()
+      channel.changed()
+      return
+    }
+    if (draining) {
+      reconnectPending = true
+      return
+    }
+    for (const [id, entry] of outbox) {
+      if (entry.phase === 'uncertain')
+        outbox.set(id, { ...entry, phase: 'queued' })
     }
     channel.changed()
     void drain()
   }
   function purge() {
     generation++
+    reconnectPending = false
+    delivery?.abort()
     outbox.clear()
     snapshots.clear()
-    threads.clear()
+    if (!records) threads.clear()
   }
 
   const service: ClinicalMessagingService = {
@@ -297,11 +358,14 @@ export function createMockClinicalMessaging({
       await waitForMock(signal, delay)
       if (!owns(accountId)) return { kind: 'forbidden' }
       const period = periodFor(accountId, id)
-      if (!period) return { kind: 'unavailable' }
+      if (!period) {
+        snapshots.revoke(id)
+        return { kind: 'unavailable' }
+      }
       if (!online()) {
-        const cached = snapshots.get(id)
-        return cached?.id === period.conversation?.id && cached
-          ? { kind: 'snapshot', data: { ...cached, period } }
+        const cached = snapshots.read(accountId, id, period.conversation?.id)
+        return cached
+          ? { kind: 'snapshot', data: { ...cached.value, period } }
           : { kind: 'offline' }
       }
       if (readProblem?.()) return { kind: 'network' }
@@ -318,9 +382,13 @@ export function createMockClinicalMessaging({
         channel.changed()
       }
       const data = projection(period)
-      snapshots.set(id, {
-        ...data,
-        messages: data.messages.slice(-50),
+      const { period: verifiedPeriod, ...snapshot } = data
+      snapshots.store({
+        owner: accountId,
+        id: verifiedPeriod.id,
+        version: data.id,
+        verifiedAt: data.synchronizedAt,
+        value: { ...snapshot, messages: data.messages.slice(-50) },
       })
       return { kind: 'ready', data }
     },
@@ -351,7 +419,7 @@ export function createMockClinicalMessaging({
         !period?.access.sendTherapeuticMessage ||
         (!draft.text.trim() && !draft.attachment) ||
         draft.clientId.length === 0 ||
-        (!online() && !snapshots.has(id))
+        (!online() && !snapshots.read(accountId, id, period.conversation?.id))
       )
         return false
       if (
@@ -364,6 +432,7 @@ export function createMockClinicalMessaging({
       outbox.set(draft.clientId, {
         ...draft,
         subscription: id,
+        conversationId: period.conversation!.id,
         at: iso(),
         phase: 'queued',
       })
@@ -376,7 +445,7 @@ export function createMockClinicalMessaging({
       const entry = outbox.get(clientId)
       if (
         !entry ||
-        !['failed', 'uncertain', 'restricted'].includes(entry.phase)
+        !['queued', 'failed', 'uncertain', 'restricted'].includes(entry.phase)
       )
         return
       outbox.set(clientId, { ...entry, phase: 'queued' })
@@ -445,6 +514,7 @@ export function createMockClinicalMessaging({
     service,
     reconnect,
     purge,
+    isSynchronizing: () => draining && outbox.size > 0,
     hasUnsent: () => outbox.size > 0,
     staffReply,
     staffRead,

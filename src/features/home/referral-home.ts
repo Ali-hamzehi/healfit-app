@@ -4,6 +4,7 @@ import type { ReferralService } from '@/services/referral'
 export function withReferralHome(
   home: HomeService,
   referral: ReferralService,
+  recommendationsEnabled = true,
 ): HomeService {
   return {
     navigationFor: home.navigationFor,
@@ -27,6 +28,7 @@ export function withReferralHome(
             : result.snapshot.state,
           referralId: request.id,
           referralStatus: request.status,
+          recommendationsEnabled,
         },
         navigation:
           discovery &&

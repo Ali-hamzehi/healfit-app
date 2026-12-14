@@ -54,9 +54,3 @@ export function createMockHome({
     },
   }
 }
-
-export const browserHome = createMockHome({
-  online: () => navigator.onLine,
-  delay: 220,
-  legacyCare: false,
-})

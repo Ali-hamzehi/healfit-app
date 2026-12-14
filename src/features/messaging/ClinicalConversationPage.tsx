@@ -22,6 +22,7 @@ import type {
 } from '@/services/clinical-messaging'
 import { persianNumber } from '@/utils/localization'
 import { messageDate, messageDateTime } from '@/utils/messaging-time'
+import { OfflineNotice } from '@/app/pwa/SystemNotice'
 import {
   ClinicalFile,
   ClinicalFileActions,
@@ -211,7 +212,8 @@ function PendingActions({
       </span>
       {!offline &&
         (recover ||
-          (canSend && ['failed', 'restricted'].includes(item.phase))) && (
+          (canSend &&
+            ['queued', 'failed', 'restricted'].includes(item.phase))) && (
           <Button
             variant="ghost"
             onClick={() => service.retry(owner, item.clientId)}
@@ -457,10 +459,7 @@ export function ClinicalConversationPage(props: ClinicalProps) {
         <ClinicalHeader conversation={conversation} />
         {emergency}
         {offline && (
-          <div className="hf-offline-label" role="status">
-            آفلاین — آخرین به‌روزرسانی{' '}
-            {messageDateTime(conversation.synchronizedAt)}
-          </div>
+          <OfflineNotice syncedAt={conversation.synchronizedAt} compact />
         )}
       </div>
       <MessageHistory

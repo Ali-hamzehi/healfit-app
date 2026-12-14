@@ -3,6 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { CalendarDays, History, Layers, Utensils } from 'lucide-react'
 import { checkoutPath, patientRoutes, subscriptionPath } from '@/app/routes'
 import { Alert } from '@/components/feedback/Feedback'
+import { Button } from '@/components/ui/Actions'
 import { Icon } from '@/components/ui/Icon'
 import { Card, HeroCard, SectionHeader } from '@/components/ui/Surfaces'
 import { denialText } from '@/features/doctors/catalog-content'
@@ -15,6 +16,7 @@ import {
   type SubscriptionView,
 } from '@/services/subscriptions'
 import { formatToman, persianNumber } from '@/utils/localization'
+import { OfflineNotice } from '@/app/pwa/SystemNotice'
 import { MyCare, QueuedCare } from './MyCare'
 import {
   CareButton,
@@ -53,6 +55,24 @@ const unavailableTitle = 'این دوره در حساب شما در دسترس �
 
 export function MyCarePage(props: Props) {
   const { result, retry } = useCareList(props)
+  const offline =
+    result?.kind === 'offline'
+      ? props.service.offlineSummary?.(props.accountId)
+      : undefined
+  if (offline)
+    return (
+      <Card className="hf-care">
+        <OfflineNotice syncedAt={offline.verifiedAt} />
+        <h2>{offline.current?.title ?? 'دورهٔ جاری ثبت نشده است'}</h2>
+        {offline.current && <PeriodBadge status={offline.current.status} />}
+        {offline.current?.treatment && (
+          <TreatmentDates window={offline.current.treatment} />
+        )}
+        <Button onClick={retry} variant="outline">
+          بررسی دوبارهٔ اشتراک
+        </Button>
+      </Card>
+    )
   const overview = result?.kind === 'ready' ? result.data : undefined
   const period =
     overview?.current ??

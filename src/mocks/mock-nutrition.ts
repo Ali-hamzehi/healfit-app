@@ -6,6 +6,7 @@ import type {
   NutritionVersion,
 } from '@/services/nutrition'
 import { revisionReasons } from '@/services/nutrition'
+import { createSessionSnapshots } from '@/services/private-offline'
 import type {
   PurchasedSubscription,
   SubscriptionService,
@@ -80,9 +81,14 @@ export function createMockNutrition({
   referenceClock?: () => number
 }): NutritionService & { clearFiles: () => void } {
   let pendingFault = fault
-  let copy: { owner: string; document: NutritionDocument } | undefined
+  const snapshots = createSessionSnapshots<NutritionDocument>(
+    'current-plan',
+    currentAccount,
+  )
+  let latest: { owner: string; period: string; version: string } | undefined
   const clearFiles = () => {
-    copy = undefined
+    latest = undefined
+    snapshots.clear()
   }
   const time = () => new Date(now()).toISOString()
 
@@ -110,11 +116,10 @@ export function createMockNutrition({
       ? authorized.find(({ id }) => id === pointer)
       : undefined
     if (
-      copy &&
-      (copy.owner !== scope.owner ||
-        (copy.document.version.subscriptionId === period.id &&
-          (copy.document.version.id !== current?.id ||
-            !current.document.available)))
+      latest &&
+      (latest.owner !== scope.owner ||
+        (latest.period === period.id &&
+          (latest.version !== current?.id || !current.document.available)))
     )
       clearFiles()
     return { kind: 'access' as const, period, data, current, authorized }
@@ -151,7 +156,7 @@ export function createMockNutrition({
         : undefined
       const connected = online()
       const currentCopy =
-        copy?.document.version.id === current?.id ? copy : undefined
+        current && snapshots.read(scope.owner, period.id, current.id)
       const condition: NutritionLibrary['condition'] = current
         ? current.document.available
           ? 'current'
@@ -182,8 +187,8 @@ export function createMockNutrition({
         offline: currentCopy
           ? {
               kind: 'memory',
-              versionId: currentCopy.document.version.id,
-              syncedAt: currentCopy.document.syncedAt,
+              versionId: currentCopy.version,
+              syncedAt: currentCopy.verifiedAt,
             }
           : { kind: 'none' },
         connected,
@@ -195,9 +200,13 @@ export function createMockNutrition({
       if (access.kind !== 'ready') return access
       if (!online()) {
         if (purpose === 'download') return error('offline')
-        return copy?.document.version.id === versionId &&
-          copy.document.version.subscriptionId === access.data.subscriptionId
-          ? ready({ ...copy.document, offline: true })
+        const copy = snapshots.read(
+          scope.owner,
+          access.data.subscriptionId,
+          versionId,
+        )
+        return copy
+          ? ready({ ...copy.value, offline: true })
           : error('offline-no-copy')
       }
       if (purpose === 'download' && pendingFault === 'download-error') {
@@ -256,8 +265,21 @@ export function createMockNutrition({
         purpose === 'view' &&
         view.kind === 'access' &&
         view.current?.id === versionId
-      )
-        copy = { owner: scope.owner, document }
+      ) {
+        clearFiles()
+        latest = {
+          owner: scope.owner,
+          period: view.period.id,
+          version: versionId,
+        }
+        snapshots.store({
+          owner: scope.owner,
+          id: view.period.id,
+          version: versionId,
+          value: document,
+          verifiedAt: document.syncedAt,
+        })
+      }
       return ready(document)
     },
     async submit(scope, input, signal) {

@@ -28,6 +28,7 @@ function fixture(
     outside?: boolean
     many?: boolean
     repeatSubscription?: boolean
+    revalidate?: (owner: string, signal: AbortSignal) => Promise<boolean>
   } = {},
 ) {
   let now = options.outside
@@ -78,6 +79,7 @@ function fixture(
     patientName: 'سارا',
     scheduleFor: () => schedule,
     sendProblem: mutationProblem,
+    revalidate: options.revalidate,
   })
   const support = createMockSupportTickets({
     ...common,
@@ -357,6 +359,46 @@ describe('clinical messaging', () => {
         ({ clientId }) => clientId !== 'queued',
       ),
     ).toBe(true)
+  })
+
+  it('revalidates again when connectivity returns during an interrupted queue check', async () => {
+    let finish: ((allowed: boolean) => void) | undefined
+    const revalidate = vi
+      .fn<(owner: string, signal: AbortSignal) => Promise<boolean>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve
+          }),
+      )
+      .mockResolvedValue(true)
+    const f = fixture({ revalidate })
+    await current(f)
+    const { clinical, network } = f
+    network.online = false
+    expect(
+      clinical.service.enqueue(owner, home.id, {
+        clientId: 'reconnect-once',
+        text: 'پیام نمونه',
+      }),
+    ).toBe(true)
+    network.online = true
+    clinical.reconnect()
+    network.online = false
+    clinical.reconnect()
+    expect(revalidate.mock.calls[0]?.[1].aborted).toBe(true)
+    network.online = true
+    clinical.reconnect()
+    finish?.(false)
+    await vi.waitFor(() =>
+      expect(clinical.service.pending(owner, home.id)).toHaveLength(0),
+    )
+    expect(revalidate).toHaveBeenCalledTimes(2)
+    expect(
+      (await current(f)).messages.filter(
+        ({ clientId }) => clientId === 'reconnect-once',
+      ),
+    ).toHaveLength(1)
   })
 
   it('permits assigned staff replies to pre-expiry patient messages through the 72-hour boundary', async () => {

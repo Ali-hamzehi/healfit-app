@@ -6,11 +6,13 @@ import {
   type SubscriptionService,
   type SubscriptionView,
   type SubscriptionActivity,
+  type OfflineSubscriptionSummary,
 } from '@/services/subscriptions'
 import type { SubscriptionPlacement } from '@/services/orders'
 import { waitForMock } from './mock-request'
 import type { MockOrderStore } from './order-store'
 import { projectSubscription } from './subscription-lifecycle'
+import { createSessionSnapshots } from '@/services/private-offline'
 
 export type PeriodPlacement =
   | { kind: 'allowed'; placement: SubscriptionPlacement; afterId?: string }
@@ -63,8 +65,11 @@ export function createMockSubscriptions({
   nutritionActivity?: (
     record: PurchasedSubscription,
   ) => Partial<SubscriptionActivity> | undefined
-}): SubscriptionService {
+}): SubscriptionService & { clearSnapshots: () => void } {
   let failurePending = failOnce
+  const snapshots = createSessionSnapshots<
+    OfflineSubscriptionSummary['current']
+  >('subscription-summary', currentAccount)
   function overview(owner: string): SubscriptionOverview | undefined {
     if (currentAccount() !== owner) return
     const records = [
@@ -153,12 +158,36 @@ export function createMockSubscriptions({
       return { kind: 'network' } as const
     }
     const data = overview(owner)
+    if (data) {
+      const current = data.current
+      const period =
+        current ?? (data.periods.length === 1 ? data.periods[0] : undefined)
+      const verifiedAt = new Date().toISOString()
+      snapshots.store({
+        owner,
+        id: owner,
+        version: verifiedAt,
+        verifiedAt,
+        value: period && {
+          title: period.purchase.package.name,
+          status: period.status,
+          treatment: period.treatment,
+        },
+      })
+    }
     return data
       ? ({ kind: 'ready', data } as const)
       : ({ kind: 'forbidden' } as const)
   }
   return {
     overview,
+    clearSnapshots: snapshots.clear,
+    offlineSummary(owner) {
+      const summary = snapshots.read(owner, owner)
+      return (
+        summary && { verifiedAt: summary.verifiedAt, current: summary.value }
+      )
+    },
     list,
     async read(owner, id, signal) {
       const result = await list(owner, signal)

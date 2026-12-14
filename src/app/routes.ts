@@ -78,6 +78,12 @@ export const patientRoutes = {
     layout: 'main',
     section: 'account',
   },
+  installation: {
+    path: '/install',
+    title: 'راهنمای نصب هیلفیت',
+    layout: 'blocking',
+    public: true,
+  },
   editProfile: {
     path: '/account/profile',
     title: 'ویرایش اطلاعات شخصی',

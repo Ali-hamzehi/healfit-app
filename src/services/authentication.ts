@@ -61,9 +61,13 @@ export type Challenge = {
   invalidated: boolean
 }
 
+export type AccountRestriction = Readonly<{
+  duration?: 'temporary' | 'permanent'
+}>
+
 export type AuthState =
   | { kind: 'guest'; challenge?: Challenge; phone?: string; expired?: boolean }
-  | { kind: 'restricted'; phone: string }
+  | { kind: 'restricted'; restriction: AccountRestriction }
   | { kind: 'session'; account: Account; expiresAt: number }
 
 export type AuthFailure =
@@ -123,5 +127,6 @@ export interface AuthenticationService {
     signal?: AbortSignal,
   ): Promise<AuthResult>
   signOut(): void
+  watchInvalidation?(): () => void
   expireSession(accountId: string): void
 }

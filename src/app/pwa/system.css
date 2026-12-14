@@ -1,0 +1,108 @@
+@layer components {
+  .hf-system {
+    box-sizing: border-box;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    max-inline-size: 35rem;
+    margin-inline: auto;
+    padding-block: max(1.5rem, env(safe-area-inset-top))
+      max(2rem, env(safe-area-inset-bottom));
+    padding-inline: max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-left));
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .hf-system-logo {
+    justify-self: center;
+    inline-size: 6rem;
+    margin-block: 0.25rem 0.5rem;
+  }
+
+  .hf-system-hero {
+    display: grid;
+    min-block-size: 13rem;
+    align-content: center;
+    padding: clamp(1.25rem, 5vw, 2rem);
+  }
+
+  .hf-system-hero .hf-hero-content {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .hf-system-hero > .hf-brand-curve {
+    inline-size: min(36%, 10rem);
+    opacity: 0.32;
+  }
+
+  .hf-system-hero .hf-app-icon {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    border-radius: var(--radius-button);
+    background-color: var(--color-canvas);
+    padding: 0.4rem;
+  }
+
+  .hf-system-hero h1 {
+    font-size: clamp(1.375rem, 4vw, 1.75rem);
+    line-height: 1.65;
+    font-weight: 800;
+  }
+
+  .hf-system-hero p {
+    color: var(--color-on-dark-muted);
+  }
+
+  .hf-system-details {
+    display: grid;
+    gap: 0.85rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-system-details h2 {
+    font-size: var(--text-section);
+    font-weight: 750;
+  }
+
+  .hf-system-details ol {
+    list-style: decimal;
+    padding-inline-start: 1.25rem;
+  }
+
+  .hf-system-details li + li {
+    margin-block-start: 0.4rem;
+  }
+
+  .hf-system-actions {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .hf-system-actions > * {
+    inline-size: 100%;
+  }
+
+  :is(.hf-system-notice, .hf-connectivity-notice) {
+    margin-block: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-system-banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .hf-system-banner-content :is(button, a) {
+    flex-shrink: 0;
+  }
+
+  .hf-app-shell[data-short-thread] .hf-system-notice {
+    display: none;
+  }
+}

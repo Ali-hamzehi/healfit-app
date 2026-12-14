@@ -27,6 +27,7 @@ type DestinationServices = {
   clinical: ClinicalMessagingService
   support: SupportTicketService
   referral: ReferralService
+  recommendationsEnabled?: boolean
 }
 
 export async function resolveNotificationDestination(
@@ -139,7 +140,14 @@ export async function resolveNotificationDestination(
       return result.kind === 'ready' &&
         result.data.status === 'sent' &&
         referral.notificationFor(owner, target.id)
-        ? allow(referralPath('referralRecommendations', target.id))
+        ? allow(
+            referralPath(
+              services.recommendationsEnabled === false
+                ? 'referralStatus'
+                : 'referralRecommendations',
+              target.id,
+            ),
+          )
         : unavailable(result.kind)
     }
   }

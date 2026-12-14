@@ -124,8 +124,14 @@ export type SubscriptionOverview = Readonly<{
   queued?: SubscriptionView
 }>
 
+export type OfflineSubscriptionSummary = Readonly<{
+  verifiedAt: string
+  current?: Pick<SubscriptionView, 'status' | 'treatment'> & { title: string }
+}>
+
 export interface SubscriptionService {
   overview(accountId: string): SubscriptionOverview | undefined
+  offlineSummary?(accountId: string): OfflineSubscriptionSummary | undefined
   list(
     accountId: string,
     signal: AbortSignal,

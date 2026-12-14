@@ -1,4 +1,5 @@
 import {
+  Activity,
   lazy,
   Suspense,
   useCallback,
@@ -7,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import {
   Navigate,
@@ -19,7 +21,7 @@ import {
 import { Alert, LoadingIndicator } from '@/components/feedback/Feedback'
 import type { PDFWorker } from 'pdfjs-dist'
 import { HomePage } from '@/features/home/HomePage'
-import { browserHome } from '@/mocks/mock-home'
+import { createMockHome } from '@/mocks/mock-home'
 import type { HomeService } from '@/services/home'
 import { AppShell } from './AppShell'
 import { DestinationPage, NotFoundPage } from './DestinationPage'
@@ -52,8 +54,7 @@ import {
 } from '@/features/authentication/OtpPages'
 import { ProfilePage } from '@/features/authentication/ProfilePage'
 import { ConsentPage } from '@/features/authentication/ConsentPage'
-import { AuthError, AuthSupport } from '@/features/authentication/AuthFeedback'
-import { Button } from '@/components/ui/Actions'
+import { ButtonLink } from '@/components/ui/Actions'
 import { DirectoryPage } from '@/features/doctors/DirectoryPage'
 import { DoctorProfilePage } from '@/features/doctors/DoctorProfilePage'
 import { PackageDetailsPage } from '@/features/doctors/PackageDetailsPage'
@@ -128,6 +129,18 @@ import {
   automaticStartScenarioEvents,
   nutritionScenarioEvents,
 } from './development/stage-notification-events'
+import { createConnectivity, configurationGate } from '@/services/connectivity'
+import { createMockRemoteConfiguration } from '@/mocks/mock-remote-configuration'
+import { BlockedScreen, RestrictedScreen } from './pwa/BlockedScreens'
+import { InstallationGuide } from './pwa/InstallationGuide'
+import { SystemNotices } from './pwa/SystemNotice'
+import { SystemScreen } from './pwa/SystemScreen'
+import { useServiceWorker } from './pwa/use-service-worker'
+import type { PwaScenario } from './development/PwaScenariosPage'
+
+const PwaScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/PwaScenariosPage'))
+  : null
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -198,7 +211,7 @@ const routeIds = Object.keys(patientRoutes) as PatientRouteId[]
 
 export function AppRoutes({
   authentication,
-  home = browserHome,
+  home,
   catalog: injectedCatalog,
   referral: injectedReferral,
 }: {
@@ -207,6 +220,44 @@ export function AppRoutes({
   catalog?: CatalogService
   referral?: ReferralService
 } = {}) {
+  const [configuration] = useState(createMockRemoteConfiguration)
+  const [connectivity] = useState(() =>
+    createConnectivity(configuration.service),
+  )
+  const [browserHome] = useState(() =>
+    createMockHome({
+      online: connectivity.online,
+      delay: 220,
+      legacyCare: false,
+    }),
+  )
+  const system = useSyncExternalStore(
+    connectivity.subscribe,
+    connectivity.snapshot,
+  )
+  useEffect(() => connectivity.start(), [connectivity])
+  const [pwaScenario, setPwaScenario] = useState<PwaScenario>()
+  const release = useServiceWorker()
+  const update =
+    import.meta.env.DEV && pwaScenario?.update
+      ? {
+          ...release,
+          state: pwaScenario.update,
+          activate: () => setPwaScenario({ ...pwaScenario, update: 'failed' }),
+          check: async () => {
+            setPwaScenario({ ...pwaScenario, update: 'failed' })
+          },
+        }
+      : release
+  const [simulatedRestriction] = useState(() => {
+    let active = false
+    return {
+      read: () => (active ? { duration: 'temporary' as const } : undefined),
+      set: (value: boolean) => {
+        active = value
+      },
+    }
+  })
   const [navScenario, setNavScenario] = useState<{
     session: string
     navigation: NavigationState
@@ -233,29 +284,29 @@ export function AppRoutes({
       let consentVersion = false
       const service =
         authentication ??
-        createBrowserAuthentication(
-          import.meta.env.DEV
-            ? {
-                profileProblem: () => {
-                  const fault = profileFault
-                  profileFault = false
-                  return fault
-                },
-                documentSource: () =>
-                  consentVersion
-                    ? demoConsentDocuments.map((doc) =>
-                        doc.type === 'terms'
-                          ? {
-                              ...doc,
-                              version: 'demo-terms-v3',
-                              text: doc.text + ' نسخهٔ تازهٔ نمایشی.',
-                            }
-                          : doc,
-                      )
-                    : demoConsentDocuments,
-              }
-            : undefined,
-        )
+        createBrowserAuthentication({
+          online: connectivity.online,
+          ...(import.meta.env.DEV && {
+            restriction: simulatedRestriction.read,
+            profileProblem: () => {
+              const fault = profileFault
+              profileFault = false
+              return fault
+            },
+            documentSource: () =>
+              consentVersion
+                ? demoConsentDocuments.map((doc) =>
+                    doc.type === 'terms'
+                      ? {
+                          ...doc,
+                          version: 'demo-terms-v3',
+                          text: doc.text + ' نسخهٔ تازهٔ نمایشی.',
+                        }
+                      : doc,
+                  )
+                : demoConsentDocuments,
+          }),
+        })
       return {
         service,
         failProfileSave: () => {
@@ -272,6 +323,22 @@ export function AppRoutes({
   const location = useLocation()
   const navigate = useNavigate()
   const route = matchPatientRoute(location.pathname)
+  const installation = route === patientRoutes.installation
+  const blocked = installation
+    ? undefined
+    : (configurationGate(system) ??
+      (system.connection === 'offline' &&
+      !route.public &&
+      (state.kind === 'guest' || !system.configuration)
+        ? 'offline'
+        : undefined))
+  const recommendationsEnabled =
+    system.configuration?.flags.doctorRecommendations ?? false
+  function retrySystem() {
+    if (import.meta.env.DEV && pwaScenario?.recoverOnRetry)
+      configuration.setFixture({})
+    void connectivity.retry()
+  }
   const restoreContext =
     route === patientRoutes.packageCheckout ||
     route === patientRoutes.referralStatus ||
@@ -294,6 +361,8 @@ export function AppRoutes({
     intended,
     location.state?.editProfile === true,
   )
+  const featureUnavailable =
+    !recommendationsEnabled && route === patientRoutes.referralRecommendations
   const account = state.kind === 'session' ? state.account : undefined
   const accountId = account?.id
   const session =
@@ -302,10 +371,12 @@ export function AppRoutes({
       : undefined
   const currentAccount = useCallback(() => {
     const active = service.resolveAccount()
-    return active && service.resolveOnboarding(active) === 'complete'
+    return connectivity.allowsProtected() &&
+      active &&
+      service.resolveOnboarding(active) === 'complete'
       ? active.id
       : undefined
-  }, [service])
+  }, [connectivity, service])
   const purchaseRestriction = useCallback(
     (owner: string) => {
       const age = ageAt(service.purchaseBirthDate(owner) ?? '')
@@ -325,7 +396,7 @@ export function AppRoutes({
       injectedCatalog ??
       createMockCatalog({
         delay: 160,
-        problem: () => (navigator.onLine ? undefined : 'offline'),
+        problem: () => (connectivity.online() ? undefined : 'offline'),
         patientRestriction: purchaseRestriction,
       }),
   )
@@ -336,7 +407,7 @@ export function AppRoutes({
         currentAccount,
         delay: 200,
         storage: mockTabStorage(),
-        online: () => navigator.onLine,
+        online: connectivity.online,
       }),
   )
   const discoveryPreview =
@@ -412,7 +483,7 @@ export function AppRoutes({
         now: () => messagingPreview?.now() ?? careClock,
         nearExpiryDays: fixtureNearExpiryDays,
         delay: 120,
-        online: () => navigator.onLine,
+        online: connectivity.online,
         seed: seedSubscriptions,
         failOnce: import.meta.env.DEV && carePreview?.networkOnce,
         medicalProgress: (period) =>
@@ -421,6 +492,7 @@ export function AppRoutes({
       }),
     [
       careClock,
+      connectivity,
       carePreview,
       currentAccount,
       medicalMemory,
@@ -431,6 +503,10 @@ export function AppRoutes({
       seedSubscriptions,
     ],
   )
+  useEffect(
+    () => () => subscriptions.clearSnapshots(),
+    [subscriptions, session],
+  )
   const nutrition = useMemo(
     () =>
       createMockNutrition({
@@ -438,7 +514,7 @@ export function AppRoutes({
         currentAccount,
         memory: nutritionMemory,
         now: () => careClock,
-        online: () => !nutritionPreview?.offline && navigator.onLine,
+        online: () => !nutritionPreview?.offline && connectivity.online(),
         legacyRecord: ({ owner, subscriptionId }) =>
           seedSubscriptions(owner).find(({ id }) => id === subscriptionId),
         loadFile: async (mime, signal) =>
@@ -450,6 +526,7 @@ export function AppRoutes({
       }),
     [
       careClock,
+      connectivity,
       currentAccount,
       nutritionMemory,
       nutritionPreview,
@@ -478,7 +555,7 @@ export function AppRoutes({
       consentVersion: medicalVersion,
       delay: medicalPreview ? 200 : 120,
       uploadDelay: medicalPreview ? 1400 : 360,
-      offline: () => !navigator.onLine,
+      offline: () => !connectivity.online(),
       profile: (owner) => {
         const signedIn = service.resolveAccount()
         return signedIn?.id === owner ? signedIn.profile : undefined
@@ -495,6 +572,7 @@ export function AppRoutes({
     })
   }, [
     careClock,
+    connectivity,
     currentAccount,
     medicalMemory,
     medicalPreview,
@@ -548,7 +626,7 @@ export function AppRoutes({
       policy: orderPolicy,
       now: () => careClock,
       delay: 120,
-      online: () => navigator.onLine,
+      online: connectivity.online,
       creationProblem: import.meta.env.DEV
         ? () => {
             if (
@@ -563,7 +641,15 @@ export function AppRoutes({
           }
         : undefined,
     })
-  }, [careClock, catalog, currentAccount, orderCase, orderPolicy, orderStore])
+  }, [
+    careClock,
+    catalog,
+    connectivity,
+    currentAccount,
+    orderCase,
+    orderPolicy,
+    orderStore,
+  ])
   const viewer = useMemo<CatalogViewer>(
     () => (accountId ? { kind: 'patient', accountId } : { kind: 'guest' }),
     [accountId],
@@ -589,6 +675,7 @@ export function AppRoutes({
     subscriptions,
     orders,
     careClock,
+    connectivity,
     scenario: messagingPreview,
     publish: events.publish,
   })
@@ -596,6 +683,7 @@ export function AppRoutes({
     owner: messagingOwner,
     session,
     authentication: service,
+    connectivity,
     scenario:
       import.meta.env.DEV && noticeScenario?.session === session
         ? noticeScenario?.scenario
@@ -606,11 +694,22 @@ export function AppRoutes({
     import.meta.env.DEV && session && homeScenario?.session === session
       ? homeScenario
       : undefined
-  const referral =
+  const referralSource =
     discoveryPreview?.referral ?? preview?.referral ?? defaultReferral
-  const homeSource = preview?.service ?? home
+  const referral = useMemo<ReferralService>(
+    () => ({
+      ...referralSource,
+      recommendations: (owner, id, catalog, signal) =>
+        connectivity.snapshot().configuration?.flags.doctorRecommendations &&
+        connectivity.allowsProtected()
+          ? referralSource.recommendations(owner, id, catalog, signal)
+          : Promise.resolve({ kind: 'forbidden' }),
+    }),
+    [connectivity, referralSource],
+  )
+  const homeSource = preview?.service ?? home ?? browserHome
   const homeService = useMemo(() => {
-    const base = withReferralHome(homeSource, referral)
+    const base = withReferralHome(homeSource, referral, recommendationsEnabled)
     return withClinicalHome(
       withOrderHome(
         homeSource === browserHome
@@ -621,7 +720,15 @@ export function AppRoutes({
       messaging.clinical.service,
       homeSource !== browserHome,
     )
-  }, [homeSource, messaging.clinical.service, orders, referral, subscriptions])
+  }, [
+    browserHome,
+    homeSource,
+    messaging.clinical.service,
+    orders,
+    recommendationsEnabled,
+    referral,
+    subscriptions,
+  ])
   const showLegacyOrder =
     import.meta.env.DEV &&
     preview?.legacyOrder &&
@@ -682,6 +789,7 @@ export function AppRoutes({
   )
 
   useLayoutEffect(() => service.refreshSession(), [location.pathname, service])
+  useEffect(() => service.watchInvalidation?.(), [service])
 
   function authBack() {
     if (route === authRoutes.verify) service.editPhone()
@@ -695,40 +803,140 @@ export function AppRoutes({
     }
   }
 
+  if (installation)
+    return (
+      <InstallationGuide
+        account={Boolean(account)}
+        preview={import.meta.env.DEV ? pwaScenario?.installation : undefined}
+      />
+    )
+
+  if (
+    import.meta.env.DEV &&
+    PwaScenariosPage &&
+    location.pathname === '/__pwa-scenarios'
+  )
+    return (
+      <Suspense fallback={<LoadingIndicator />}>
+        <PwaScenariosPage
+          account={Boolean(account)}
+          apply={async (scenario) => {
+            setPwaScenario(scenario)
+            simulatedRestriction.set(scenario.restrict ?? false)
+            configuration.setFixture(
+              scenario.configuration ?? {},
+              scenario.reconnecting ? 1200 : undefined,
+            )
+            if (scenario.expire && accountId) service.expireSession(accountId)
+            service.refreshSession()
+            if (scenario.prime && accountId) {
+              await connectivity.setSimulatedConnection(undefined)
+              const signal = new AbortController().signal
+              const period = subscriptions.overview(accountId)?.current?.id
+              if (period) {
+                await subscriptions.list(accountId, signal)
+                await messaging.clinical.service.read(accountId, period, signal)
+              }
+            }
+            const checking = connectivity.setSimulatedConnection(
+              scenario.online,
+            )
+            if (!scenario.reconnecting) await checking
+            void navigate(scenario.path)
+          }}
+        />
+      </Suspense>
+    )
+
   return (
     <Routes>
       <Route
         element={
-          redirect ? (
+          redirect && !blocked ? (
             <Navigate
               to={redirect}
               replace
               state={{ intended, authTransition: true }}
             />
-          ) : (
-            <AppShell
-              state={
-                state.kind === 'guest' && route.public
-                  ? initialNavigationState
-                  : navigation && {
-                      ...navigation,
-                      notificationUnreadCount: notifications.snapshot?.unread,
-                    }
+          ) : !blocked && featureUnavailable ? (
+            <SystemScreen
+              title="این قابلیت در دسترس نیست"
+              description="مشاهدهٔ پیشنهادهای پزشک موقتاً غیرفعال است."
+              actions={
+                <ButtonLink to={patientRoutes.doctors.path}>
+                  مشاهدهٔ پزشکان
+                </ButtonLink>
               }
-              authBack={
-                route === authRoutes.verify ||
-                route === authRoutes.profile ||
-                route === authRoutes.consent
-                  ? authBack
-                  : undefined
-              }
-              authTitle={
-                route === authRoutes.consent && renewal
-                  ? 'نسخه جدید قوانین و حریم خصوصی'
-                  : undefined
-              }
-              pageTitle={pageTitle}
             />
+          ) : (
+            <>
+              {blocked && (
+                <BlockedScreen
+                  reason={blocked}
+                  system={system}
+                  retry={retrySystem}
+                  update={update}
+                />
+              )}
+              {(!blocked ||
+                (blocked !== 'startup' && account && !redirect)) && (
+                <Activity mode={blocked ? 'hidden' : 'visible'}>
+                  {state.kind === 'restricted' ? (
+                    <RestrictedScreen
+                      restriction={state.restriction}
+                      lostUnsent={messaging.lostUnsent}
+                      signOut={service.signOut}
+                    />
+                  ) : (
+                    <AppShell
+                      state={
+                        state.kind === 'guest' && route.public
+                          ? initialNavigationState
+                          : navigation && {
+                              ...navigation,
+                              notificationUnreadCount:
+                                notifications.snapshot?.unread,
+                            }
+                      }
+                      authBack={
+                        route === authRoutes.verify ||
+                        route === authRoutes.profile ||
+                        route === authRoutes.consent
+                          ? authBack
+                          : undefined
+                      }
+                      authTitle={
+                        route === authRoutes.consent && renewal
+                          ? 'نسخه جدید قوانین و حریم خصوصی'
+                          : undefined
+                      }
+                      pageTitle={pageTitle}
+                      systemNotice={
+                        <SystemNotices
+                          connection={system.connection}
+                          synchronizing={messaging.synchronizing}
+                          showOffline={
+                            route !== patientRoutes.careConversation &&
+                            !(
+                              accountId &&
+                              route === patientRoutes.care &&
+                              subscriptions.offlineSummary?.(accountId)
+                            )
+                          }
+                          retry={() => void connectivity.retry()}
+                          announcement={
+                            system.fresh
+                              ? system.configuration?.announcement
+                              : undefined
+                          }
+                          update={update}
+                        />
+                      }
+                    />
+                  )}
+                </Activity>
+              )}
+            </>
           )
         }
       >
@@ -790,23 +998,7 @@ export function AppRoutes({
             ) : null
           }
         />
-        <Route
-          path={authRoutes.restricted.path}
-          element={
-            <div className="hf-auth-body">
-              {messaging.lostUnsent && (
-                <Alert tone="warning">
-                  نشست پایان یافت. موارد ارسال‌نشده از حافظهٔ این نشست پاک شدند.
-                </Alert>
-              )}
-              <AuthError reason="restricted" />
-              <AuthSupport />
-              <Button variant="outline" onClick={service.signOut}>
-                بازگشت به ورود
-              </Button>
-            </div>
-          }
-        />
+        <Route path={authRoutes.restricted.path} element={null} />
         {routeIds.map((id) => (
           <Route
             key={id}
@@ -936,9 +1128,11 @@ export function AppRoutes({
                     key={session}
                     accountId={accountId}
                     service={referral}
+                    recommendationsEnabled={recommendationsEnabled}
                   />
                 )
               ) : id === 'referralRecommendations' ? (
+                recommendationsEnabled &&
                 accountId && (
                   <RecommendationsPage
                     key={session}
@@ -1005,6 +1199,7 @@ export function AppRoutes({
                                   clinical: messaging.clinical.service,
                                   support: messaging.support.service,
                                   referral,
+                                  recommendationsEnabled,
                                 },
                                 signal,
                               )

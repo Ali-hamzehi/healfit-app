@@ -273,6 +273,9 @@ test('retains the unread notice through a failed write and retries to an authori
   await capture(page, '14A-read-update-failure')
   await page.getByRole('button', { name: 'تلاش مجدد' }).click()
   await expect(page).toHaveURL(/\/messages\/support\/ticket-hf-45821$/)
+  await expect(
+    page.getByRole('heading', { name: 'جزئیات درخواست پشتیبانی' }),
+  ).toBeVisible()
   await page.getByRole('button', { name: 'بازگشت' }).click()
   await expect(summary(page)).toContainText('۲ اعلان جدید')
 })
