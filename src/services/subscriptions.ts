@@ -22,12 +22,14 @@ export type PlanPublication = Readonly<{
   id: string
   at: string
   kind: 'initial' | 'revision' | 'doctor-correction'
+  version?: number
   recalled?: boolean
 }>
 
 export type SubscriptionActivity = Readonly<{
   record: RecordProgress
   plans?: readonly PlanPublication[]
+  currentPlanId?: string | null
   conversation?: Readonly<{ id: string; unread?: number }>
   startAt?: string
   expiresAt?: string

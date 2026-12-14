@@ -79,6 +79,7 @@ export function NutritionPlanPreview({
           ) : (
             'تاریخ به‌روزرسانی در دسترس نیست'
           )}
+          {plan.version && <> · نسخهٔ {toPersianDigits(String(plan.version))}</>}
         </p>
         {action && (
           <HomeActionLink action={action} primary>

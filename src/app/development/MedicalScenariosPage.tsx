@@ -281,6 +281,7 @@ function makeScenario(owner: string, scenario: ScenarioId): MedicalScenario {
     purchase,
     activity: {
       record: { id: record.id, status: 'incomplete' },
+      currentPlanId: publishedAt ? 'demo-care-plan' : null,
       plans: publishedAt
         ? [{ id: 'demo-care-plan', at: publishedAt, kind: 'initial' }]
         : [],

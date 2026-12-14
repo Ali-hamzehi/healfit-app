@@ -18,6 +18,7 @@ import {
   matchPatientRoute,
   isMedicalRoute,
   medicalPath,
+  nutritionPath,
   packagePath,
   patientRoutes,
   referralPath,
@@ -174,6 +175,11 @@ export function AppShell({
         )
       if (route.fallback === 'doctorProfile' && doctorId)
         destination = doctorPath(doctorId)
+      if (route.fallback === 'nutritionPlan')
+        destination = nutritionPath(
+          'nutritionPlan',
+          new URLSearchParams(location.search).get('subscription') ?? undefined,
+        )
       if (route.fallback === 'referralStatus')
         destination = referralPath(
           'referralStatus',

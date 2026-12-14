@@ -35,6 +35,7 @@ const homePeriod: PurchasedSubscription = {
       completedAt: '2026-12-09T08:00:00Z',
     },
     plans: [{ id: 'demo-plan-01', kind: 'initial', at: startAt }],
+    currentPlanId: 'demo-plan-01',
     conversation: { id: 'demo-conv-01', unread: 2 },
   },
 }

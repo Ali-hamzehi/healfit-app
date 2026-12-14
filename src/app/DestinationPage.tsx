@@ -1,7 +1,7 @@
 import { Button, TextLink } from '@/components/ui/Actions'
 import { Card } from '@/components/ui/Surfaces'
 import { patientRoutes, usePatientLinkState } from './routes'
-import type { PatientRouteId } from './routes'
+import type { NutritionDestination, PatientRouteId } from './routes'
 
 type PlaceholderRoute = keyof typeof placeholderDetails
 
@@ -23,9 +23,6 @@ const placeholderDetails = {
   },
   careConversation: {
     description: 'نمایش گفتگو و ارسال پیام درمانی در این مرحله در دسترس نیست.',
-  },
-  nutritionPlan: {
-    description: 'نمایش و دریافت برنامه غذایی در مرحلهٔ مربوط اضافه می‌شود.',
   },
 } satisfies Record<
   Exclude<
@@ -53,6 +50,7 @@ const placeholderDetails = {
     | 'medicalReview'
     | 'medicalRequest'
     | 'medicalHistory'
+    | NutritionDestination
   >,
   { description: string; links?: PatientRouteId[] }
 >

@@ -58,7 +58,12 @@ export type HomeSnapshot = Readonly<{
   }
   doctor?: HomeDoctor
   plan:
-    | { visibility: 'published'; id: string; updatedAt?: string }
+    | {
+        visibility: 'published'
+        id: string
+        updatedAt?: string
+        version?: number
+      }
     | { visibility: 'missing' | 'unauthorized' | 'recalled' | 'unavailable' }
   messaging: {
     conversationId?: string

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 import { openReturningSession } from './auth-helpers'
 import { nav, verifyGeometry } from './stage-06-helpers'
@@ -31,7 +32,7 @@ async function shot(page: Page, name: string, fullPage = false) {
   })
 }
 
-const syntheticPdf = Buffer.from('%PDF-1.4\n% Synthetic test document\n%%EOF')
+const syntheticPdf = readFileSync('src/mocks/nutrition-assets/sample-plan.pdf')
 const attachPdf = (page: Page) =>
   page.getByLabel('انتخاب فایل').setInputFiles({
     name: 'synthetic-test.pdf',
@@ -249,11 +250,26 @@ test('09D filters documents, validates uploads, processes an image and revokes t
     mimeType: 'application/pdf',
     buffer: Buffer.alloc(10_000_001),
   })
-  await page.getByRole('button', { name: 'ثبت مدرک', exact: true }).click()
   await expect(
     page.getByText('حجم فایل بیشتر از ۱۰ مگابایت است.'),
   ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'ثبت مدرک', exact: true }),
+  ).toBeDisabled()
+  await expect(page.getByLabel('انتخاب فایل')).toHaveAttribute(
+    'aria-invalid',
+    'true',
+  )
   await shot(page, 'oversized-document-390x844')
+  await page.getByLabel('انتخاب فایل').setInputFiles({
+    name: 'synthetic-unsupported.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('synthetic'),
+  })
+  await expect(page.getByText('فرمت فایل مجاز نیست.')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'ثبت مدرک', exact: true }),
+  ).toBeDisabled()
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 64

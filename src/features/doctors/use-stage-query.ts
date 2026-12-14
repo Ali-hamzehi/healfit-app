@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useStageQuery<T extends { kind: string }>(
   load: (signal: AbortSignal) => Promise<T>,
@@ -48,5 +48,6 @@ export function useStageQuery<T extends { kind: string }>(
     }
   }, [refreshOnConnection])
 
-  return { result, retry: () => setRevision((value) => value + 1) }
+  const retry = useCallback(() => setRevision((value) => value + 1), [])
+  return { result, retry }
 }

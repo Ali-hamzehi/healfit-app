@@ -146,7 +146,9 @@ export function projectSubscription(
               ? 'queued'
               : 'awaiting-start')
   const active = isCurrentTreatment(status)
-  const lastPublication = publications?.at(-1)
+  const lastPublication = publications?.find(
+    ({ id }) => id === activity?.currentPlanId,
+  )
   const latestPlan = lastPublication?.recalled ? undefined : lastPublication
   const revisions = balance(
     purchase.entitlements.revisions,

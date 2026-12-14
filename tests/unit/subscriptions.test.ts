@@ -51,6 +51,7 @@ const period: PurchasedSubscription = {
   activity: {
     record,
     plans: [initial],
+    currentPlanId: initial.id,
     conversation: { id: 'conversation-01' },
   },
 }
@@ -192,6 +193,7 @@ describe('subscription lifecycle and entitlements', () => {
     const activity = {
       record,
       plans: [initial, initial, revised, revised, correction],
+      currentPlanId: correction.id,
     }
     for (let reads = 0; reads < 2; reads++) {
       const view = project(activity, start + 2 * day)
@@ -217,7 +219,11 @@ describe('subscription lifecycle and entitlements', () => {
         .revisions,
     ).toEqual({ kind: 'invalid' })
     const used = project(
-      { record, plans: [initial, ...revisions.slice(1)] },
+      {
+        record,
+        plans: [initial, ...revisions.slice(1)],
+        currentPlanId: revisions[2]?.id,
+      },
       start + day,
     )
     expect(used.revisions).toMatchObject({ kind: 'known', remaining: 0 })

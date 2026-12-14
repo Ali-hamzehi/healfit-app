@@ -2,8 +2,10 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -15,6 +17,7 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import { LoadingIndicator } from '@/components/feedback/Feedback'
+import type { PDFWorker } from 'pdfjs-dist'
 import { HomePage } from '@/features/home/HomePage'
 import { browserHome } from '@/mocks/mock-home'
 import type { HomeService } from '@/services/home'
@@ -26,6 +29,8 @@ import {
   authRoutes,
   isMedicalDestination,
   isMedicalRoute,
+  isNutritionDestination,
+  isNutritionRoute,
   isOrderRecordRoute,
   matchPatientRoute,
   notFoundRoute,
@@ -105,6 +110,9 @@ import {
   readMedicalProgress,
 } from '@/mocks/medical-memory'
 import { createMockMedicalRecords } from '@/mocks/mock-medical-records'
+import { createNutritionMemory } from '@/mocks/nutrition-memory'
+import { createMockNutrition } from '@/mocks/mock-nutrition'
+import type { NutritionScenario } from './development/NutritionScenariosPage'
 
 const DesignSystemPage = import.meta.env.DEV
   ? lazy(() => import('./design-system/DesignSystemPage'))
@@ -132,6 +140,14 @@ const SubscriptionScenariosPage = import.meta.env.DEV
 const MedicalScenariosPage = import.meta.env.DEV
   ? lazy(() => import('./development/MedicalScenariosPage'))
   : null
+const NutritionScenariosPage = import.meta.env.DEV
+  ? lazy(() => import('./development/NutritionScenariosPage'))
+  : null
+const NutritionRoute = lazy(() =>
+  import('@/features/nutrition/NutritionPages').then(({ NutritionRoute }) => ({
+    default: NutritionRoute,
+  })),
+)
 
 const MedicalRoute = lazy(() =>
   import('@/features/medical-records/MedicalPages').then(
@@ -185,7 +201,7 @@ export function AppRoutes({
     isOrderRecordRoute(route) ||
     route === patientRoutes.renewal ||
     isMedicalRoute(route) ||
-    route === patientRoutes.nutritionPlan ||
+    isNutritionRoute(route) ||
     route === patientRoutes.careConversation
   const intended = intendedPatientPath(
     location.state?.intended ??
@@ -249,12 +265,23 @@ export function AppRoutes({
     scenario: MedicalScenario
   }>()
   const [defaultMedicalMemory] = useState(createBrowserMedicalMemory)
+  const [defaultNutritionMemory] = useState(createNutritionMemory)
+  const [nutritionScenario, setNutritionScenario] = useState<{
+    session: string
+    scenario: NutritionScenario
+  }>()
+  const nutritionPreview =
+    import.meta.env.DEV && session && nutritionScenario?.session === session
+      ? nutritionScenario.scenario
+      : undefined
+  const nutritionMemory = nutritionPreview?.memory ?? defaultNutritionMemory
   const medicalPreview =
     import.meta.env.DEV && session && medicalScenario?.session === session
       ? medicalScenario.scenario
       : undefined
   const medicalVersion = medicalPreview?.consentVersion ?? 'v1'
   const carePreview =
+    nutritionPreview?.care ??
     medicalPreview?.care ??
     (import.meta.env.DEV && session && careScenario?.session === session
       ? careScenario.scenario
@@ -266,6 +293,13 @@ export function AppRoutes({
     [carePreview, defaultMedicalMemory, medicalPreview],
   )
   const careClock = carePreview?.now ?? homeSubscriptionClock
+  const seedSubscriptions = useCallback(
+    (owner: string) =>
+      carePreview && owner === accountId
+        ? carePreview.records
+        : subscriptionsFor(owner),
+    [accountId, carePreview],
+  )
   const subscriptions = useMemo(
     () =>
       createMockSubscriptions({
@@ -275,24 +309,60 @@ export function AppRoutes({
         nearExpiryDays: fixtureNearExpiryDays,
         delay: 120,
         online: () => navigator.onLine,
-        seed: (owner) =>
-          carePreview && owner === accountId
-            ? carePreview.records
-            : subscriptionsFor(owner),
+        seed: seedSubscriptions,
         failOnce: import.meta.env.DEV && carePreview?.networkOnce,
         medicalProgress: (period) =>
           readMedicalProgress(medicalMemory, period, medicalVersion),
+        nutritionActivity: nutritionMemory.activity,
       }),
     [
-      accountId,
       careClock,
       carePreview,
       currentAccount,
       medicalMemory,
       medicalVersion,
       orderStore,
+      nutritionMemory,
+      seedSubscriptions,
     ],
   )
+  const nutrition = useMemo(
+    () =>
+      createMockNutrition({
+        subscriptions,
+        currentAccount,
+        memory: nutritionMemory,
+        now: () => careClock,
+        online: () => !nutritionPreview?.offline && navigator.onLine,
+        legacyRecord: ({ owner, subscriptionId }) =>
+          seedSubscriptions(owner).find(({ id }) => id === subscriptionId),
+        loadFile: async (mime, signal) =>
+          (
+            await import('@/mocks/nutrition-fixtures')
+          ).fetchSyntheticNutritionFile(mime, signal),
+        delay: 120,
+        fault: nutritionPreview?.fault,
+      }),
+    [
+      careClock,
+      currentAccount,
+      nutritionMemory,
+      nutritionPreview,
+      seedSubscriptions,
+      subscriptions,
+    ],
+  )
+  // Keep the initialized parser available for offline navigation in this session.
+  const nutritionWorker = useRef<PDFWorker | null>(null)
+  useEffect(() => {
+    const unsubscribe = nutritionMemory.watch(nutrition.clearFiles)
+    return () => {
+      unsubscribe()
+      nutrition.clearFiles()
+      nutritionWorker.current?.destroy()
+      nutritionWorker.current = null
+    }
+  }, [nutrition, nutritionMemory, session])
   const medical = useMemo(() => {
     let injected = false
     return createMockMedicalRecords({
@@ -631,7 +701,19 @@ export function AppRoutes({
                     />
                   </Suspense>
                 )
-              ) : id === 'nutritionPlan' || id === 'careConversation' ? (
+              ) : isNutritionDestination(id) ? (
+                accountId && (
+                  <Suspense fallback={<LoadingIndicator />}>
+                    <NutritionRoute
+                      key={session}
+                      owner={accountId}
+                      service={nutrition}
+                      destination={id}
+                      worker={nutritionWorker}
+                    />
+                  </Suspense>
+                )
+              ) : id === 'careConversation' ? (
                 careProps && (
                   <ClinicalPlaceholder
                     key={session}
@@ -741,6 +823,7 @@ export function AppRoutes({
                   if (session && !redirect) {
                     setCareScenario(undefined)
                     setMedicalScenario(undefined)
+                    setNutritionScenario(undefined)
                     setNavScenario(undefined)
                     setDoctorScenario(undefined)
                     setHomeScenario({
@@ -782,6 +865,7 @@ export function AppRoutes({
                 onPreview={(preview) => {
                   setCareScenario(undefined)
                   setMedicalScenario(undefined)
+                  setNutritionScenario(undefined)
                   setHomeScenario(undefined)
                   setNavScenario(undefined)
                   setDoctorScenario({ session, preview })
@@ -815,6 +899,7 @@ export function AppRoutes({
                   setDoctorScenario(undefined)
                   setNavScenario(undefined)
                   setOrderCase({ accountId: owner, kind })
+                  setNutritionScenario(undefined)
                   void navigate(path)
                 }}
                 onOpenOrder={(id) =>
@@ -840,11 +925,36 @@ export function AppRoutes({
                   setOrderCase(undefined)
                   setMedicalScenario(undefined)
                   setCareScenario({ session, scenario })
+                  setNutritionScenario(undefined)
                   void navigate(scenario.path)
                 }}
                 reset={() => {
                   setCareScenario(undefined)
+                  setNutritionScenario(undefined)
                   void navigate(patientRoutes.care.path)
+                }}
+              />
+            </Suspense>
+          }
+        />
+      )}
+      {NutritionScenariosPage && (
+        <Route
+          path="/__nutrition-scenarios"
+          element={
+            <Suspense fallback={<LoadingIndicator />}>
+              <NutritionScenariosPage
+                owner={currentAccount()}
+                onPreview={(scenario) => {
+                  if (!session || !currentAccount()) return
+                  setCareScenario(undefined)
+                  setMedicalScenario(undefined)
+                  setHomeScenario(undefined)
+                  setNavScenario(undefined)
+                  setDoctorScenario(undefined)
+                  setOrderCase(undefined)
+                  setNutritionScenario({ session, scenario })
+                  void navigate(scenario.care.path)
                 }}
               />
             </Suspense>
@@ -867,6 +977,7 @@ export function AppRoutes({
                   setNavScenario(undefined)
                   setOrderCase(undefined)
                   setMedicalScenario({ session, scenario })
+                  setNutritionScenario(undefined)
                   void navigate(scenario.care.path)
                   if (scenario.expire) service.expireSession(owner)
                 }}

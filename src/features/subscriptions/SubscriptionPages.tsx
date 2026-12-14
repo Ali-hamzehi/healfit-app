@@ -27,7 +27,7 @@ import {
 } from './SubscriptionUI'
 
 type Props = { service: SubscriptionService; accountId: string }
-type ClinicalDestination = 'nutritionPlan' | 'careConversation'
+type ClinicalDestination = 'careConversation'
 
 function useCareList({ service, accountId }: Props) {
   const load = useCallback(
@@ -169,6 +169,11 @@ function HistoryPeriod({
           {period.purchase.package.name}، {period.purchase.doctor.name}
         </span>
       </CareButton>
+      {(period.access.readPlanHistory || period.access.viewCurrentPlan) && (
+        <CareButton to={subscriptionPath('nutritionPlan', period.id)}>
+          برنامه‌های غذایی این دوره
+        </CareButton>
+      )}
     </HeroCard>
   )
 }
@@ -454,10 +459,7 @@ function ClinicalRecordBoundary({
   const { result, retry } = useCareRecord(props, id)
   const period = result?.kind === 'ready' ? result.data : undefined
   const access = period?.access
-  const allowed =
-    destination === 'nutritionPlan'
-      ? access?.viewCurrentPlan || access?.readPlanHistory
-      : access?.sendTherapeuticMessage || access?.readConversations
+  const allowed = access?.sendTherapeuticMessage || access?.readConversations
   if (!allowed)
     return (
       <CareFeedback
@@ -469,15 +471,9 @@ function ClinicalRecordBoundary({
     )
   return (
     <div className="hf-care">
-      {destination === 'careConversation' &&
-        !access?.sendTherapeuticMessage && (
-          <Alert title="گفتگوهای قبلی فقط خواندنی هستند">
-            ارسال پیام درمانی جدید برای این دوره بسته است.
-          </Alert>
-        )}
-      {destination === 'nutritionPlan' && !access?.viewCurrentPlan && (
-        <Alert title="دسترسی به برنامه‌های قبلی">
-          برنامه‌های منتشرشده و مجاز این دوره در سوابق نگهداری می‌شوند.
+      {!access?.sendTherapeuticMessage && (
+        <Alert title="گفتگوهای قبلی فقط خواندنی هستند">
+          ارسال پیام درمانی جدید برای این دوره بسته است.
         </Alert>
       )}
       <DestinationPage destination={destination} />

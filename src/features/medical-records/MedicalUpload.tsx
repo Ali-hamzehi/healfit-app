@@ -58,14 +58,22 @@ export function MedicalUpload({
   )
   const [date, setDate] = useState('')
   const [file, setFile] = useState<File>()
+  const [prepared, setPrepared] = useState<Blob>()
   const [phase, setPhase] = useState<
     'idle' | 'preparing' | 'uploading' | 'failed'
   >('idle')
   const [error, setError] = useState('')
   const operation = useRef<string>(undefined)
   const inFlight = useRef<AbortController>(null)
+  const selection = useRef(0)
   const busy = phase === 'preparing' || phase === 'uploading'
-  useEffect(() => () => inFlight.current?.abort(), [])
+  useEffect(
+    () => () => {
+      inFlight.current?.abort()
+      selection.current++
+    },
+    [],
+  )
 
   function reset(newOpen: boolean) {
     if (busy) return
@@ -73,34 +81,44 @@ export function MedicalUpload({
     if (!newOpen) {
       setPhase('idle')
       setFile(undefined)
+      setPrepared(undefined)
       setDate('')
       setError('')
       operation.current = undefined
     }
   }
 
+  async function selectFile(next?: File) {
+    const selected = ++selection.current
+    setFile(next)
+    setPrepared(undefined)
+    setError('')
+    operation.current = undefined
+    setPhase(next ? 'preparing' : 'idle')
+    if (!next) return
+    const result = await prepareMedicalFile(next).catch(() => ({
+      kind: 'processing' as const,
+    }))
+    if (selected !== selection.current) return
+    if (result.kind === 'ready') setPrepared(result.blob)
+    else setError(fileErrors[result.kind])
+    setPhase('idle')
+  }
+
   async function send() {
-    if (!file || inFlight.current) return
+    if (!prepared || inFlight.current) return
     const controller = new AbortController()
     inFlight.current = controller
-    setPhase('preparing')
+    setPhase('uploading')
     setError('')
     try {
-      const prepared = await prepareMedicalFile(file)
-      if (controller.signal.aborted) return
-      if (prepared.kind !== 'ready') {
-        setError(fileErrors[prepared.kind])
-        setPhase('idle')
-        return
-      }
-      setPhase('uploading')
       const result = await service.upload(
         context,
         {
           binding,
           category,
           date,
-          file: prepared.blob,
+          file: prepared,
           operation: (operation.current ??= crypto.randomUUID()),
         },
         controller.signal,
@@ -109,6 +127,7 @@ export function MedicalUpload({
       if (result.kind === 'ready') {
         onRegistered(result.data)
         setFile(undefined)
+        setPrepared(undefined)
         setDate('')
         operation.current = undefined
         setPhase('idle')
@@ -198,18 +217,25 @@ export function MedicalUpload({
             required
           >
             {(control) => (
-              <Input
-                {...control}
-                type="file"
-                accept={medicalFileAccept}
-                disabled={busy}
-                onChange={(event) => {
-                  setFile(event.target.files?.[0])
-                  setError('')
-                  setPhase('idle')
-                  operation.current = undefined
-                }}
-              />
+              <div className="hf-med-file-picker">
+                <input
+                  {...control}
+                  className="sr-only"
+                  type="file"
+                  accept={medicalFileAccept}
+                  disabled={phase === 'uploading'}
+                  onChange={(event) => void selectFile(event.target.files?.[0])}
+                />
+                <label
+                  className="hf-button"
+                  htmlFor={control.id}
+                  aria-hidden="true"
+                >
+                  <Icon icon={UploadCloud} />
+                  انتخاب فایل
+                </label>
+                <bdi>{file?.name ?? 'فایلی انتخاب نشده است'}</bdi>
+              </div>
             )}
           </FormField>
           {busy && (
@@ -221,8 +247,8 @@ export function MedicalUpload({
               }
             />
           )}
-          {!busy && (
-            <Button type="submit" disabled={!file}>
+          {phase !== 'uploading' && (
+            <Button type="submit" disabled={busy || !prepared}>
               {phase === 'failed' ? 'تلاش مجدد' : 'ثبت مدرک'}
             </Button>
           )}

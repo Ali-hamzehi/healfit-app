@@ -89,14 +89,21 @@ function ActiveCare({
         <CareRow
           title="برنامه غذایی من"
           description={
-            period.access.viewCurrentPlan
-              ? 'مشاهدهٔ برنامهٔ فعلی'
-              : 'برنامه‌ای برای مشاهده در دسترس نیست'
+            period.access.viewCurrentPlan && period.latestPlan
+              ? 'مشاهدهٔ برنامهٔ فعلی' +
+                (period.latestPlan.version
+                  ? ' · نسخهٔ ' + persianNumber.format(period.latestPlan.version)
+                  : '')
+              : period.access.readPlanHistory
+                ? 'مشاهدهٔ نسخه‌های پیشین مجاز'
+                : 'برنامه‌ای برای مشاهده در دسترس نیست'
           }
           icon={Utensils}
           tone={period.access.viewCurrentPlan ? 'primary' : 'pink'}
           to={
-            period.access.viewCurrentPlan ? context('nutritionPlan') : undefined
+            period.access.viewCurrentPlan || period.access.readPlanHistory
+              ? context('nutritionPlan')
+              : undefined
           }
         />
         <CareRow

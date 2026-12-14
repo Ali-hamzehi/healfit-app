@@ -1,10 +1,10 @@
 {
   "name": "healfit-app",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24",
+    "node": "^22.13.0 || >=24",
     "npm": ">=10"
   },
   "scripts": {
@@ -22,6 +22,7 @@
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.2.0",
     "lucide-react": "1.47.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.0.0"

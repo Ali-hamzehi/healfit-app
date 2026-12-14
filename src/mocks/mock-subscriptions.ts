@@ -5,6 +5,7 @@ import {
   type SubscriptionOverview,
   type SubscriptionService,
   type SubscriptionView,
+  type SubscriptionActivity,
 } from '@/services/subscriptions'
 import type { SubscriptionPlacement } from '@/services/orders'
 import { waitForMock } from './mock-request'
@@ -46,6 +47,7 @@ export function createMockSubscriptions({
   online = () => true,
   failOnce = false,
   medicalProgress,
+  nutritionActivity,
 }: {
   store: MockOrderStore
   currentAccount: () => string | undefined
@@ -58,6 +60,9 @@ export function createMockSubscriptions({
   medicalProgress?: (
     record: PurchasedSubscription,
   ) => RecordProgress | undefined
+  nutritionActivity?: (
+    record: PurchasedSubscription,
+  ) => Partial<SubscriptionActivity> | undefined
 }): SubscriptionService {
   let failurePending = failOnce
   function overview(owner: string): SubscriptionOverview | undefined {
@@ -100,9 +105,19 @@ export function createMockSubscriptions({
           ? resolve(previous, visited)
           : undefined
       const progress = medicalProgress?.(record)
-      const resolvedRecord = progress
-        ? { ...record, activity: { ...record.activity, record: progress } }
-        : record
+      const nutrition = nutritionActivity?.(record)
+      const resolvedRecord =
+        progress || nutrition
+          ? {
+              ...record,
+              activity: {
+                record: { status: 'unavailable' as const },
+                ...record.activity,
+                ...nutrition,
+                ...(progress && { record: progress }),
+              },
+            }
+          : record
       const result = projectSubscription(
         resolvedRecord,
         time,

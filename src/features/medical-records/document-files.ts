@@ -22,7 +22,24 @@ export async function inspectDocument(
       : startsWith([137, 80, 78, 71, 13, 10, 26, 10])
         ? 'image/png'
         : undefined
-  return type && (!blob.type || blob.type === type) ? type : undefined
+  if (!type || (blob.type && blob.type !== type)) return
+  if (type === 'application/pdf') {
+    const tail = await blob.slice(Math.max(0, blob.size - 1024)).text()
+    const offset = Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(tail)?.[1])
+    if (!Number.isSafeInteger(offset) || offset <= 0 || offset >= blob.size)
+      return
+    const reference = await blob.slice(offset, offset + 32).text()
+    if (!/^(xref\b|\d+\s+\d+\s+obj\b)/.test(reference)) return
+  } else if (type === 'image/png') {
+    const end = new Uint8Array(await blob.slice(-12).arrayBuffer())
+    if (
+      ![0, 0, 0, 0, 73, 69, 78, 68].every((byte, index) => byte === end[index])
+    )
+      return
+  } else if (blob.size < 4) {
+    return
+  }
+  return type
 }
 
 export type PreparedDocument =

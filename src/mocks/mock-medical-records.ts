@@ -487,10 +487,25 @@ export function createMockMedicalRecords({
     },
     async upload(context, input: UploadInput, signal) {
       await waitForMock(signal, uploadDelay)
+      if (input.file.size === 0 || input.file.size > medicalFileLimit)
+        return invalid
       const type = await inspectDocument(input.file)
+      if (
+        type?.startsWith('image/') &&
+        typeof createImageBitmap === 'function'
+      ) {
+        try {
+          const bitmap = await createImageBitmap(input.file)
+          bitmap.close()
+        } catch {
+          return invalid
+        }
+      }
       signal.throwIfAborted()
       const scope = writeGuard(context)
       if (scope.kind !== 'access') return scope
+      if (!type || !Object.hasOwn(categoryLabels, input.category))
+        return invalid
       const binding =
         input.binding && bindingKey(input.binding, input.binding.fieldId)
       const previous = scope.record.uploads.get(input.operation)
@@ -499,12 +514,6 @@ export function createMockMedicalRecords({
           previous.binding === binding
           ? ready(previous.meta)
           : conflict
-      if (
-        !type ||
-        input.file.size > medicalFileLimit ||
-        !Object.hasOwn(categoryLabels, input.category)
-      )
-        return invalid
       let date: string | undefined
       if (input.date) {
         date = parseJalaliDate(input.date).value

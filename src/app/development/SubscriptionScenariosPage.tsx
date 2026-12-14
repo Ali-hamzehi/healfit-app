@@ -57,6 +57,7 @@ function scenario(owner: string, id: ScenarioId): SubscriptionScenario {
       },
     ],
     conversation: { id: 'demo-care-conversation', unread: 2 },
+    currentPlanId: 'demo-care-revision',
   }
   const current: PurchasedSubscription = {
     id: 'demo-sub-mahsa-current-01',
@@ -95,6 +96,7 @@ function scenario(owner: string, id: ScenarioId): SubscriptionScenario {
         completedAt: pastConfirmation,
       },
       plans: [{ id: 'demo-care-past-plan', at: pastStart, kind: 'initial' }],
+      currentPlanId: 'demo-care-past-plan',
       conversation: { id: 'demo-care-past-conversation' },
     },
   }
@@ -184,6 +186,7 @@ function scenario(owner: string, id: ScenarioId): SubscriptionScenario {
             ...current,
             activity: {
               ...activity,
+              currentPlanId: 'demo-care-revision-two',
               plans: [
                 ...(activity.plans ?? []),
                 {

@@ -239,7 +239,7 @@ for (const state of cases) {
     if (state.id === 'near-expiry') {
       await currentPlan.click()
       await expect(
-        page.getByRole('heading', { name: 'برنامه غذایی', level: 1 }),
+        page.getByRole('heading', { name: 'برنامه غذایی من', level: 1 }),
       ).toBeVisible()
       await page.goBack()
       await expect(team(page)).toBeVisible()
@@ -458,8 +458,16 @@ test('preserves the plan and conversation IDs, navigation history and unread sta
   await expect(page).toHaveURL(
     /\/care\/nutrition-plan\?plan=demo-plan-01&subscription=demo-sub-01$/,
   )
-  await expect(page.getByRole('heading', { name: 'نمای موقت' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'برنامه غذایی من', level: 1 }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'مشاهدهٔ برنامه', exact: true }).click()
+  await expect(page).toHaveURL(
+    /\/care\/nutrition-plan\/view\/demo-plan-01\?subscription=demo-sub-01$/,
+  )
+  await expect(page.locator('canvas:visible')).toBeVisible()
   await expect(nav(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'بازگشت' }).click()
   await page.getByRole('button', { name: 'بازگشت' }).click()
   await team(page).click()
   await expect(page).toHaveURL(

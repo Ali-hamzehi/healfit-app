@@ -2,6 +2,7 @@ import { matchPath } from 'react-router-dom'
 import {
   authRoutes,
   isMedicalRoute,
+  isNutritionRoute,
   medicalRouteIds,
   isOrderRecordRoute,
   matchPatientRoute,
@@ -44,7 +45,7 @@ export function intendedPatientPath(value: unknown): string {
         : isOrderRecordRoute(route)
           ? 'order'
           : route === patientRoutes.renewal ||
-              route === patientRoutes.nutritionPlan ||
+              isNutritionRoute(route) ||
               route === patientRoutes.careConversation
             ? 'subscription'
             : undefined

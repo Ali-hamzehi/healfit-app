@@ -566,6 +566,39 @@ describe('documents, access and confidentiality', () => {
     })
   })
 
+  it('rejects invalid files in the upload service even when the form is bypassed', async () => {
+    const h = harness()
+    await h.open()
+    const invalidFiles = [
+      new Blob([], { type: 'application/pdf' }),
+      new Blob(['fake document'], { type: 'application/pdf' }),
+      new Blob(['%PDF-1.4\ntruncated'], { type: 'application/pdf' }),
+      new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], {
+        type: 'image/png',
+      }),
+      new Blob(['unsupported'], { type: 'text/plain' }),
+      new Blob([new Uint8Array(medicalFileLimit + 1)], {
+        type: 'application/pdf',
+      }),
+    ]
+    for (const [index, file] of invalidFiles.entries()) {
+      expect(
+        await h.service.upload(
+          h.context,
+          {
+            operation: 'invalid-' + index,
+            category: 'lab',
+            file,
+          },
+          signal(),
+        ),
+      ).toEqual({ kind: 'invalid' })
+    }
+    expect(
+      take(await h.service.read(h.context, signal())).documents,
+    ).toHaveLength(0)
+  })
+
   it('keeps historical record access read-only and omits confidential fields', async () => {
     const h = harness()
     const assignment = await h.open()

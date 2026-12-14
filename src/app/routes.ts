@@ -18,6 +18,7 @@ type BackDestination =
   | 'care'
   | 'medicalRecord'
   | 'medicalReview'
+  | 'nutritionPlan'
   | 'doctors'
   | 'orders'
   | 'orderDetails'
@@ -230,10 +231,31 @@ export const patientRoutes = {
   },
   nutritionPlan: {
     path: '/care/nutrition-plan',
-    title: 'برنامه غذایی',
-    layout: 'focused',
+    title: 'برنامه غذایی من',
+    layout: 'internal',
     section: 'care',
     fallback: 'care',
+  },
+  nutritionViewer: {
+    path: '/care/nutrition-plan/view/:versionId',
+    title: 'مشاهده برنامه غذایی',
+    layout: 'focused',
+    section: 'care',
+    fallback: 'nutritionPlan',
+  },
+  nutritionRevision: {
+    path: '/care/nutrition-plan/revision/:versionId',
+    title: 'درخواست اصلاح رژیم',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'nutritionPlan',
+  },
+  nutritionRevisionStatus: {
+    path: '/care/nutrition-plan/requests/:requestId',
+    title: 'وضعیت درخواست اصلاح رژیم',
+    layout: 'internal',
+    section: 'care',
+    fallback: 'nutritionPlan',
   },
   renewal: {
     path: '/care/renewal',
@@ -245,6 +267,39 @@ export const patientRoutes = {
 } as const satisfies Record<string, RouteDefinition>
 
 export type PatientRouteId = keyof typeof patientRoutes
+
+const nutritionRouteIds = [
+  'nutritionPlan',
+  'nutritionViewer',
+  'nutritionRevision',
+  'nutritionRevisionStatus',
+] as const
+export type NutritionDestination = (typeof nutritionRouteIds)[number]
+
+export function isNutritionRoute(route: RouteDefinition) {
+  return nutritionRouteIds.some((id) => patientRoutes[id] === route)
+}
+
+export function isNutritionDestination(
+  id: PatientRouteId,
+): id is NutritionDestination {
+  return nutritionRouteIds.some((destination) => destination === id)
+}
+
+export function nutritionPath(
+  destination: NutritionDestination,
+  subscription?: string,
+  id?: string,
+) {
+  const search = subscription ? '?' + new URLSearchParams({ subscription }) : ''
+  if (!id || destination === 'nutritionPlan')
+    return patientRoutes.nutritionPlan.path + search
+  const path =
+    destination === 'nutritionRevisionStatus'
+      ? generatePath(patientRoutes[destination].path, { requestId: id })
+      : generatePath(patientRoutes[destination].path, { versionId: id })
+  return path + search
+}
 
 export type MedicalDestination =
   | 'medicalRecord'

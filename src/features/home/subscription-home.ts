@@ -150,6 +150,7 @@ export function withSubscriptionHome(
                 visibility: 'published',
                 id: period.latestPlan.id,
                 updatedAt: period.latestPlan.at,
+                version: period.latestPlan.version,
               }
             : { visibility: 'missing' },
         messaging: {
